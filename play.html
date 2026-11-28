@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261128-16";
+  var SITE_VERSION = "20261128-17";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -81,7 +81,7 @@
 <body>
 <div class="wrap">
   <h1>🎮 あそびコーナー</h1>
-  <div class="sub">クイズと ゲームで あそぼう！</div>
+  <div class="sub">ゲームと クイズで あそぼう！</div>
 
   <div class="timer-box">
     <div class="timer-title">⏰ あそぶ じかんを きめよう</div>
@@ -100,19 +100,25 @@
     </div>
   </div>
 
-  <h2>📝 クイズ</h2>
-  <a class="play-btn" href="quiz.html?g=bird"><span class="p-emoji">🐦</span><span><span class="p-name">鳥クイズ</span><br><span class="p-desc">しゃしん問題も あるよ（102もん）</span></span></a>
-  <a class="play-btn" href="quiz.html?g=keirin"><span class="p-emoji">🚴</span><span><span class="p-name">競輪クイズ</span><br><span class="p-desc">グランプリから ルールまで（57もん）</span></span></a>
-  <a class="play-btn" href="quiz.html?g=nfl"><span class="p-emoji">🏈</span><span><span class="p-name">NFLクイズ</span><br><span class="p-desc">アメフトの クイズ（72もん）</span></span></a>
-  <a class="play-btn" href="quiz.html?g=sumo"><span class="p-emoji">🏯</span><span><span class="p-name">大相撲クイズ</span><br><span class="p-desc">力士と 相撲の クイズ（88もん）</span></span></a>
-
   <h2>🕹️ ゲーム</h2>
   <a class="play-btn" href="game.html?g=touch"><span class="p-emoji">🐥</span><span><span class="p-name">ことりタッチ</span><br><span class="p-desc">出てきた 鳥を すばやく タッチ！</span></span></a>
   <a class="play-btn" href="game.html?g=memory"><span class="p-emoji">🃏</span><span><span class="p-name">しんけいすいじゃく</span><br><span class="p-desc">鳥カードの ペアを あてよう</span></span></a>
   <a class="play-btn" href="game.html?g=puzzle"><span class="p-emoji">🧩</span><span><span class="p-name">しゃしんパズル</span><br><span class="p-desc">鳥の しゃしんを かんせいさせよう</span></span></a>
   <a class="play-btn" href="game.html?g=catch"><span class="p-emoji">🍒</span><span><span class="p-name">えさキャッチ</span><br><span class="p-desc">おちてくる 木の実を キャッチ！</span></span></a>
   <a class="play-btn" href="game.html?g=pop"><span class="p-emoji">🦅</span><span><span class="p-name">ことりポップ</span><br><span class="p-desc">小鳥だけ タッチ！ 猛禽は ダメだよ</span></span></a>
-  <a class="play-btn" href="game.html?g=rhythm"><span class="p-emoji">🥁</span><span><span class="p-name">リズムタップ</span><br><span class="p-desc">音楽に あわせて ドン・カツ！（3きょく）</span></span></a>
+  <a class="play-btn" href="game.html?g=rhythm"><span class="p-emoji">🥁</span><span><span class="p-name">リズムタップ</span><br><span class="p-desc">音楽に あわせて ドン・カツ！（7きょく）</span></span></a>
+  <a class="play-btn" href="game.html?g=fly"><span class="p-emoji">🛩️</span><span><span class="p-name">そらをとぼう</span><br><span class="p-desc">飛行機で わっかを くぐろう！</span></span></a>
+  <a class="play-btn" href="game.html?g=drive"><span class="p-emoji">🚗</span><span><span class="p-name">ドライブ</span><br><span class="p-desc">くるまを よけて すすもう！</span></span></a>
+  <a class="play-btn" href="game.html?g=bike"><span class="p-emoji">🏍️</span><span><span class="p-name">バイクジャンプ</span><br><span class="p-desc">坂で ジャンプ！ ちゃくちを あわせよう</span></span></a>
+  <a class="play-btn" href="game.html?g=gomoku"><span class="p-emoji">⚫</span><span><span class="p-name">五目並べ</span><br><span class="p-desc">コンピュータと たいせん！ 5つ ならべよう</span></span></a>
+  <a class="play-btn" href="game.html?g=reversi"><span class="p-emoji">🟢</span><span><span class="p-name">リバーシ</span><br><span class="p-desc">コンピュータと たいせん！ はさんで ひっくりかえそう</span></span></a>
+  <a class="play-btn" href="game.html?g=shoot"><span class="p-emoji">✈️</span><span><span class="p-name">スカイシューター</span><br><span class="p-desc">きじゅうと ミサイルで たたかおう！</span></span></a>
+
+  <h2>📝 クイズ</h2>
+  <a class="play-btn" href="quiz.html?g=bird"><span class="p-emoji">🐦</span><span><span class="p-name">鳥クイズ</span><br><span class="p-desc">しゃしん問題も あるよ（102もん）</span></span></a>
+  <a class="play-btn" href="quiz.html?g=keirin"><span class="p-emoji">🚴</span><span><span class="p-name">競輪クイズ</span><br><span class="p-desc">グランプリから ルールまで（57もん）</span></span></a>
+  <a class="play-btn" href="quiz.html?g=nfl"><span class="p-emoji">🏈</span><span><span class="p-name">NFLクイズ</span><br><span class="p-desc">アメフトの クイズ（72もん）</span></span></a>
+  <a class="play-btn" href="quiz.html?g=sumo"><span class="p-emoji">🏯</span><span><span class="p-name">大相撲クイズ</span><br><span class="p-desc">力士と 相撲の クイズ（88もん）</span></span></a>
 
 </div>
 
