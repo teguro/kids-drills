@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-1";
+  var SITE_VERSION = "20261129-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -158,6 +158,12 @@
   .s-bomb { position: absolute; font-size: 22px; line-height: 1; z-index: 2; pointer-events: none; }
   .s-boom { position: absolute; font-size: 54px; line-height: 1; z-index: 4; pointer-events: none; }
   .s-gnd { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform; pointer-events: none; z-index: 1; }
+  .x-stage { position: relative; height: 340px; border-radius: 18px; background: linear-gradient(180deg, #0d1b3e, #1a237e 60%, #283593); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .x-star { position: absolute; border-radius: 50%; background: #fff; pointer-events: none; }
+  .x-bullet { position: absolute; width: 16px; height: 5px; border-radius: 3px; background: #ffeb3b; box-shadow: 0 0 7px #ffd600; z-index: 2; }
+  .g-stage { position: relative; height: 430px; border-radius: 18px; background: linear-gradient(180deg, #050a24, #101d42 70%, #1a237e); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .g-bullet { position: absolute; width: 6px; height: 16px; border-radius: 3px; background: #ffeb3b; box-shadow: 0 0 7px #ffd600; z-index: 2; }
+  .g-ebullet { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ff5252; box-shadow: 0 0 7px #ff1744; z-index: 2; }
   a.back { display: block; margin: 26px auto 0; max-width: 320px; text-align: center; padding: 15px; border-radius: 16px; background: #555; color: #fff; font-size: 19px; font-weight: bold; text-decoration: none; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
   .hidden { display: none !important; }
 </style>
@@ -316,6 +322,22 @@
     <div class="d-btns"><button id="shoot-bomb" type="button" style="background:#ef6c00; box-shadow:0 3px 0 #bf360c;">🚀 ミサイル</button></div>
   </div>
 
+  <!-- サイドシューター -->
+  <div id="side-game" class="hidden">
+    <h1>🚀 サイドシューター</h1>
+    <div class="status" id="side-status">ドラッグで いどう、ショットは 自動！ 🛸☄️🛰️を たおして、🔋を とると ショットが パワーアップ！</div>
+    <button class="big-btn" id="side-start" type="button">スタート！</button>
+    <div class="x-stage" id="side-stage"></div>
+  </div>
+
+  <!-- 編隊シューター -->
+  <div id="galaga-game" class="hidden">
+    <h1>🛸 編隊シューター</h1>
+    <div class="status" id="galaga-status">ドラッグで いどう、ショットは 自動！ へんたいを くずして、急降下してくる てきを たおそう！</div>
+    <button class="big-btn" id="galaga-start" type="button">スタート！</button>
+    <div class="g-stage" id="galaga-stage"></div>
+  </div>
+
 </div>
 
 <script>
@@ -352,7 +374,7 @@
   var gameKey = "touch";
   try {
     var g = new URLSearchParams(location.search).get("g");
-    if (g === "memory" || g === "puzzle" || g === "catch" || g === "pop" || g === "rhythm" || g === "fly" || g === "drive" || g === "bike" || g === "gomoku" || g === "reversi" || g === "shoot") gameKey = g;
+    if (g === "memory" || g === "puzzle" || g === "catch" || g === "pop" || g === "rhythm" || g === "fly" || g === "drive" || g === "bike" || g === "gomoku" || g === "reversi" || g === "shoot" || g === "side" || g === "galaga") gameKey = g;
   } catch (e) {}
 
   function shuffle(arr) {
@@ -2060,8 +2082,53 @@ if (gameKey === "shoot") {
     SH.eng = o;
   }
   function stopSEngine() {
+    stopSBgm();
     if (SH.eng) { try { SH.eng.stop(); } catch (e) {} SH.eng = null; }
     if (SH.ctx) { try { SH.ctx.close(); } catch (e) {} SH.ctx = null; }
+  }
+  /* BGM: ゼビウス風オリジナル・アルペジオループ（square波） */
+  var S_BGM_NOTES = [69,72,76,81,76,72, 67,71,74,79,74,71, 65,69,72,77,72,69, 64,67,71,76,71,67,
+                     69,72,76,81,76,72, 67,71,74,79,74,71, 65,69,72,77,76,74, 76,0,0,0,0,0];
+  var S_BGM_BASS = [45,0,45,0, 43,0,43,0, 41,0,41,0, 40,0,40,0, 45,0,45,0, 43,0,43,0, 41,0,41,0, 52,0,0,0];
+  var sBgmTimer = 0, sBgmStep = 0, sBgmNext = 0;
+  function sBgmTick() {
+    if (!SH.ctx || !SH.playing) return;
+    var SPB = 60 / 152 / 2; /* 8分音符 */
+    while (sBgmNext < SH.ctx.currentTime + 0.14) {
+      var i6 = sBgmStep % S_BGM_NOTES.length;
+      var mn = S_BGM_NOTES[i6];
+      if (mn) {
+        var o = SH.ctx.createOscillator(), g = SH.ctx.createGain();
+        o.type = "square"; o.frequency.value = 440 * Math.pow(2, (mn - 69) / 12);
+        g.gain.setValueAtTime(0.045, sBgmNext);
+        g.gain.exponentialRampToValueAtTime(0.001, sBgmNext + SPB * 0.95);
+        o.connect(g); g.connect(SH.ctx.destination);
+        o.start(sBgmNext); o.stop(sBgmNext + SPB);
+      }
+      if (sBgmStep % 2 === 0) {
+        var bn = S_BGM_BASS[(sBgmStep / 2) % S_BGM_BASS.length];
+        if (bn) {
+          var o2 = SH.ctx.createOscillator(), g2 = SH.ctx.createGain();
+          o2.type = "triangle"; o2.frequency.value = 440 * Math.pow(2, (bn - 69) / 12);
+          g2.gain.setValueAtTime(0.07, sBgmNext);
+          g2.gain.exponentialRampToValueAtTime(0.001, sBgmNext + SPB * 1.8);
+          o2.connect(g2); g2.connect(SH.ctx.destination);
+          o2.start(sBgmNext); o2.stop(sBgmNext + SPB * 2);
+        }
+      }
+      sBgmNext += SPB;
+      sBgmStep++;
+    }
+  }
+  function startSBgm() {
+    if (!SH.ctx) return;
+    stopSBgm();
+    sBgmStep = 0;
+    sBgmNext = SH.ctx.currentTime + 0.06;
+    sBgmTimer = setInterval(sBgmTick, 42);
+  }
+  function stopSBgm() {
+    if (sBgmTimer) { clearInterval(sBgmTimer); sBgmTimer = 0; }
   }
   function heartsStr() {
     var s = "";
@@ -2279,6 +2346,7 @@ if (gameKey === "shoot") {
     playerEl.style.display = "";
     sightEl.style.display = "";
     startSEngine();
+    startSBgm();
     SH.playing = true;
     SH.startAt = Date.now();
     SH.lastTs = performance.now();
@@ -2316,6 +2384,670 @@ if (gameKey === "shoot") {
   });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && SH.playing) finishShoot(false);
+  });
+}
+
+</script>
+<script>
+/* ===== サイドシューター（横スクロール） ===== */
+if (gameKey === "side") {
+  document.getElementById("side-game").classList.remove("hidden");
+  document.title = "サイドシューター | あそびコーナー";
+  var xStage = document.getElementById("side-stage");
+  var xStatus = document.getElementById("side-status");
+  var XH = 340;
+  var X = { playing: false, px: 0, py: 0, tx: 0, ty: 0, bullets: [], foes: [], stars: [], booms: [],
+            hearts: 3, score: 0, power: 0, kills: 0, fireAcc: 0, inv: 0, raf: 0, lastTs: 0, startAt: 0,
+            nextUfo: 0.6, nextMet: 2.6, nextSat: 5.0, nextStar: 3.4,
+            ctx: null, eng: null, watchTimer: 0, bgmTimer: 0, bgmStep: 0, bgmNext: 0 };
+  var xPlayer = document.createElement("div");
+  xPlayer.className = "s-player";
+  xPlayer.textContent = "🚀";
+  xPlayer.style.display = "none";
+  xStage.appendChild(xPlayer);
+  for (var si = 0; si < 26; si++) {
+    var st = document.createElement("div");
+    st.className = "x-star";
+    var szs = 2 + Math.random() * 3;
+    st.style.width = szs + "px"; st.style.height = szs + "px";
+    st.style.left = (Math.random() * 98) + "%";
+    st.style.top = (Math.random() * 96) + "%";
+    st.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+    xStage.appendChild(st);
+    X.stars.push({ el: st, sp: 26 + Math.random() * 60 });
+  }
+  function xTone(f0, f1, dur, type, gain, delay) {
+    if (!X.ctx) return;
+    var t = X.ctx.currentTime + (delay || 0);
+    var o = X.ctx.createOscillator(), g = X.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(X.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function startXEngine() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    X.ctx = new AC();
+    if (X.ctx.state === "suspended") X.ctx.resume();
+    var o = X.ctx.createOscillator(), g = X.ctx.createGain(), flt = X.ctx.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.value = 55;
+    flt.type = "lowpass"; flt.frequency.value = 200;
+    g.gain.value = 0.03;
+    o.connect(flt); flt.connect(g); g.connect(X.ctx.destination);
+    o.start();
+    X.eng = o;
+  }
+  function stopXEngine() {
+    stopXBgm();
+    if (X.eng) { try { X.eng.stop(); } catch (e) {} X.eng = null; }
+    if (X.ctx) { try { X.ctx.close(); } catch (e) {} X.ctx = null; }
+  }
+  var X_BGM_NOTES = [69,72,76,81,76,72, 67,71,74,79,74,71, 65,69,72,77,72,69, 64,67,71,76,71,67,
+                     69,72,76,81,76,72, 67,71,74,79,74,71, 65,69,72,77,76,74, 76,0,0,0,0,0];
+  var X_BGM_BASS = [45,0,45,0, 43,0,43,0, 41,0,41,0, 40,0,40,0, 45,0,45,0, 43,0,43,0, 41,0,41,0, 52,0,0,0];
+  function xBgmTick() {
+    if (!X.ctx || !X.playing) return;
+    var SPB = 60 / 152 / 2;
+    while (X.bgmNext < X.ctx.currentTime + 0.14) {
+      var mn = X_BGM_NOTES[X.bgmStep % X_BGM_NOTES.length];
+      if (mn) {
+        var o = X.ctx.createOscillator(), g = X.ctx.createGain();
+        o.type = "square"; o.frequency.value = 440 * Math.pow(2, (mn - 69) / 12);
+        g.gain.setValueAtTime(0.045, X.bgmNext);
+        g.gain.exponentialRampToValueAtTime(0.001, X.bgmNext + SPB * 0.95);
+        o.connect(g); g.connect(X.ctx.destination);
+        o.start(X.bgmNext); o.stop(X.bgmNext + SPB);
+      }
+      if (X.bgmStep % 2 === 0) {
+        var bn = X_BGM_BASS[(X.bgmStep / 2) % X_BGM_BASS.length];
+        if (bn) {
+          var o2 = X.ctx.createOscillator(), g2 = X.ctx.createGain();
+          o2.type = "triangle"; o2.frequency.value = 440 * Math.pow(2, (bn - 69) / 12);
+          g2.gain.setValueAtTime(0.07, X.bgmNext);
+          g2.gain.exponentialRampToValueAtTime(0.001, X.bgmNext + SPB * 1.8);
+          o2.connect(g2); g2.connect(X.ctx.destination);
+          o2.start(X.bgmNext); o2.stop(X.bgmNext + SPB * 2);
+        }
+      }
+      X.bgmNext += SPB;
+      X.bgmStep++;
+    }
+  }
+  function startXBgm() {
+    if (!X.ctx) return;
+    stopXBgm();
+    X.bgmStep = 0;
+    X.bgmNext = X.ctx.currentTime + 0.06;
+    X.bgmTimer = setInterval(xBgmTick, 42);
+  }
+  function stopXBgm() {
+    if (X.bgmTimer) { clearInterval(X.bgmTimer); X.bgmTimer = 0; }
+  }
+  function xHearts() {
+    var s = "";
+    for (var i = 0; i < 3; i++) s += i < X.hearts ? "❤️" : "🖤";
+    return s;
+  }
+  function spawnXFoe(kind, W) {
+    var el = document.createElement("div");
+    el.className = "s-foe";
+    var o = { kind: kind, x: W + 50, y: 40 + Math.random() * (XH - 80), el: el, phase: Math.random() * 6.28, baseY: 0, hp: 1, r: 20, pts: 0, sp: 100 };
+    o.baseY = o.y;
+    if (kind === "ufo") { el.textContent = "🛸"; el.style.fontSize = "38px"; o.hp = 1; o.r = 23; o.pts = 30; o.sp = 118; }
+    else if (kind === "meteor") { el.textContent = "☄️"; el.style.fontSize = "34px"; o.hp = 2; o.r = 20; o.pts = 50; o.sp = 252; }
+    else if (kind === "sat") { el.textContent = "🛰️"; el.style.fontSize = "40px"; o.hp = 3; o.r = 25; o.pts = 80; o.sp = 66; }
+    else if (kind === "capsule") { el.textContent = "🔋"; el.style.fontSize = "30px"; o.hp = 999; o.r = 18; o.pts = 10; o.sp = 96; }
+    else { el.textContent = "⭐"; el.style.fontSize = "28px"; o.hp = 999; o.r = 17; o.pts = 20; o.sp = 128; }
+    xStage.appendChild(el);
+    X.foes.push(o);
+  }
+  function xExplode(x, y) {
+    var b = document.createElement("div");
+    b.className = "s-boom";
+    b.textContent = "💥";
+    b.style.transform = "translate(" + (x - 27) + "px," + (y - 27) + "px)";
+    xStage.appendChild(b);
+    X.booms.push({ el: b, t: 0.32 });
+    xTone(150, 34, 0.35, "sawtooth", 0.2);
+  }
+  function finishSide(goal) {
+    if (!X.playing) return;
+    X.playing = false;
+    if (X.raf) cancelAnimationFrame(X.raf);
+    if (X.watchTimer) { clearInterval(X.watchTimer); X.watchTimer = 0; }
+    stopXEngine();
+    document.getElementById("side-start").textContent = "もういちど";
+    xStatus.textContent = goal ? "🎉 ゴール！ スコア " + Math.floor(X.score) : "💥 やられちゃった。スコア " + Math.floor(X.score) + "。もう一回！";
+    plBest("side", Math.floor(X.score));
+    plDone("side");
+  }
+  function xLoop(ts) {
+    if (!X.playing) return;
+    var dt = Math.min(0.05, (ts - X.lastTs) / 1000 || 0.016);
+    X.lastTs = ts;
+    var elapsed = (Date.now() - X.startAt) / 1000;
+    var left = Math.max(0, 30 - elapsed);
+    var W = xStage.clientWidth;
+    X.px += (X.tx - X.px) * Math.min(1, dt * 11);
+    X.py += (X.ty - X.py) * Math.min(1, dt * 11);
+    if (X.px < 26) X.px = 26;
+    if (X.px > W * 0.72) X.px = W * 0.72;
+    if (X.py < 26) X.py = 26;
+    if (X.py > XH - 26) X.py = XH - 26;
+    if (X.inv > 0) X.inv -= dt;
+    xPlayer.classList.toggle("inv", X.inv > 0 && Math.floor(elapsed * 9) % 2 === 0);
+    xPlayer.style.transform = "translate(" + (X.px - 20).toFixed(1) + "px," + (X.py - 20).toFixed(1) + "px)";
+    X.stars.forEach(function (s) {
+      var lx = parseFloat(s.el.style.left) / 100 * W - s.sp * dt;
+      if (lx < -8) { lx = W + 4; s.el.style.top = (Math.random() * 96) + "%"; }
+      s.el.style.left = (lx / W * 100) + "%";
+    });
+    /* ショット（自動） */
+    X.fireAcc += dt;
+    while (X.fireAcc >= 0.16) {
+      X.fireAcc -= 0.16;
+      var shots = [{ dy: 0, vy: 0 }];
+      if (X.power === 1) shots = [{ dy: -10, vy: 0 }, { dy: 10, vy: 0 }];
+      if (X.power >= 2) shots = [{ dy: 0, vy: 0 }, { dy: -4, vy: -165 }, { dy: 4, vy: 165 }];
+      shots.forEach(function (sh) {
+        var be = document.createElement("div");
+        be.className = "x-bullet";
+        xStage.appendChild(be);
+        X.bullets.push({ x: X.px + 24, y: X.py + sh.dy, vy: sh.vy, el: be });
+      });
+      xTone(920, 240, 0.06, "square", 0.028);
+    }
+    for (var bi = X.bullets.length - 1; bi >= 0; bi--) {
+      var bu = X.bullets[bi];
+      bu.x += 660 * dt;
+      bu.y += bu.vy * dt;
+      bu.el.style.transform = "translate(" + bu.x.toFixed(1) + "px," + (bu.y - 2).toFixed(1) + "px)";
+      if (bu.x > W + 24 || bu.y < -10 || bu.y > XH + 10) { bu.el.parentNode && bu.el.parentNode.removeChild(bu.el); X.bullets.splice(bi, 1); }
+    }
+    /* スポーン */
+    if (elapsed >= X.nextUfo) { spawnXFoe("ufo", W); X.nextUfo = elapsed + 1.1 + Math.random() * 0.6; }
+    if (elapsed >= X.nextMet) { spawnXFoe("meteor", W); X.nextMet = elapsed + 2.8 + Math.random() * 1.2; }
+    if (elapsed >= X.nextSat) { spawnXFoe("sat", W); X.nextSat = elapsed + 4.6 + Math.random() * 1.6; }
+    if (elapsed >= X.nextStar) { spawnXFoe("star", W); X.nextStar = elapsed + 4.4 + Math.random() * 1.8; }
+    /* 敵・アイテム */
+    for (var fi = X.foes.length - 1; fi >= 0; fi--) {
+      var f = X.foes[fi];
+      var spd = f.sp + (f.kind === "ufo" || f.kind === "meteor" ? elapsed * 1.6 : 0);
+      f.x -= spd * dt;
+      if (f.kind === "ufo") f.y = f.baseY + Math.sin(elapsed * 3 + f.phase) * 36;
+      if (f.kind === "capsule" || f.kind === "star") f.y = f.baseY + Math.sin(elapsed * 2.2 + f.phase) * 10;
+      f.el.style.transform = "translate(" + (f.x - f.r).toFixed(1) + "px," + (f.y - f.r).toFixed(1) + "px)";
+      var shootable = (f.kind === "ufo" || f.kind === "meteor" || f.kind === "sat");
+      if (shootable) {
+        for (var bj = X.bullets.length - 1; bj >= 0; bj--) {
+          var bb = X.bullets[bj];
+          var bdx = bb.x - f.x, bdy = bb.y - f.y;
+          if (bdx * bdx + bdy * bdy < (f.r + 8) * (f.r + 8)) {
+            bb.el.parentNode && bb.el.parentNode.removeChild(bb.el);
+            X.bullets.splice(bj, 1);
+            f.hp--;
+            if (f.hp <= 0) {
+              X.score += f.pts;
+              X.kills++;
+              xExplode(f.x, f.y);
+              f.el.parentNode && f.el.parentNode.removeChild(f.el);
+              X.foes.splice(fi, 1);
+              if (X.kills % 6 === 0) {
+                spawnXFoe("capsule", W);
+                var cap = X.foes[X.foes.length - 1];
+                cap.x = f.x; cap.y = f.y; cap.baseY = f.y;
+              }
+            } else {
+              f.el.style.opacity = "0.6";
+              xTone(500, 380, 0.05, "square", 0.07);
+            }
+            break;
+          }
+        }
+        if (fi >= X.foes.length || X.foes[fi] !== f) continue;
+      }
+      var pdx = X.px - f.x, pdy = X.py - f.y;
+      var pd2 = pdx * pdx + pdy * pdy;
+      if (f.kind === "star" && pd2 < 32 * 32) {
+        X.score += 20;
+        xTone(1320, 1760, 0.12, "sine", 0.13);
+        f.el.parentNode && f.el.parentNode.removeChild(f.el);
+        X.foes.splice(fi, 1);
+        continue;
+      }
+      if (f.kind === "capsule" && pd2 < 34 * 34) {
+        X.score += 10;
+        if (X.power < 2) X.power++;
+        xTone(660, 660, 0.09, "square", 0.12);
+        xTone(880, 880, 0.09, "square", 0.12, 0.09);
+        xTone(1320, 1320, 0.14, "square", 0.12, 0.18);
+        f.el.parentNode && f.el.parentNode.removeChild(f.el);
+        X.foes.splice(fi, 1);
+        continue;
+      }
+      if (f.kind === "ufo" && pd2 < (f.r + 18) * (f.r + 18)) {
+        f.el.parentNode && f.el.parentNode.removeChild(f.el);
+        X.foes.splice(fi, 1);
+        continue;
+      }
+      if ((f.kind === "meteor" || f.kind === "sat") && X.inv <= 0 && pd2 < (f.r + 17) * (f.r + 17)) {
+        X.hearts--;
+        X.inv = 1.3;
+        xTone(220, 55, 0.35, "square", 0.15);
+        f.el.parentNode && f.el.parentNode.removeChild(f.el);
+        X.foes.splice(fi, 1);
+        if (X.hearts <= 0) { finishSide(false); return; }
+        continue;
+      }
+      if (f.x < -60) { f.el.parentNode && f.el.parentNode.removeChild(f.el); X.foes.splice(fi, 1); }
+    }
+    for (var oi = X.booms.length - 1; oi >= 0; oi--) {
+      X.booms[oi].t -= dt;
+      if (X.booms[oi].t <= 0) {
+        X.booms[oi].el.parentNode && X.booms[oi].el.parentNode.removeChild(X.booms[oi].el);
+        X.booms.splice(oi, 1);
+      }
+    }
+    X.score += dt * 2;
+    xStatus.textContent = xHearts() + " スコア " + Math.floor(X.score) + "　ショットLv" + (X.power + 1) + "　のこり " + Math.ceil(left) + "びょう";
+    if (left <= 0) { finishSide(true); return; }
+    X.raf = requestAnimationFrame(xLoop);
+  }
+  document.getElementById("side-start").addEventListener("click", function () {
+    if (X.playing) { finishSide(false); return; }
+    ["bullets", "foes", "booms"].forEach(function (k) {
+      X[k].forEach(function (o) { o.el.parentNode && o.el.parentNode.removeChild(o.el); });
+      X[k] = [];
+    });
+    var W = xStage.clientWidth;
+    X.px = X.tx = W * 0.22;
+    X.py = X.ty = XH / 2;
+    X.hearts = 3; X.score = 0; X.power = 0; X.kills = 0; X.fireAcc = 0; X.inv = 0;
+    X.nextUfo = 0.6; X.nextMet = 2.6; X.nextSat = 5.0; X.nextStar = 3.4;
+    xPlayer.style.display = "";
+    startXEngine();
+    startXBgm();
+    X.playing = true;
+    X.startAt = Date.now();
+    X.lastTs = performance.now();
+    document.getElementById("side-start").textContent = "やめる";
+    X.watchTimer = setInterval(function () {
+      var e = playEndsAt();
+      if (!e || e <= Date.now()) finishSide(false);
+    }, 500);
+    X.raf = requestAnimationFrame(xLoop);
+  });
+  function xPoint(e) {
+    var r = xStage.getBoundingClientRect();
+    X.tx = e.clientX - r.left;
+    X.ty = e.clientY - r.top - 44;
+  }
+  xStage.addEventListener("pointerdown", function (e) { e.preventDefault(); xPoint(e); });
+  xStage.addEventListener("pointermove", function (e) { if (e.buttons > 0) xPoint(e); });
+  document.addEventListener("keydown", function (e) {
+    if (!X.playing) return;
+    if (e.key === "ArrowLeft") X.tx -= 26;
+    if (e.key === "ArrowRight") X.tx += 26;
+    if (e.key === "ArrowUp") X.ty -= 26;
+    if (e.key === "ArrowDown") X.ty += 26;
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && X.playing) finishSide(false);
+  });
+}
+</script>
+
+<script>
+/* ===== 編隊シューター（ギャラガ風） ===== */
+if (gameKey === "galaga") {
+  document.getElementById("galaga-game").classList.remove("hidden");
+  document.title = "編隊シューター | あそびコーナー";
+  var gStage = document.getElementById("galaga-stage");
+  var gStatus = document.getElementById("galaga-status");
+  var GH = 430;
+  var G = { playing: false, px: 0, tx: 0, bullets: [], foes: [], ebullets: [], booms: [], stars: [],
+            hearts: 3, score: 0, kills: 0, fireAcc: 0, inv: 0, raf: 0, lastTs: 0, startAt: 0,
+            diveNext: 2.0, shotNext: 8.0, ctx: null, eng: null, watchTimer: 0, bgmTimer: 0, bgmStep: 0, bgmNext: 0 };
+  var gPlayer = document.createElement("div");
+  gPlayer.className = "s-player";
+  gPlayer.textContent = "🚀";
+  gPlayer.style.display = "none";
+  gStage.appendChild(gPlayer);
+  for (var si2 = 0; si2 < 22; si2++) {
+    var st2 = document.createElement("div");
+    st2.className = "x-star";
+    var sz2 = 2 + Math.random() * 3;
+    st2.style.width = sz2 + "px"; st2.style.height = sz2 + "px";
+    st2.style.left = (Math.random() * 98) + "%";
+    st2.style.top = (Math.random() * 96) + "%";
+    st2.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2);
+    gStage.appendChild(st2);
+    G.stars.push({ el: st2, sp: 12 + Math.random() * 26 });
+  }
+  function gTone(f0, f1, dur, type, gain, delay) {
+    if (!G.ctx) return;
+    var t = G.ctx.currentTime + (delay || 0);
+    var o = G.ctx.createOscillator(), g = G.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(G.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function startGEngine() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    G.ctx = new AC();
+    if (G.ctx.state === "suspended") G.ctx.resume();
+    var o = G.ctx.createOscillator(), g = G.ctx.createGain(), flt = G.ctx.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.value = 55;
+    flt.type = "lowpass"; flt.frequency.value = 200;
+    g.gain.value = 0.028;
+    o.connect(flt); flt.connect(g); g.connect(G.ctx.destination);
+    o.start();
+    G.eng = o;
+  }
+  function stopGEngine() {
+    stopGBgm();
+    if (G.eng) { try { G.eng.stop(); } catch (e) {} G.eng = null; }
+    if (G.ctx) { try { G.ctx.close(); } catch (e) {} G.ctx = null; }
+  }
+  var G_BGM_NOTES = [69,72,76,81,76,72, 67,71,74,79,74,71, 65,69,72,77,72,69, 64,67,71,76,71,67,
+                     69,72,76,81,76,72, 67,71,74,79,74,71, 65,69,72,77,76,74, 76,0,0,0,0,0];
+  var G_BGM_BASS = [45,0,45,0, 43,0,43,0, 41,0,41,0, 40,0,40,0, 45,0,45,0, 43,0,43,0, 41,0,41,0, 52,0,0,0];
+  function gBgmTick() {
+    if (!G.ctx || !G.playing) return;
+    var SPB = 60 / 152 / 2;
+    while (G.bgmNext < G.ctx.currentTime + 0.14) {
+      var mn = G_BGM_NOTES[G.bgmStep % G_BGM_NOTES.length];
+      if (mn) {
+        var o = G.ctx.createOscillator(), g = G.ctx.createGain();
+        o.type = "square"; o.frequency.value = 440 * Math.pow(2, (mn - 69) / 12);
+        g.gain.setValueAtTime(0.04, G.bgmNext);
+        g.gain.exponentialRampToValueAtTime(0.001, G.bgmNext + SPB * 0.95);
+        o.connect(g); g.connect(G.ctx.destination);
+        o.start(G.bgmNext); o.stop(G.bgmNext + SPB);
+      }
+      if (G.bgmStep % 2 === 0) {
+        var bn = G_BGM_BASS[(G.bgmStep / 2) % G_BGM_BASS.length];
+        if (bn) {
+          var o2 = G.ctx.createOscillator(), g2 = G.ctx.createGain();
+          o2.type = "triangle"; o2.frequency.value = 440 * Math.pow(2, (bn - 69) / 12);
+          g2.gain.setValueAtTime(0.06, G.bgmNext);
+          g2.gain.exponentialRampToValueAtTime(0.001, G.bgmNext + SPB * 1.8);
+          o2.connect(g2); g2.connect(G.ctx.destination);
+          o2.start(G.bgmNext); o2.stop(G.bgmNext + SPB * 2);
+        }
+      }
+      G.bgmNext += SPB;
+      G.bgmStep++;
+    }
+  }
+  function startGBgm() {
+    if (!G.ctx) return;
+    stopGBgm();
+    G.bgmStep = 0;
+    G.bgmNext = G.ctx.currentTime + 0.06;
+    G.bgmTimer = setInterval(gBgmTick, 42);
+  }
+  function stopGBgm() {
+    if (G.bgmTimer) { clearInterval(G.bgmTimer); G.bgmTimer = 0; }
+  }
+  function gHearts() {
+    var s = "";
+    for (var i = 0; i < 3; i++) s += i < G.hearts ? "❤️" : "🖤";
+    return s;
+  }
+  function buildFormation(W) {
+    var ROWS = [
+      { emoji: "🦋", size: 36, hp: 2, pts: 80, r: 22 },
+      { emoji: "🐝", size: 34, hp: 1, pts: 40, r: 20 },
+      { emoji: "🪰", size: 32, hp: 1, pts: 30, r: 19 },
+      { emoji: "🦟", size: 30, hp: 1, pts: 30, r: 18 }
+    ];
+    var margin = 44, sp = (W - margin * 2) / 6;
+    for (var row = 0; row < 4; row++) {
+      for (var col = 0; col < 7; col++) {
+        var el = document.createElement("div");
+        el.className = "s-foe";
+        el.textContent = ROWS[row].emoji;
+        el.style.fontSize = ROWS[row].size + "px";
+        gStage.appendChild(el);
+        G.foes.push({ row: row, col: col, slotX: margin + sp * col, slotY: 52 + row * 42,
+                      x: margin + sp * col, y: 52 + row * 42, hp: ROWS[row].hp, pts: ROWS[row].pts,
+                      r: ROWS[row].r, mode: "form", wp: null, wpi: 0, fired: false, el: el });
+      }
+    }
+  }
+  function gExplode(x, y) {
+    var b = document.createElement("div");
+    b.className = "s-boom";
+    b.textContent = "💥";
+    b.style.transform = "translate(" + (x - 27) + "px," + (y - 27) + "px)";
+    gStage.appendChild(b);
+    G.booms.push({ el: b, t: 0.32 });
+    gTone(150, 34, 0.35, "sawtooth", 0.2);
+  }
+  function finishGalaga(goal, bonus) {
+    if (!G.playing) return;
+    G.playing = false;
+    if (G.raf) cancelAnimationFrame(G.raf);
+    if (G.watchTimer) { clearInterval(G.watchTimer); G.watchTimer = 0; }
+    stopGEngine();
+    if (bonus) G.score += bonus;
+    document.getElementById("galaga-start").textContent = "もういちど";
+    gStatus.textContent = goal ? "🎉 へんたい 全滅！ スコア " + Math.floor(G.score) : "💥 やられちゃった。スコア " + Math.floor(G.score) + "。もう一回！";
+    plBest("galaga", Math.floor(G.score));
+    plDone("galaga");
+  }
+  function hurtPlayer() {
+    G.hearts--;
+    G.inv = 1.3;
+    gTone(220, 55, 0.35, "square", 0.15);
+    if (G.hearts <= 0) { finishGalaga(false, 0); return true; }
+    return false;
+  }
+  function gLoop(ts) {
+    if (!G.playing) return;
+    var dt = Math.min(0.05, (ts - G.lastTs) / 1000 || 0.016);
+    G.lastTs = ts;
+    var elapsed = (Date.now() - G.startAt) / 1000;
+    var left = Math.max(0, 30 - elapsed);
+    var W = gStage.clientWidth;
+    var py = GH - 46;
+    G.px += (G.tx - G.px) * Math.min(1, dt * 12);
+    if (G.px < 24) G.px = 24;
+    if (G.px > W - 24) G.px = W - 24;
+    if (G.inv > 0) G.inv -= dt;
+    gPlayer.classList.toggle("inv", G.inv > 0 && Math.floor(elapsed * 9) % 2 === 0);
+    gPlayer.style.transform = "translate(" + (G.px - 20).toFixed(1) + "px," + (py - 20).toFixed(1) + "px)";
+    G.stars.forEach(function (s) {
+      var ty2 = parseFloat(s.el.style.top) / 100 * GH + s.sp * dt;
+      if (ty2 > GH + 6) { ty2 = -6; s.el.style.left = (Math.random() * 98) + "%"; }
+      s.el.style.top = (ty2 / GH * 100) + "%";
+    });
+    var sway = Math.sin(elapsed * 0.7) * 18;
+    /* 自機ショット */
+    G.fireAcc += dt;
+    while (G.fireAcc >= 0.22) {
+      G.fireAcc -= 0.22;
+      if (G.bullets.length < 5) {
+        var be = document.createElement("div");
+        be.className = "g-bullet";
+        gStage.appendChild(be);
+        G.bullets.push({ x: G.px, y: py - 26, el: be });
+        gTone(920, 240, 0.06, "square", 0.025);
+      }
+    }
+    for (var bi = G.bullets.length - 1; bi >= 0; bi--) {
+      var bu = G.bullets[bi];
+      bu.y -= 640 * dt;
+      bu.el.style.transform = "translate(" + (bu.x - 3) + "px," + bu.y.toFixed(1) + "px)";
+      if (bu.y < -18) { bu.el.parentNode && bu.el.parentNode.removeChild(bu.el); G.bullets.splice(bi, 1); }
+    }
+    /* 急降下の開始 */
+    if (elapsed >= G.diveNext) {
+      G.diveNext = elapsed + 1.5 + Math.random() * 0.8;
+      var inForm = G.foes.filter(function (f) { return f.mode === "form"; });
+      if (inForm.length) {
+        var df = inForm[Math.floor(Math.random() * inForm.length)];
+        var dir = df.x < W / 2 ? 1 : -1;
+        df.mode = "dive";
+        df.fired = false;
+        df.wp = [
+          { x: df.x + dir * 120, y: df.y + 74 },
+          { x: G.px + (Math.random() * 70 - 35), y: GH - 118 },
+          { x: G.px - dir * 90, y: GH + 34 },
+          { x: df.slotX + sway, y: -30 },
+          { x: df.slotX + sway, y: df.slotY }
+        ];
+        df.wpi = 0;
+        gTone(300, 900, 0.25, "sawtooth", 0.05);
+      }
+    }
+    /* 敵の攻撃 */
+    if (elapsed >= G.shotNext && G.ebullets.length < 6) {
+      G.shotNext = elapsed + 1.3 + Math.random() * 0.7;
+      var shooters = G.foes.filter(function (f) { return f.mode === "dive" || Math.random() < 0.4; });
+      if (shooters.length) {
+        var sf = shooters[Math.floor(Math.random() * shooters.length)];
+        var eb = document.createElement("div");
+        eb.className = "g-ebullet";
+        gStage.appendChild(eb);
+        G.ebullets.push({ x: sf.x, y: sf.y + 16, el: eb });
+      }
+    }
+    for (var ei = G.ebullets.length - 1; ei >= 0; ei--) {
+      var e2 = G.ebullets[ei];
+      e2.y += 245 * dt;
+      e2.el.style.transform = "translate(" + (e2.x - 4) + "px," + (e2.y - 4).toFixed(1) + "px)";
+      var edx = G.px - e2.x, edy = py - e2.y;
+      if (G.inv <= 0 && edx * edx + edy * edy < 20 * 20) {
+        e2.el.parentNode && e2.el.parentNode.removeChild(e2.el);
+        G.ebullets.splice(ei, 1);
+        if (hurtPlayer()) return;
+        continue;
+      }
+      if (e2.y > GH + 12) { e2.el.parentNode && e2.el.parentNode.removeChild(e2.el); G.ebullets.splice(ei, 1); }
+    }
+    /* 敵の移動と判定 */
+    for (var fi = G.foes.length - 1; fi >= 0; fi--) {
+      var f = G.foes[fi];
+      if (f.mode === "form") {
+        f.x = f.slotX + sway;
+        f.y = f.slotY + Math.sin(elapsed * 1.4 + f.col * 0.6) * 3;
+      } else {
+        var tgt = f.wp[f.wpi];
+        var mdx = tgt.x - f.x, mdy = tgt.y - f.y;
+        var dist = Math.sqrt(mdx * mdx + mdy * mdy);
+        var step = 305 * dt;
+        if (dist <= step) {
+          f.x = tgt.x; f.y = tgt.y;
+          f.wpi++;
+          if (f.wpi >= f.wp.length) { f.mode = "form"; f.wp = null; }
+        } else {
+          f.x += mdx / dist * step;
+          f.y += mdy / dist * step;
+        }
+        if (!f.fired && f.y > GH * 0.45 && G.ebullets.length < 6) {
+          f.fired = true;
+          var eb2 = document.createElement("div");
+          eb2.className = "g-ebullet";
+          gStage.appendChild(eb2);
+          G.ebullets.push({ x: f.x, y: f.y + 16, el: eb2 });
+        }
+      }
+      f.el.style.transform = "translate(" + (f.x - f.r).toFixed(1) + "px," + (f.y - f.r).toFixed(1) + "px)";
+      /* 弾との判定 */
+      for (var bj = G.bullets.length - 1; bj >= 0; bj--) {
+        var bb = G.bullets[bj];
+        var bdx = bb.x - f.x, bdy = bb.y - f.y;
+        if (bdx * bdx + bdy * bdy < (f.r + 7) * (f.r + 7)) {
+          bb.el.parentNode && bb.el.parentNode.removeChild(bb.el);
+          G.bullets.splice(bj, 1);
+          f.hp--;
+          if (f.hp <= 0) {
+            G.score += f.mode === "dive" ? f.pts * 2 : f.pts;
+            G.kills++;
+            gExplode(f.x, f.y);
+            f.el.parentNode && f.el.parentNode.removeChild(f.el);
+            G.foes.splice(fi, 1);
+          } else {
+            f.el.style.opacity = "0.6";
+            gTone(500, 380, 0.05, "square", 0.07);
+          }
+          break;
+        }
+      }
+      if (fi >= G.foes.length || G.foes[fi] !== f) continue;
+      /* 自機との接触（急降下中） */
+      if (f.mode === "dive" && G.inv <= 0) {
+        var pdx = G.px - f.x, pdy = py - f.y;
+        if (pdx * pdx + pdy * pdy < (f.r + 17) * (f.r + 17)) {
+          gExplode(f.x, f.y);
+          f.el.parentNode && f.el.parentNode.removeChild(f.el);
+          G.foes.splice(fi, 1);
+          if (hurtPlayer()) return;
+          continue;
+        }
+      }
+    }
+    for (var oi = G.booms.length - 1; oi >= 0; oi--) {
+      G.booms[oi].t -= dt;
+      if (G.booms[oi].t <= 0) {
+        G.booms[oi].el.parentNode && G.booms[oi].el.parentNode.removeChild(G.booms[oi].el);
+        G.booms.splice(oi, 1);
+      }
+    }
+    G.score += dt * 2;
+    gStatus.textContent = gHearts() + " スコア " + Math.floor(G.score) + "　のこり " + G.foes.length + "ひき　" + Math.ceil(left) + "びょう";
+    if (G.foes.length === 0) { finishGalaga(true, Math.ceil(left) * 10); return; }
+    if (left <= 0) { finishGalaga(true, 0); return; }
+    G.raf = requestAnimationFrame(gLoop);
+  }
+  document.getElementById("galaga-start").addEventListener("click", function () {
+    if (G.playing) { finishGalaga(false, 0); return; }
+    ["bullets", "foes", "ebullets", "booms"].forEach(function (k) {
+      G[k].forEach(function (o) { o.el.parentNode && o.el.parentNode.removeChild(o.el); });
+      G[k] = [];
+    });
+    var W = gStage.clientWidth;
+    G.px = G.tx = W / 2;
+    G.hearts = 3; G.score = 0; G.kills = 0; G.fireAcc = 0; G.inv = 0;
+    G.diveNext = 2.0; G.shotNext = 8.0;
+    buildFormation(W);
+    gPlayer.style.display = "";
+    startGEngine();
+    startGBgm();
+    G.playing = true;
+    G.startAt = Date.now();
+    G.lastTs = performance.now();
+    document.getElementById("galaga-start").textContent = "やめる";
+    G.watchTimer = setInterval(function () {
+      var e = playEndsAt();
+      if (!e || e <= Date.now()) finishGalaga(false, 0);
+    }, 500);
+    G.raf = requestAnimationFrame(gLoop);
+  });
+  function gPoint(e) {
+    var r = gStage.getBoundingClientRect();
+    G.tx = e.clientX - r.left;
+  }
+  gStage.addEventListener("pointerdown", function (e) { e.preventDefault(); gPoint(e); });
+  gStage.addEventListener("pointermove", function (e) { if (e.buttons > 0) gPoint(e); });
+  document.addEventListener("keydown", function (e) {
+    if (!G.playing) return;
+    if (e.key === "ArrowLeft") G.tx -= 30;
+    if (e.key === "ArrowRight") G.tx += 30;
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && G.playing) finishGalaga(false, 0);
   });
 }
 </script>

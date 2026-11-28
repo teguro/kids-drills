@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-1";
+  var SITE_VERSION = "20261129-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -113,6 +113,8 @@
   <a class="play-btn" href="game.html?g=gomoku"><span class="p-emoji">⚫</span><span><span class="p-name">五目並べ</span><br><span class="p-desc">コンピュータと たいせん！ 5つ ならべよう</span></span></a>
   <a class="play-btn" href="game.html?g=reversi"><span class="p-emoji">🟢</span><span><span class="p-name">リバーシ</span><br><span class="p-desc">コンピュータと たいせん！ はさんで ひっくりかえそう</span></span></a>
   <a class="play-btn" href="game.html?g=shoot"><span class="p-emoji">✈️</span><span><span class="p-name">スカイシューター</span><br><span class="p-desc">きじゅうと ミサイルで たたかおう！</span></span></a>
+  <a class="play-btn" href="game.html?g=side"><span class="p-emoji">🚀</span><span><span class="p-name">サイドシューター</span><br><span class="p-desc">よこスクロール！ 🔋で パワーアップ</span></span></a>
+  <a class="play-btn" href="game.html?g=galaga"><span class="p-emoji">🛸</span><span><span class="p-name">編隊シューター</span><br><span class="p-desc">へんたいを くずせ！ 急降下に きをつけて</span></span></a>
 
   <h2>📝 クイズ</h2>
   <a class="play-btn" href="quiz.html?g=bird"><span class="p-emoji">🐦</span><span><span class="p-name">鳥クイズ</span><br><span class="p-desc">しゃしん問題も あるよ（102もん）</span></span></a>
