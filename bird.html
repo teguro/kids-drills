@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-6";
+  var SITE_VERSION = "20261129-7";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -400,6 +400,17 @@
           <h2 class="sec-title"><span class="dot"></span>タスクを えらんで しんせい</h2>
           <p class="muted" style="margin-top:0">できたら タップ！ まだ バードは ふえないよ。おうちの人の OKを まってね。</p>
           <div id="task-groups"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="sec-title"><span class="dot"></span>すうじで しんせい</h2>
+          <p class="muted" style="margin-top:0">タスクに ない ことを した ときは、バードの かずを 自分で いれて しんせい できるよ。おうちの人の OKを まってね。</p>
+          <div class="bedtime-row">
+            <input class="time-input" type="number" id="manual-points" min="1" max="999" inputmode="numeric" placeholder="かず" style="width:120px" />
+            <span style="font-weight:700; align-self:center">バード</span>
+          </div>
+          <input class="time-input" type="text" id="manual-title" maxlength="30" placeholder="なにを したの？（かけたら かいてね）" style="width:100%; margin-top:10px" />
+          <button class="big-btn" id="manual-apply" type="button" style="margin-top:14px">この かずで しんせいする</button>
         </div>
 
         <div class="card">
@@ -814,6 +825,22 @@
         toast('しんせいしたよ！おうちの人の OKを まってね');
       }
 
+      function applyManual() {
+        var n = parseInt($('manual-points').value, 10);
+        if (isNaN(n) || n <= 0) { toast('かずを いれてね'); return; }
+        if (n > 999) n = 999;
+        var memo = String($('manual-title').value || '').trim();
+        state.requests.push({
+          id: uid(), child: currentKid, type: 'manual', taskId: null,
+          title: memo ? memo : 'すうじ しんせい', points: n, at: Date.now(), status: 'pending'
+        });
+        $('manual-points').value = '';
+        $('manual-title').value = '';
+        save();
+        renderChild();
+        toast('しんせいしたよ！おうちの人の OKを まってね');
+      }
+
       function cancelRequest(reqId) {
         state.requests = state.requests.filter(function (r) { return r.id !== reqId; });
         save();
@@ -969,7 +996,7 @@
             + '<div class="queue-top"><div>'
             + '<span class="child-chip chip-' + k.color + '">' + esc(k.name) + '</span>'
             + '<div class="main" style="font-weight:800; font-size:17px">' + esc(r.title) + '</div>'
-            + '<div class="sub muted">' + fmtDate(r.at) + ' に申請' + (r.type === 'bedtime' ? '（就寝時刻）' : '（タスク）') + '</div>'
+            + '<div class="sub muted">' + fmtDate(r.at) + ' に申請' + (r.type === 'bedtime' ? '（就寝時刻）' : r.type === 'manual' ? '（手打ち）' : '（タスク）') + '</div>'
             + '</div><div class="queue-pts ' + (r.points >= 0 ? 'plus' : 'minus') + '">' + fmtPts(r.points) + '</div></div>'
             + '<div class="queue-btns">'
             + '<button type="button" class="approve-btn" data-approve="' + r.id + '">承認する</button>'
@@ -1294,6 +1321,7 @@
       $('bedtime-input').addEventListener('change', updateBedtimePreview);
       $('bedtime-input').addEventListener('input', updateBedtimePreview);
       $('bedtime-apply').addEventListener('click', applyBedtime);
+      $('manual-apply').addEventListener('click', applyManual);
       $('rate-save').addEventListener('click', saveRate);
       Array.prototype.forEach.call($('device-kid-btns').querySelectorAll('[data-dk]'), function (b) {
         b.addEventListener('click', function () { setDeviceKid(b.getAttribute('data-dk')); });
