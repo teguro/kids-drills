@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-3";
+  var SITE_VERSION = "20261129-4";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -118,6 +118,9 @@
   <a class="play-btn" href="game.html?g=invaders"><span class="p-emoji">👾</span><span><span class="p-name">インベーダー</span><br><span class="p-desc">じわじわ せまってくる！ シールドで まもれ</span></span></a>
   <a class="play-btn" href="game.html?g=breakout"><span class="p-emoji">🧱</span><span><span class="p-name">ブロックくずし</span><br><span class="p-desc">バーで ボールを はねかえせ！</span></span></a>
   <a class="play-btn" href="game.html?g=pinball"><span class="p-emoji">🎪</span><span><span class="p-name">ピンボール</span><br><span class="p-desc">フリッパーで ボールを うて！</span></span></a>
+  <a class="play-btn" href="game.html?g=tetris"><span class="p-emoji">🧩</span><span><span class="p-name">ブロックおとし</span><br><span class="p-desc">ならべて けそう！ タップで かいてん</span></span></a>
+  <a class="play-btn" href="game.html?g=baseball"><span class="p-emoji">⚾</span><span><span class="p-name">バッティング</span><br><span class="p-desc">球種を みきわけて ホームラン！</span></span></a>
+  <a class="play-btn" href="game.html?g=sumo"><span class="p-emoji">🤼</span><span><span class="p-name">すもう</span><br><span class="p-desc">のこった！で おしだせ！</span></span></a>
 
   <h2>📝 クイズ</h2>
   <a class="play-btn" href="quiz.html?g=bird"><span class="p-emoji">🐦</span><span><span class="p-name">鳥クイズ</span><br><span class="p-desc">しゃしん問題も あるよ（102もん）</span></span></a>

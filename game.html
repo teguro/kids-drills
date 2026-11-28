@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-3";
+  var SITE_VERSION = "20261129-4";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -175,6 +175,14 @@
   .pin-btns button:active { transform: translateY(2px); box-shadow: 0 2px 0 #3949ab; }
   #pin-launch { background: #ef6c00; box-shadow: 0 4px 0 #bf360c; }
   #pin-launch:active { box-shadow: 0 2px 0 #bf360c; }
+  .t-canvas { display: block; margin: 0 auto; width: min(260px, 78vw); height: auto; border-radius: 14px; background: #101d42; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .t-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+  .t-btns button { flex: 1; max-width: 76px; padding: 15px 4px; font-size: 21px; font-weight: bold; border: none; border-radius: 14px; color: #fff; background: #5c6bc0; box-shadow: 0 4px 0 #3949ab; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .t-btns button:active { transform: translateY(2px); box-shadow: 0 2px 0 #3949ab; }
+  .bb-banner { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 40px; font-weight: bold; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.45); z-index: 5; pointer-events: none; }
+  .sumo-stage { position: relative; height: 340px; border-radius: 18px; background: linear-gradient(180deg, #a1887f, #8d6e63); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .sumo-ring { position: absolute; left: 50%; top: 52%; width: 252px; height: 252px; margin: -126px 0 0 -126px; border-radius: 50%; background: #e3c188; border: 7px solid #f5f0e1; box-shadow: inset 0 0 0 3px rgba(141,110,99,.35); }
+  .sumo-w { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform; z-index: 3; }
   a.back { display: block; margin: 26px auto 0; max-width: 320px; text-align: center; padding: 15px; border-radius: 16px; background: #555; color: #fff; font-size: 19px; font-weight: bold; text-decoration: none; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
   .hidden { display: none !important; }
 </style>
@@ -357,6 +365,38 @@
     <div class="g-stage" id="invaders-stage"></div>
   </div>
 
+  <!-- ブロックおとし -->
+  <div id="tetris-game" class="hidden">
+    <h1>🧩 ブロックおとし</h1>
+    <div class="status" id="tetris-status">ブロックを よこいちれつ ならべると きえるよ。うえまで つまらないように！</div>
+    <button class="big-btn" id="tetris-start" type="button">スタート！</button>
+    <canvas id="tetris-canvas" class="t-canvas" width="260" height="416"></canvas>
+    <div class="t-btns">
+      <button id="tetris-left" type="button">◀</button>
+      <button id="tetris-rot" type="button">🔄</button>
+      <button id="tetris-right" type="button">▶</button>
+      <button id="tetris-down" type="button">▼</button>
+    </div>
+  </div>
+
+  <!-- バッティング -->
+  <div id="baseball-game" class="hidden">
+    <h1>⚾ バッティング</h1>
+    <div class="status" id="baseball-status">ボールが ちかづいたら 「うつ！」。球種で タイミングが かわるよ</div>
+    <button class="big-btn" id="baseball-start" type="button">スタート！</button>
+    <div class="s-stage" id="baseball-stage"></div>
+    <div class="d-btns"><button id="baseball-swing" type="button" style="background:#c62828; box-shadow:0 3px 0 #7f0000; font-size:22px;">🏏 うつ！</button></div>
+  </div>
+
+  <!-- すもう -->
+  <div id="sumo-game" class="hidden">
+    <h1>🤼 すもう</h1>
+    <div class="status" id="sumo-status">「のこった！」の あいずで すばやく おして、れんだで おしだそう！</div>
+    <button class="big-btn" id="sumo-start" type="button">スタート！</button>
+    <div class="sumo-stage" id="sumo-stage"><div class="sumo-ring"></div></div>
+    <div class="d-btns"><button id="sumo-push" type="button" style="background:#6d4c41; box-shadow:0 3px 0 #4e342e; font-size:22px;">🙌 おす！</button></div>
+  </div>
+
   <!-- ピンボール -->
   <div id="pinball-game" class="hidden">
     <h1>🎪 ピンボール</h1>
@@ -414,7 +454,7 @@
   var gameKey = "touch";
   try {
     var g = new URLSearchParams(location.search).get("g");
-    if (g === "memory" || g === "puzzle" || g === "catch" || g === "pop" || g === "rhythm" || g === "fly" || g === "drive" || g === "bike" || g === "gomoku" || g === "reversi" || g === "shoot" || g === "side" || g === "galaga" || g === "invaders" || g === "breakout" || g === "pinball") gameKey = g;
+    if (g === "memory" || g === "puzzle" || g === "catch" || g === "pop" || g === "rhythm" || g === "fly" || g === "drive" || g === "bike" || g === "gomoku" || g === "reversi" || g === "shoot" || g === "side" || g === "galaga" || g === "invaders" || g === "breakout" || g === "pinball" || g === "tetris" || g === "baseball" || g === "sumo") gameKey = g;
   } catch (e) {}
 
   function shuffle(arr) {
@@ -3942,6 +3982,591 @@ if (gameKey === "pinball") {
     if (document.hidden && PN.playing) finishPinball();
   });
   drawPin(30);
+}
+</script>
+
+<script>
+/* ===== ブロックおとし（テトリス系） ===== */
+if (gameKey === "tetris") {
+  document.getElementById("tetris-game").classList.remove("hidden");
+  document.title = "ブロックおとし | あそびコーナー";
+  var tStatus = document.getElementById("tetris-status");
+  var tCv = document.getElementById("tetris-canvas");
+  var tCx = tCv.getContext("2d");
+  var COLS = 10, ROWS = 16, CELL = 26;
+  var SHAPES = [
+    { n: 4, color: "#4dd0e1", cells: [[0,1],[1,1],[2,1],[3,1]] },
+    { n: 2, color: "#ffee58", cells: [[0,0],[1,0],[0,1],[1,1]] },
+    { n: 3, color: "#ba68c8", cells: [[0,0],[1,0],[2,0],[1,1]] },
+    { n: 3, color: "#81c784", cells: [[1,0],[2,0],[0,1],[1,1]] },
+    { n: 3, color: "#e57373", cells: [[0,0],[1,0],[1,1],[2,1]] },
+    { n: 3, color: "#64b5f6", cells: [[0,0],[0,1],[1,1],[2,1]] },
+    { n: 3, color: "#ffb74d", cells: [[2,0],[0,1],[1,1],[2,1]] }
+  ];
+  var TT = { playing: false, board: [], cur: null, score: 0, lines: 0, acc: 0, lastTs: 0, raf: 0,
+             downHeld: false, ctx: null, watchTimer: 0 };
+  function tTone(f0, f1, dur, type, gain) {
+    if (!TT.ctx) return;
+    var t = TT.ctx.currentTime;
+    var o = TT.ctx.createOscillator(), g = TT.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(TT.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function newBoard() {
+    var b = [];
+    for (var y = 0; y < ROWS; y++) { var row = []; for (var x = 0; x < COLS; x++) row.push(null); b.push(row); }
+    return b;
+  }
+  function spawnPiece() {
+    var s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    var p = { n: s.n, color: s.color, cells: s.cells.map(function (c) { return [c[0], c[1]]; }),
+              x: Math.floor((COLS - s.n) / 2), y: 0 };
+    if (!fits(p, p.x, p.y)) { finishTetris(); return; }
+    TT.cur = p;
+  }
+  function fits(p, px, py) {
+    for (var i = 0; i < p.cells.length; i++) {
+      var cx = px + p.cells[i][0], cy = py + p.cells[i][1];
+      if (cx < 0 || cx >= COLS || cy >= ROWS) return false;
+      if (cy >= 0 && TT.board[cy][cx]) return false;
+    }
+    return true;
+  }
+  function lockPiece() {
+    var p = TT.cur;
+    p.cells.forEach(function (c) {
+      var cx = p.x + c[0], cy = p.y + c[1];
+      if (cy >= 0) TT.board[cy][cx] = p.color;
+    });
+    tTone(220, 160, 0.06, "square", 0.07);
+    var cleared = 0;
+    for (var y = ROWS - 1; y >= 0; y--) {
+      if (TT.board[y].every(function (v) { return v; })) {
+        TT.board.splice(y, 1);
+        var row = [];
+        for (var x = 0; x < COLS; x++) row.push(null);
+        TT.board.unshift(row);
+        cleared++;
+        y++;
+      }
+    }
+    if (cleared) {
+      TT.lines += cleared;
+      TT.score += [0, 100, 300, 500, 800][cleared];
+      tTone(880, 1320, 0.14, "sine", 0.12);
+    }
+    spawnPiece();
+  }
+  function stepDown() {
+    var p = TT.cur;
+    if (!p) return;
+    if (fits(p, p.x, p.y + 1)) p.y++;
+    else lockPiece();
+  }
+  function movePiece(dx) {
+    var p = TT.cur;
+    if (p && fits(p, p.x + dx, p.y)) { p.x += dx; tTone(500, 500, 0.03, "square", 0.04); }
+  }
+  function rotatePiece() {
+    var p = TT.cur;
+    if (!p || p.n === 2) return;
+    var rot = p.cells.map(function (c) { return [p.n - 1 - c[1], c[0]]; });
+    var old = p.cells;
+    p.cells = rot;
+    if (fits(p, p.x, p.y)) { tTone(660, 660, 0.04, "square", 0.05); return; }
+    if (fits(p, p.x - 1, p.y)) { p.x -= 1; return; }
+    if (fits(p, p.x + 1, p.y)) { p.x += 1; return; }
+    p.cells = old;
+  }
+  function ghostY() {
+    var p = TT.cur;
+    var gy = p.y;
+    while (fits(p, p.x, gy + 1)) gy++;
+    return gy;
+  }
+  function drawTetris() {
+    tCx.fillStyle = "#101d42";
+    tCx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+    tCx.strokeStyle = "rgba(255,255,255,.07)";
+    tCx.lineWidth = 1;
+    for (var gx = 1; gx < COLS; gx++) { tCx.beginPath(); tCx.moveTo(gx * CELL, 0); tCx.lineTo(gx * CELL, ROWS * CELL); tCx.stroke(); }
+    for (var gy2 = 1; gy2 < ROWS; gy2++) { tCx.beginPath(); tCx.moveTo(0, gy2 * CELL); tCx.lineTo(COLS * CELL, gy2 * CELL); tCx.stroke(); }
+    function cell(cx, cy, color, alpha) {
+      tCx.globalAlpha = alpha;
+      tCx.fillStyle = color;
+      tCx.fillRect(cx * CELL + 1.5, cy * CELL + 1.5, CELL - 3, CELL - 3);
+      tCx.globalAlpha = 1;
+    }
+    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) if (TT.board[y][x]) cell(x, y, TT.board[y][x], 1);
+    if (TT.cur) {
+      var p = TT.cur, gyy = ghostY();
+      p.cells.forEach(function (c) { cell(p.x + c[0], gyy + c[1], p.color, 0.25); });
+      p.cells.forEach(function (c) { cell(p.x + c[0], p.y + c[1], p.color, 1); });
+    }
+  }
+  function finishTetris() {
+    if (!TT.playing) return;
+    TT.playing = false;
+    if (TT.raf) cancelAnimationFrame(TT.raf);
+    if (TT.watchTimer) { clearInterval(TT.watchTimer); TT.watchTimer = 0; }
+    if (TT.ctx) { try { TT.ctx.close(); } catch (e) {} TT.ctx = null; }
+    document.getElementById("tetris-start").textContent = "もういちど";
+    tStatus.textContent = "💥 うえまで つまっちゃった。スコア " + TT.score + "（" + TT.lines + "ライン）";
+    plBest("tetris", TT.score);
+    plDone("tetris");
+    drawTetris();
+  }
+  function tLoop(ts) {
+    if (!TT.playing) return;
+    var dt = Math.min(0.05, (ts - TT.lastTs) / 1000 || 0.016);
+    TT.lastTs = ts;
+    TT.acc += dt * 1000;
+    var interval = TT.downHeld ? 42 : Math.max(230, 620 - TT.lines * 14);
+    while (TT.acc >= interval) {
+      TT.acc -= interval;
+      stepDown();
+      if (!TT.playing) return;
+    }
+    drawTetris();
+    tStatus.textContent = "スコア " + TT.score + "　" + TT.lines + "ライン";
+    TT.raf = requestAnimationFrame(tLoop);
+  }
+  document.getElementById("tetris-start").addEventListener("click", function () {
+    if (TT.playing) { finishTetris(); return; }
+    TT.board = newBoard();
+    TT.score = 0; TT.lines = 0; TT.acc = 0; TT.cur = null;
+    spawnPiece();
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { TT.ctx = new AC(); if (TT.ctx.state === "suspended") TT.ctx.resume(); }
+    TT.playing = true;
+    TT.lastTs = performance.now();
+    document.getElementById("tetris-start").textContent = "やめる";
+    TT.watchTimer = setInterval(function () {
+      var e = playEndsAt();
+      if (!e || e <= Date.now()) finishTetris();
+    }, 500);
+    TT.raf = requestAnimationFrame(tLoop);
+  });
+  document.getElementById("tetris-left").addEventListener("click", function () { if (TT.playing) movePiece(-1); });
+  document.getElementById("tetris-right").addEventListener("click", function () { if (TT.playing) movePiece(1); });
+  document.getElementById("tetris-rot").addEventListener("click", function () { if (TT.playing) rotatePiece(); });
+  var tDownBtn = document.getElementById("tetris-down");
+  tDownBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); TT.downHeld = true; });
+  tDownBtn.addEventListener("pointerup", function () { TT.downHeld = false; });
+  tDownBtn.addEventListener("pointerleave", function () { TT.downHeld = false; });
+  var tSwipe = null;
+  tCv.addEventListener("pointerdown", function (e) { tSwipe = { x: e.clientX, y: e.clientY, t: Date.now(), moved: 0 }; });
+  tCv.addEventListener("pointermove", function (e) {
+    if (!tSwipe || !TT.playing) return;
+    var dx = e.clientX - tSwipe.x;
+    while (dx > 24) { movePiece(1); tSwipe.x += 24; dx -= 24; tSwipe.moved++; }
+    while (dx < -24) { movePiece(-1); tSwipe.x -= 24; dx += 24; tSwipe.moved++; }
+    if (e.clientY - tSwipe.y > 46) { TT.downHeld = true; }
+  });
+  tCv.addEventListener("pointerup", function (e) {
+    if (tSwipe && TT.playing && tSwipe.moved === 0 && Date.now() - tSwipe.t < 260 && !TT.downHeld) rotatePiece();
+    TT.downHeld = false;
+    tSwipe = null;
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!TT.playing) return;
+    if (e.key === "ArrowLeft") movePiece(-1);
+    if (e.key === "ArrowRight") movePiece(1);
+    if (e.key === "ArrowUp") rotatePiece();
+    if (e.key === "ArrowDown") TT.downHeld = true;
+    if (e.key === " ") { e.preventDefault(); while (TT.cur && fits(TT.cur, TT.cur.x, TT.cur.y + 1)) TT.cur.y++; lockPiece(); }
+  });
+  document.addEventListener("keyup", function (e) { if (e.key === "ArrowDown") TT.downHeld = false; });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && TT.playing) finishTetris();
+  });
+  TT.board = newBoard();
+  drawTetris();
+}
+</script>
+<script>
+/* ===== バッティング ===== */
+if (gameKey === "baseball") {
+  document.getElementById("baseball-game").classList.remove("hidden");
+  document.title = "バッティング | あそびコーナー";
+  var bbStage = document.getElementById("baseball-stage");
+  var bbStatus = document.getElementById("baseball-status");
+  var BBH = 440;
+  var BB = { playing: false, score: 0, hr: 0, hits: 0, pitch: null, phase: "wait", phaseT: 0,
+             raf: 0, lastTs: 0, startAt: 0, ctx: null, watchTimer: 0 };
+  var pitcherEl = document.createElement("div");
+  pitcherEl.className = "s-player";
+  pitcherEl.textContent = "🧢";
+  pitcherEl.style.fontSize = "54px";
+  pitcherEl.style.display = "none";
+  bbStage.appendChild(pitcherEl);
+  var ballEl2 = document.createElement("div");
+  ballEl2.className = "s-foe";
+  ballEl2.textContent = "⚾";
+  ballEl2.style.display = "none";
+  bbStage.appendChild(ballEl2);
+  var batterEl = document.createElement("div");
+  batterEl.className = "s-player";
+  batterEl.textContent = "🏏";
+  batterEl.style.fontSize = "58px";
+  batterEl.style.display = "none";
+  bbStage.appendChild(batterEl);
+  var bannerEl = document.createElement("div");
+  bannerEl.className = "bb-banner";
+  bannerEl.style.display = "none";
+  bbStage.appendChild(bannerEl);
+  function bbTone(f0, f1, dur, type, gain, delay) {
+    if (!BB.ctx) return;
+    var t = BB.ctx.currentTime + (delay || 0);
+    var o = BB.ctx.createOscillator(), g = BB.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(BB.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function showBanner(text, color, ms) {
+    bannerEl.textContent = text;
+    bannerEl.style.color = color || "#fff";
+    bannerEl.style.display = "";
+    setTimeout(function () { bannerEl.style.display = "none"; }, ms || 850);
+  }
+  var PITCH_TYPES = [
+    { name: "ストレート", dur: 0.82, curve: 0, fork: 0, w: 0.42 },
+    { name: "カーブ", dur: 1.12, curve: 52, fork: 0, w: 0.25 },
+    { name: "フォーク", dur: 1.02, curve: 0, fork: 1, w: 0.16 },
+    { name: "チェンジアップ", dur: 1.5, curve: 0, fork: 0, w: 0.17 }
+  ];
+  function pickPitch(W) {
+    var r = Math.random(), acc = 0, tp = PITCH_TYPES[0];
+    for (var i = 0; i < PITCH_TYPES.length; i++) { acc += PITCH_TYPES[i].w; if (r <= acc) { tp = PITCH_TYPES[i]; break; } }
+    var wide = Math.random() < 0.2;
+    return { type: tp, p: 0, x0: W / 2, x1: W / 2 + (Math.random() * 110 - 55) + (wide ? (Math.random() < 0.5 ? -95 : 95) : 0),
+             dir: Math.random() < 0.5 ? -1 : 1, wide: wide, swung: false };
+  }
+  function judgeSwing() {
+    if (!BB.playing || BB.phase !== "pitch" || !BB.pitch || BB.pitch.swung) return;
+    BB.pitch.swung = true;
+    var p = BB.pitch.p;
+    bbTone(600, 180, 0.12, "sawtooth", 0.06);
+    var err = Math.abs(p - 0.93);
+    var result;
+    if (BB.pitch.wide) {
+      result = err <= 0.06 && Math.random() < 0.4 ? "hit" : "miss";
+    } else if (err <= 0.045) {
+      result = Math.random() < 0.62 ? "hr" : "hit2";
+    } else if (err <= 0.105) {
+      result = Math.random() < 0.62 ? "hit" : "foul";
+    } else if (err <= 0.18) {
+      result = Math.random() < 0.68 ? "foul" : "miss";
+    } else {
+      result = "miss";
+    }
+    if (result === "hr") { BB.score += 100; BB.hr++; showBanner("🎉 ホームラン！", "#ffee58", 1100); bbTone(523, 523, 0.12, "square", 0.12); bbTone(659, 659, 0.12, "square", 0.12, 0.12); bbTone(784, 784, 0.22, "square", 0.12, 0.24); }
+    else if (result === "hit2") { BB.score += 60; BB.hits++; showBanner("✨ 2るいだ！", "#a5d6a7"); bbTone(220, 90, 0.1, "square", 0.14); }
+    else if (result === "hit") { BB.score += 40; BB.hits++; showBanner("👍 ヒット！", "#a5d6a7"); bbTone(220, 90, 0.1, "square", 0.14); }
+    else if (result === "foul") { BB.score += 5; showBanner("ファウル", "#cfd8dc", 600); bbTone(300, 200, 0.07, "square", 0.08); }
+    else { showBanner("💨 空振り！", "#ef9a9a", 700); }
+    BB.phase = "result";
+    BB.phaseT = 0.95;
+    ballEl2.style.display = "none";
+  }
+  function finishBaseball() {
+    if (!BB.playing) return;
+    BB.playing = false;
+    if (BB.raf) cancelAnimationFrame(BB.raf);
+    if (BB.watchTimer) { clearInterval(BB.watchTimer); BB.watchTimer = 0; }
+    if (BB.ctx) { try { BB.ctx.close(); } catch (e) {} BB.ctx = null; }
+    document.getElementById("baseball-start").textContent = "もういちど";
+    bbStatus.textContent = "⏰ おわり！ スコア " + BB.score + "（ホームラン " + BB.hr + "本・ヒット " + BB.hits + "本）";
+    plBest("baseball", BB.score);
+    plDone("baseball");
+  }
+  function bbLoop(ts) {
+    if (!BB.playing) return;
+    var dt = Math.min(0.05, (ts - BB.lastTs) / 1000 || 0.016);
+    BB.lastTs = ts;
+    var elapsed = (Date.now() - BB.startAt) / 1000;
+    var left = Math.max(0, 30 - elapsed);
+    var W = bbStage.clientWidth;
+    pitcherEl.style.transform = "translate(" + (W / 2 - 27) + "px,52px)";
+    batterEl.style.transform = "translate(" + (W / 2 - 66) + "px," + (BBH - 92) + "px)";
+    if (BB.phase === "wait") {
+      BB.phaseT -= dt;
+      bbStatus.textContent = "スコア " + BB.score + "　ホームラン " + BB.hr + "本　のこり " + Math.ceil(left) + "びょう　…ピッチャー ふりかぶった！";
+      if (BB.phaseT <= 0) {
+        BB.pitch = pickPitch(W);
+        BB.phase = "pitch";
+        ballEl2.style.display = "";
+      }
+    } else if (BB.phase === "pitch") {
+      var pt = BB.pitch;
+      pt.p += dt / pt.type.dur;
+      var p = Math.min(1, pt.p);
+      var bx = pt.x0 + (pt.x1 - pt.x0) * p + Math.sin(p * Math.PI) * pt.type.curve * pt.dir;
+      var by = 92 + p * 252 + (pt.type.fork && p > 0.72 ? Math.pow((p - 0.72) / 0.28, 2) * 44 : 0);
+      ballEl2.style.fontSize = (15 + p * 34) + "px";
+      ballEl2.style.transform = "translate(" + (bx - 12) + "px," + (by - 12) + "px)";
+      bbStatus.textContent = "スコア " + BB.score + "　ホームラン " + BB.hr + "本　のこり " + Math.ceil(left) + "びょう";
+      if (pt.p >= 1) {
+        ballEl2.style.display = "none";
+        if (pt.wide) { BB.score += 10; showBanner("👀 ボール！ よく見た +10", "#90caf9", 700); }
+        else { showBanner("見逃し…", "#cfd8dc", 600); }
+        BB.phase = "result";
+        BB.phaseT = 0.8;
+      }
+    } else if (BB.phase === "result") {
+      BB.phaseT -= dt;
+      if (BB.phaseT <= 0) { BB.phase = "wait"; BB.phaseT = 0.65; }
+    }
+    if (left <= 0) { finishBaseball(); return; }
+    BB.raf = requestAnimationFrame(bbLoop);
+  }
+  document.getElementById("baseball-start").addEventListener("click", function () {
+    if (BB.playing) { finishBaseball(); return; }
+    BB.score = 0; BB.hr = 0; BB.hits = 0; BB.phase = "wait"; BB.phaseT = 0.8; BB.pitch = null;
+    pitcherEl.style.display = "";
+    batterEl.style.display = "";
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { BB.ctx = new AC(); if (BB.ctx.state === "suspended") BB.ctx.resume(); }
+    BB.playing = true;
+    BB.startAt = Date.now();
+    BB.lastTs = performance.now();
+    document.getElementById("baseball-start").textContent = "やめる";
+    BB.watchTimer = setInterval(function () {
+      var e = playEndsAt();
+      if (!e || e <= Date.now()) finishBaseball();
+    }, 500);
+    BB.raf = requestAnimationFrame(bbLoop);
+  });
+  document.getElementById("baseball-swing").addEventListener("click", judgeSwing);
+  bbStage.addEventListener("pointerdown", function (e) { e.preventDefault(); judgeSwing(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " ") { e.preventDefault(); judgeSwing(); }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && BB.playing) finishBaseball();
+  });
+}
+</script>
+<script>
+/* ===== すもう ===== */
+if (gameKey === "sumo") {
+  document.getElementById("sumo-game").classList.remove("hidden");
+  document.title = "すもう | あそびコーナー";
+  var smStage = document.getElementById("sumo-stage");
+  var smStatus = document.getElementById("sumo-status");
+  var SMH = 340;
+  var OPPONENTS = [
+    { emoji: "🐻", name: "くま山", power: 15 },
+    { emoji: "🦍", name: "ゴリラ富士", power: 19 },
+    { emoji: "🦛", name: "かば川", power: 23 },
+    { emoji: "🐘", name: "ぞう錦", power: 28 }
+  ];
+  var SM = { playing: false, wins: 0, oppIdx: 0, d: 0, phase: "intro", phaseT: 0, goAt: 0, reactBonus: 0,
+             struggle: null, surgeT: 0, surge: 1, raf: 0, lastTs: 0, startAt: 0, ctx: null, watchTimer: 0, falseStarts: 0 };
+  var smYou = document.createElement("div");
+  smYou.className = "sumo-w";
+  smYou.textContent = "🐤";
+  smYou.style.fontSize = "62px";
+  smYou.style.display = "none";
+  smStage.appendChild(smYou);
+  var smCpu = document.createElement("div");
+  smCpu.className = "sumo-w";
+  smCpu.style.fontSize = "62px";
+  smCpu.style.display = "none";
+  smStage.appendChild(smCpu);
+  var smBanner = document.createElement("div");
+  smBanner.className = "bb-banner";
+  smBanner.style.display = "none";
+  smStage.appendChild(smBanner);
+  function smTone(f0, f1, dur, type, gain, delay) {
+    if (!SM.ctx) return;
+    var t = SM.ctx.currentTime + (delay || 0);
+    var o = SM.ctx.createOscillator(), g = SM.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(SM.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function smShow(text, ms) {
+    smBanner.textContent = text;
+    smBanner.style.display = "";
+    setTimeout(function () { smBanner.style.display = "none"; }, ms || 900);
+  }
+  function startMatch() {
+    var opp = OPPONENTS[Math.min(SM.oppIdx, OPPONENTS.length - 1)];
+    smCpu.textContent = opp.emoji;
+    SM.d = 0;
+    SM.phase = "intro";
+    SM.phaseT = 1.15;
+    SM.falseStarts = 0;
+    SM.struggle = null;
+    smStatus.textContent = "つぎの あいては " + opp.emoji + " " + opp.name + "！ はっけよーい…";
+  }
+  function winMatch(tech) {
+    SM.wins++;
+    smTone(150, 50, 0.3, "sine", 0.3);
+    smTone(523, 523, 0.12, "square", 0.1, 0.05);
+    smTone(784, 784, 0.2, "square", 0.1, 0.17);
+    smShow("🎉 " + tech + "で 勝ち！", 1150);
+    SM.oppIdx++;
+    SM.phase = "between";
+    SM.phaseT = 1.3;
+  }
+  function finishSumo(won) {
+    if (!SM.playing) return;
+    SM.playing = false;
+    if (SM.raf) cancelAnimationFrame(SM.raf);
+    if (SM.watchTimer) { clearInterval(SM.watchTimer); SM.watchTimer = 0; }
+    if (SM.ctx) { try { SM.ctx.close(); } catch (e) {} SM.ctx = null; }
+    document.getElementById("sumo-start").textContent = "もういちど";
+    var score = SM.wins * 100;
+    smStatus.textContent = won ? "🏆 全勝！ " + SM.wins + "勝 スコア " + score : "💥 まけちゃった。" + SM.wins + "勝 スコア " + score + "。もう一回！";
+    plBest("sumo", score);
+    plDone("sumo");
+  }
+  function smPush() {
+    if (!SM.playing) return;
+    if (SM.phase === "wait") {
+      /* まちあい（フライング） */
+      SM.falseStarts++;
+      SM.d -= 9;
+      smTone(180, 90, 0.2, "square", 0.12);
+      smShow("⚠️ まちあい！ はやいよ", 700);
+      SM.phase = "intro";
+      SM.phaseT = 0.9;
+      return;
+    }
+    if (SM.phase === "go") {
+      var react = Date.now() - SM.goAt;
+      SM.reactBonus = react < 260 ? 20 : react < 480 ? 11 : 5;
+      SM.d += SM.reactBonus;
+      SM.phase = "push";
+      smTone(150, 50, 0.25, "sine", 0.3);
+      smShow("💥 ぶつかった！", 500);
+      return;
+    }
+    if (SM.phase === "push") {
+      SM.d += 5.4;
+      smTone(300, 200, 0.05, "square", 0.05);
+      return;
+    }
+    if (SM.phase === "struggle") {
+      SM.struggle.taps++;
+      smTone(340, 220, 0.05, "square", 0.06);
+    }
+  }
+  function smLoop(ts) {
+    if (!SM.playing) return;
+    var dt = Math.min(0.05, (ts - SM.lastTs) / 1000 || 0.016);
+    SM.lastTs = ts;
+    var elapsed = (Date.now() - SM.startAt) / 1000;
+    var left = Math.max(0, 30 - elapsed);
+    var W = smStage.clientWidth;
+    var opp = OPPONENTS[Math.min(SM.oppIdx, OPPONENTS.length - 1)];
+    if (SM.phase === "intro") {
+      SM.phaseT -= dt;
+      if (SM.phaseT <= 0) {
+        SM.phase = "wait";
+        SM.goAt = Date.now() + 800 + Math.random() * 1500;
+      }
+    } else if (SM.phase === "wait") {
+      smStatus.textContent = "はっけよーい………（あいずを まって）";
+      if (Date.now() >= SM.goAt) {
+        SM.phase = "go";
+        SM.goAt = Date.now();
+        smTone(150, 50, 0.3, "sine", 0.32);
+        smShow("のこった！！", 600);
+      }
+    } else if (SM.phase === "go") {
+      smStatus.textContent = "いま！ 「おす！」を おして！";
+      if (Date.now() - SM.goAt > 1200) { SM.reactBonus = 0; SM.phase = "push"; SM.d -= 12; }
+    } else if (SM.phase === "push") {
+      SM.surgeT -= dt;
+      if (SM.surgeT <= 0) {
+        SM.surgeT = 1.6 + Math.random() * 1.6;
+        SM.surge = Math.random() < 0.42 ? 1.85 : 1;
+        if (SM.surge > 1) smShow("⚡ " + opp.name + "の つっぱり！", 550);
+      }
+      var cpuForce = opp.power * SM.surge + Math.sin(elapsed * 2.1) * 2.4;
+      SM.d -= cpuForce * dt;
+      SM.d += 3.2 * dt;
+      if (SM.d >= 108 && !SM.struggle) {
+        SM.phase = "struggle";
+        SM.struggle = { t: 0.95, taps: 0, need: 5, mine: false };
+        smShow("土俵際！ れんだで うっちゃれ！", 800);
+      } else if (SM.d <= -108 && !SM.struggle) {
+        SM.phase = "struggle";
+        SM.struggle = { t: 0.95, taps: 0, need: 5, mine: true };
+        smShow("土俵際！ のこせ！ れんだ！", 800);
+      }
+      if (SM.d >= 128) { winMatch("押し出し"); }
+      else if (SM.d <= -128) { finishSumo(false); return; }
+      smStatus.textContent = "おせおせ！ " + opp.emoji + " " + opp.name + "　" + SM.wins + "勝　のこり " + Math.ceil(left) + "びょう";
+    } else if (SM.phase === "struggle") {
+      var st = SM.struggle;
+      st.t -= dt;
+      smStatus.textContent = "⏱️ 土俵際！ あと " + Math.max(0, st.need - st.taps) + "回 おせ！";
+      if (st.taps >= st.need) {
+        if (st.mine) { SM.d = -46; SM.phase = "push"; SM.struggle = null; smShow("💪 のこした！", 700); }
+        else { SM.struggle = null; winMatch("うっちゃり"); }
+      } else if (st.t <= 0) {
+        if (st.mine) { finishSumo(false); return; }
+        SM.d = 52; SM.phase = "push"; SM.struggle = null; smShow("もどされた…", 700);
+      }
+    } else if (SM.phase === "between") {
+      SM.phaseT -= dt;
+      smStatus.textContent = SM.wins + "勝目！ スコア " + (SM.wins * 100);
+      if (SM.phaseT <= 0) {
+        if (SM.oppIdx >= OPPONENTS.length) { finishSumo(true); return; }
+        startMatch();
+      }
+    }
+    var cxp = W / 2 + SM.d * 0.72;
+    var cyp = SMH * 0.52 - 34;
+    var bounce = (SM.phase === "push" || SM.phase === "struggle") ? Math.sin(elapsed * 26) * 2.5 : 0;
+    smYou.style.transform = "translate(" + (cxp - 78) + "px," + (cyp + bounce) + "px)";
+    smCpu.style.transform = "translate(" + (cxp + 16) + "px," + (cyp - bounce) + "px) scaleX(-1)";
+    if (left <= 0) { finishSumo(SM.wins > 0); return; }
+    SM.raf = requestAnimationFrame(smLoop);
+  }
+  document.getElementById("sumo-start").addEventListener("click", function () {
+    if (SM.playing) { finishSumo(false); return; }
+    SM.wins = 0; SM.oppIdx = 0; SM.d = 0;
+    smYou.style.display = "";
+    smCpu.style.display = "";
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { SM.ctx = new AC(); if (SM.ctx.state === "suspended") SM.ctx.resume(); }
+    SM.playing = true;
+    SM.startAt = Date.now();
+    SM.lastTs = performance.now();
+    document.getElementById("sumo-start").textContent = "やめる";
+    startMatch();
+    SM.watchTimer = setInterval(function () {
+      var e = playEndsAt();
+      if (!e || e <= Date.now()) finishSumo(SM.wins > 0);
+    }, 500);
+    SM.raf = requestAnimationFrame(smLoop);
+  });
+  document.getElementById("sumo-push").addEventListener("click", smPush);
+  smStage.addEventListener("pointerdown", function (e) { e.preventDefault(); smPush(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " ") { e.preventDefault(); smPush(); }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && SM.playing) finishSumo(SM.wins > 0);
+  });
 }
 </script>
 <a id="float-back" href="play.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
