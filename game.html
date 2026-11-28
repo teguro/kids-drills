@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-5";
+  var SITE_VERSION = "20261129-6";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -175,6 +175,8 @@
   .pin-btns button:active { transform: translateY(2px); box-shadow: 0 2px 0 #3949ab; }
   #pin-launch { background: #ef6c00; box-shadow: 0 4px 0 #bf360c; }
   #pin-launch:active { box-shadow: 0 2px 0 #bf360c; }
+  .howto { max-width: 560px; margin: 12px auto 4px; background: #fff8e1; border: 2px solid #ffca28; border-radius: 14px; padding: 10px 14px; text-align: left; font-size: 14px; line-height: 1.75; color: #5d4037; }
+  .howto b { color: #e65100; }
   .t-canvas { display: block; margin: 0 auto; width: min(260px, 78vw); height: auto; border-radius: 14px; background: #101d42; touch-action: none; user-select: none; -webkit-user-select: none; }
   .t-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
   .t-btns button { flex: 1; max-width: 76px; padding: 15px 4px; font-size: 21px; font-weight: bold; border: none; border-radius: 14px; color: #fff; background: #5c6bc0; box-shadow: 0 4px 0 #3949ab; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -308,6 +310,19 @@
     <h1>🏍️ バイクジャンプ</h1>
     <div class="status" id="bike-status">アクセルを おしっぱなしで すすむよ。ジャンプしたら かたむけを あわせて ちゃくち！</div>
     <button class="big-btn" id="bike-start" type="button">スタート！</button>
+    <div class="howto">
+      <b>🏁 あそびかた</b><br>
+      ・「アクセル」を <b>おしっぱなし</b>にすると はやくなる<br>
+      ・丘（さか）の てっぺんを はやく 走ると、<b>自動で ジャンプ</b>する<br>
+      ・空中に いるときは「まえ上げ」「まえ下げ」で バイクの <b>かたむき</b>を かえる<br>
+      ・着地する 地面と バイクの かたむきが あうと 成功！ ずれると <b>コケる</b><br>
+      ・長く とぶほど ボーナス。30秒で スコアを かせごう<br>
+      <b>💡 コツ</b><br>
+      ・着地は <b>地面と おなじ かたむき</b>が 大事。下り坂なら「まえ下げ」、平らな所なら まっすぐ<br>
+      ・空中では おしっぱなしにせず、<b>少しずつ 何回か</b> おして あわせる（まわりすぎ注意）<br>
+      ・大きい丘は はやく、小さい丘は ゆっくりでも とべる<br>
+      ・コケると 時間が もったいない。あわてず かたむきを あわせよう
+    </div>
     <div class="b-stage" id="bike-stage"><canvas id="bike-canvas" width="560" height="340"></canvas></div>
     <div class="b-btns">
       <button id="bike-tilt-l" type="button">◀ まえ上げ</button>
@@ -519,6 +534,12 @@
     upd();
     setInterval(upd, 1000);
   })();
+  /* iOSのマナーモード（消音）でも音が出るようにする */
+  function audioSessionPlayback() {
+    if (navigator.audioSession) { try { navigator.audioSession.type = "playback"; } catch (e) {} }
+  }
+  audioSessionPlayback();
+  document.addEventListener("pointerdown", audioSessionPlayback, true);
   var plGame = gameKey;
   var plStart = Date.now();
   var plCounted = false;
