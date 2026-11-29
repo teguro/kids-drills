@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-13";
+  var SITE_VERSION = "20261129-14";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -83,23 +83,6 @@
   .r-chip.sel { border-color: #e91e63; background: #fde7f1; }
   #rhythm-songs { flex-wrap: wrap; }
   #rhythm-songs .r-chip { flex: 1 1 29%; }
-  /* ===== スマホ向けコンパクト表示（幅560px以下） ===== */
-  @media (max-width: 560px) {
-    .wrap { padding: 12px 10px 30px; }
-    h1 { font-size: 22px; }
-    .status { font-size: 16px; margin-bottom: 8px; }
-    .big-btn { font-size: 19px; padding: 12px; margin-bottom: 10px; }
-    .r-songs { flex-wrap: wrap; }
-    .r-chip { flex: 1 1 40%; font-size: 15px; padding: 9px 2px; }
-    .r-stage { height: 200px; }
-    .r-hitbtn { width: 118px; height: 118px; font-size: 28px; }
-    .catch-area { height: 300px; }
-    .d-stage { height: 340px; }
-    .s-stage { height: 340px; }
-    .g-stage { height: 330px; }
-    .pz-sample { width: 84px; }
-    .hole { font-size: 40px; }
-  }
   .r-stage { position: relative; height: 240px; border-radius: 18px; background: linear-gradient(180deg, #ff9d5c 0%, #ffb877 55%, #ffd9a0 100%); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
   .r-band { position: absolute; left: 0; right: 0; top: 78px; height: 84px; background: rgba(60,30,10,.78); }
   .r-target { position: absolute; top: 78px; width: 84px; height: 84px; border-radius: 50%; border: 5px solid #fff; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 38px; box-sizing: border-box; }
@@ -206,6 +189,23 @@
   .sumo-w { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform; z-index: 3; }
   a.back { display: block; margin: 26px auto 0; max-width: 320px; text-align: center; padding: 15px; border-radius: 16px; background: #555; color: #fff; font-size: 19px; font-weight: bold; text-decoration: none; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
   .hidden { display: none !important; }
+  /* ===== スマホ向けコンパクト表示（幅560px以下） ===== */
+  @media (max-width: 560px) {
+    .wrap { padding: 12px 10px 30px; }
+    h1 { font-size: 22px; }
+    .status { font-size: 16px; margin-bottom: 8px; }
+    .big-btn { font-size: 19px; padding: 12px; margin-bottom: 10px; }
+    .r-songs { flex-wrap: wrap; }
+    .r-chip { flex: 1 1 40%; font-size: 15px; padding: 9px 2px; }
+    .r-stage { height: 200px; }
+    .r-hitbtn { width: 118px; height: 118px; font-size: 28px; }
+    .catch-area { height: 300px; }
+    .d-stage { height: 340px; }
+    .s-stage { height: 340px; }
+    .g-stage { height: 330px; }
+    .pz-sample { width: 84px; }
+    .hole { font-size: 40px; }
+  }
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kidsdrills_theme_v1")||"sora");}catch(e){}</script>
 <style>
