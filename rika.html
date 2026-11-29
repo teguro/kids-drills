@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-19";
+  var SITE_VERSION = "20261129-20";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -262,14 +262,14 @@
         <path d="M98 10 v-4 M98 46 v-4 M82 26 h-4 M118 26 h-4" stroke="#E56E0B" stroke-width="3" stroke-linecap="round"/>
       </svg>
       <h1>りかドリル</h1>
-      <p>レベルを えらんで、<br>20もんに チャレンジ！ ふしぎを ときあかそう！</p>
+      <p>レベルを えらんで、<br>10もんに チャレンジ！ ふしぎを ときあかそう！</p>
     </div>
 
     <div class="howto">
-      あそびかた： レベルを えらぶと、その レベルの もんだいが <b>ランダムに 20もん</b> でるよ。
+      あそびかた： レベルを えらぶと、その レベルの もんだいが <b>ランダムに 10もん</b> でるよ。
       こたえは <b>4つの ボタン</b>から タップして えらんでね。
       1もんごとに せいかい・ふせいかいと かいせつが すぐ 出るよ。
-      20もん ぜんぶ こたえると、スコアと しょうごうが もらえるよ！
+      10もん ぜんぶ こたえると、スコアと しょうごうが もらえるよ！
     </div>
 
     <div class="player-title">だれが やる？</div>
@@ -285,28 +285,28 @@
       <div class="lv-name">レベル1　きせつ・天気・月と星</div>
       <div class="lv-sub">きせつと 生きもの（春・夏・秋・冬の しょくぶつや こん虫の へんか）／ 天気と 気温 ／ 月と 星の きそ</div>
       <span class="lv-best none" id="best-1">ベスト： まだ なし</span>
-      <div class="lv-start">▶ タップして スタート（20もん）</div>
+      <div class="lv-start">▶ タップして スタート（10もん）</div>
     </button>
 
     <button class="lv-card lv2" data-level="2">
       <div class="lv-name">レベル2　電気・温度・空気と水</div>
       <div class="lv-sub">電気の はたらき（かん電池・豆電球・直列と へい列）／ ものの 温度と 体積 ／ とじこめた 空気と 水</div>
       <span class="lv-best none" id="best-2">ベスト： まだ なし</span>
-      <div class="lv-start">▶ タップして スタート（20もん）</div>
+      <div class="lv-start">▶ タップして スタート（10もん）</div>
     </button>
 
     <button class="lv-card lv3" data-level="3">
       <div class="lv-name">レベル3　水・体・じっけん道具</div>
       <div class="lv-sub">水の すがた（じょう発・結ろ・ふっとう・こおる）／ 人の 体の つくりと 運動（骨と 筋肉）／ じっけん器具の 正しい 使い方</div>
       <span class="lv-best none" id="best-3">ベスト： まだ なし</span>
-      <div class="lv-start">▶ タップして スタート（20もん）</div>
+      <div class="lv-start">▶ タップして スタート（10もん）</div>
     </button>
 
     <button class="lv-card lv4" data-level="4">
       <div class="lv-name">チャレンジ　5年生の 入口</div>
       <div class="lv-sub">しょくぶつの 発芽と 成長 ／ メダカの たん生と 育ち方 ／ 振り子の 動き ／ 電磁石の 入門 ／ 天気の 変化</div>
       <span class="lv-best none" id="best-4">ベスト： まだ なし</span>
-      <div class="lv-start">▶ タップして スタート（20もん）</div>
+      <div class="lv-start">▶ タップして スタート（10もん）</div>
     </button>
 
     <a class="land-btn land-btn-start" href="drills.html">🏠 ドリルランドにもどる</a>
@@ -318,7 +318,7 @@
     <div class="topbar">
       <button class="quit-btn" id="quit-btn">← やめる</button>
       <div class="progress"><div id="progress-bar"></div></div>
-      <div class="qcount" id="qcount">1 / 20</div>
+      <div class="qcount" id="qcount">1 / 10</div>
       <div class="score-chip" id="score-chip">⭐ 0</div>
     </div>
     <div class="q-card">
@@ -343,6 +343,7 @@
       <div class="rank-score" id="rank-score"></div>
       <div class="rank-meta" id="rank-meta"></div>
       <div id="newbest-zone"></div>
+      <div id="ticket-note" style="display:none;margin:12px auto 0;max-width:440px;font-weight:bold;font-size:16px;line-height:1.5;color:#8d6e00;background:#fff8e1;border:2px solid #ffca28;border-radius:12px;padding:10px 14px;"></div>
     </div>
     <div class="review-title">ふりかえり（ぜんぶの もんだい）</div>
     <div id="review-list"></div>
@@ -865,7 +866,7 @@ function selectPlayer(p){
   try { localStorage.setItem("kidsdrills_last_player", p); } catch(e) {}
   updatePlayerButtons();
 }
-/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）。時間は1回10分まで */
+/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）＋正解率60%以上・1問平均3秒以上（まんてんは2回分、時間は1回300秒まで） */
 var PLAYER_GRADE = { soichiro: 4, tsuzumi: 1 };
 function gradeOfLevel(l){ return 4; }
 function ticketOk(){
@@ -873,6 +874,35 @@ function ticketOk(){
   var mine = PLAYER_GRADE[currentPlayer] || 0;
   if (!mine) return false;
   return gradeOfLevel(state.level) >= mine;
+}
+/* チケット対象の条件（20261129-20）：学年ルール（ticketOk）に加えて、
+   正解率60%以上 かつ 1問平均3秒以上 の回だけ数える。全問正解（まんてん）は2回分。
+   時間は1回300秒まで。旧レコードの tplays/tseconds はそのまま引き継ぐ（ここでは触らない）。 */
+function ticketInfo(elapsedMs, correct, qcount){
+  var sec = Math.round((elapsedMs || 0) / 1000);
+  var info = { counted: false, perfect: false, gradeOk: ticketOk(), qualityOk: false, plays: 0, seconds: 0 };
+  if (!qcount || qcount <= 0) return info;
+  info.perfect = (correct >= qcount);
+  info.qualityOk = (correct / qcount) >= 0.6 && (sec / qcount) >= 3;
+  if (info.gradeOk && info.qualityOk){
+    info.counted = true;
+    info.plays = info.perfect ? 2 : 1;
+    info.seconds = Math.min(300, sec);
+  }
+  return info;
+}
+function renderTicketNote(info){
+  var el = document.getElementById("ticket-note");
+  if (!el) return;
+  var msg = "";
+  if (currentPlayer){
+    if (info.counted && info.perfect) msg = "🎫 まんてん！ チケット 2回分 たまったよ";
+    else if (info.counted) msg = "🎫 チケットの 回に かぞえたよ";
+    else if (!info.gradeOk) msg = "チケットは じぶんの 学年以上の レベルの 回だけ たまるよ（今回は かぞえなかったよ）";
+    else msg = "チケットは 正解率60%以上で、じっくり やった回だけ たまるよ（今回は かぞえなかったよ）";
+  }
+  el.textContent = msg;
+  el.style.display = msg ? "block" : "none";
 }
 function recordResult(rankName, elapsedMs){
   try {
@@ -887,7 +917,9 @@ function recordResult(rankName, elapsedMs){
     rec.correct += state.score;
     rec.seconds = (rec.seconds || 0) + Math.round((elapsedMs || 0) / 1000);
     if (rec.tplays == null) { rec.tplays = rec.plays - 1; rec.tseconds = (rec.seconds || 0) - Math.round((elapsedMs || 0) / 1000); }
-    if (ticketOk()) { rec.tplays += 1; rec.tseconds += Math.min(600, Math.round((elapsedMs || 0) / 1000)); }
+    var tk = ticketInfo(elapsedMs, state.score, state.history.length);
+    if (tk.counted) { rec.tplays += tk.plays; rec.tseconds += tk.seconds; }
+    renderTicketNote(tk);
     if(rec.bestRank===null || BIRD_ORDER.indexOf(rankName) > BIRD_ORDER.indexOf(rec.bestRank)) rec.bestRank = rankName;
     var now = new Date();
     var mm = ("0"+(now.getMonth()+1)).slice(-2);
@@ -973,7 +1005,7 @@ function updateBestLabels(){
 function startGame(level){
   state.mode="normal";
   state.level=level;
-  state.questions=shuffle(BANK[level]).slice(0,20);
+  state.questions=shuffle(BANK[level]).slice(0,10);
   state.idx=0; state.score=0; state.history=[]; state.answered=false;
   state.startTime=Date.now();
   show("game");
@@ -1104,7 +1136,7 @@ function rankFor(score){
 }
 function showResult(){
   var elapsed = Date.now() - state.startTime;
-  var rankScore = (state.mode === "review" && state.questions.length > 0)
+  var rankScore = state.questions.length > 0
     ? Math.round(state.score / state.questions.length * 20) : state.score;
   var rank=rankFor(rankScore);
   var photo=document.getElementById("rank-photo");
@@ -1182,5 +1214,66 @@ updatePlayerButtons();
 updateBestLabels();
 </script>
 <a id="float-back" href="drills.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ===== さいしん化（20261129-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261129-20";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, #screen-game, input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
 </body>
 </html>
