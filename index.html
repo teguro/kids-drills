@@ -52,7 +52,7 @@
   a.menu-btn.m-recipe { background: linear-gradient(180deg, #e8873a, #c75b16); }              /* レシピ（フライパンの橙） */
   a.menu-btn.m-play { background: linear-gradient(180deg, #a55eea, #8e44ad); }                /* あそびコーナー（紫） */
   a.menu-btn.m-help { background: linear-gradient(180deg, #e05252, #c22e2e); border: 3px solid #f5d67b; }          /* アカショウビン＋金枠 */
-  /* ---- メニュー2段組み（20261130-4）：こまったときだけ全幅のまま ---- */
+  /* ---- メニュー2段組み（20261130-5）：こまったときだけ全幅のまま ---- */
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .menu-grid a.menu-btn { margin-top: 0; padding: 16px 6px; font-size: 20px; }
   .menu-grid a.menu-btn .small { font-size: 12px; }
@@ -85,7 +85,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-4";
+  var SITE_VERSION = "20261130-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -461,9 +461,9 @@ function sendTadaima(pin) {
 </script>
 
 <script>
-/* ===== さいしん化（20261130-4）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-5）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-4";
+  var MY_VERSION = "20261130-5";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
