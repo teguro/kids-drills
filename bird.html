@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-18";
+  var SITE_VERSION = "20261129-19";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -761,9 +761,10 @@
           var cur = JSON.stringify(sliceData(key));
           if (syncMeta.hashes[key] === cur) continue; /* 変更なし */
           if (syncMeta.revs[key] === 0 && key !== 'shared' && state.deviceKid !== key.slice(4)) {
-            /* 他の子の台帳は作らない。ただし中身のある台帳は、その子の端末とみなして初回だけ載せる */
+            /* 他の子の台帳は作らない。初回登録は「残高がある台帳」だけ（2026-11-29の事故対策：
+               残高0で履歴だけある台帳は、取り違えで消された残りの可能性があるため載せない） */
             var sd = sliceData(key);
-            var hasContent = (sd.balance && sd.balance !== 0) || (sd.requests && sd.requests.length) || (sd.history && sd.history.length);
+            var hasContent = !!(sd.balance && sd.balance !== 0);
             if (!hasContent) continue;
           }
           target = { key: key, json: cur };
