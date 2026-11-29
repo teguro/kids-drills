@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-19";
+  var SITE_VERSION = "20261129-20";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -224,6 +224,17 @@
     <a href="play.html" style="display:block; background:#8e44ad; color:#fff; border-radius:14px; padding:14px; font-size:19px; font-weight:bold; text-decoration:none;">あそびコーナーへ</a>
   </div>
 </div>
+<div id="cap-overlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; z-index:80; background:rgba(0,0,0,.6); align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#fff; border-radius:20px; padding:28px 22px; text-align:center; max-width:360px; width:100%; max-height:92vh; overflow:auto;">
+    <div style="font-size:52px;">🌙</div>
+    <div style="font-size:22px; font-weight:bold; margin:10px 0 8px;">きょうは ここまで</div>
+    <div style="font-size:15px; color:#666;">1日の あそび時間（40分）に なったよ。<br>もっと あそびたいときは、おうちの人に きいてみてね。</div>
+    <div id="cap-pin-zone" style="display:none;"></div>
+    <button type="button" id="cap-extend-btn" style="margin-top:14px; border:2px solid #8e44ad; background:#fff; color:#8e44ad; border-radius:12px; font-family:inherit; font-size:16px; font-weight:bold; padding:10px 16px; cursor:pointer;">おうちの人に +20分 してもらう</button>
+    <a href="play.html" style="display:block; margin-top:12px; background:#8e44ad; color:#fff; border-radius:14px; padding:14px; font-size:19px; font-weight:bold; text-decoration:none;">あそびコーナーへ</a>
+  </div>
+</div>
+
 
 <div class="wrap">
   <!-- ことりタッチ -->
@@ -452,9 +463,42 @@
     <div class="g-stage" id="breakout-stage"></div>
   </div>
 
+<style>
+  #pp-regions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;}
+  .pp-region-btn{border:3px solid #b0bec5;background:#fff;border-radius:999px;font-family:inherit;font-size:16px;font-weight:bold;padding:9px 14px;cursor:pointer;touch-action:manipulation;}
+  .pp-region-btn.sel{border-color:#2e9e5b;background:#e2f5e8;}
+  #pp-hint-label{display:block;text-align:center;font-weight:bold;font-size:15px;margin:6px 0;}
+  #pp-hint{width:20px;height:20px;vertical-align:-4px;}
+  #pp-stage{background:#fdfdff;border:2px solid #d7e3ee;border-radius:14px;padding:8px;}
+  #pp-map{width:100%;height:auto;display:block;}
+  .pp-target{fill:#e9eff4;stroke:#9db3c6;stroke-width:1.6;}
+  .pp-label{font-weight:bold;fill:#7d94a6;text-anchor:middle;pointer-events:none;}
+  #pp-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;min-height:96px;}
+  .pp-piece{background:#fff;border:2px solid #cfd8dc;border-radius:12px;padding:6px 4px 2px;cursor:grab;touch-action:none;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.12);}
+  .pp-piece.dragging{position:fixed;z-index:200;pointer-events:none;opacity:.94;margin:0;}
+  .pp-piece-name{font-size:12px;font-weight:bold;color:#555;margin-top:2px;}
+  #pp-done{text-align:center;font-size:24px;font-weight:bold;color:#2e9e5b;margin:14px 0;}
+  .pp-credit{font-size:11px;color:#999;text-align:center;margin-top:10px;}
+</style>
+
+  <!-- 都道府県パズル -->
+  <div id="prefpuzzle-game" class="hidden">
+    <h1>🗾 都道府県パズル</h1>
+    <div class="status" id="pp-status">地方を えらんでね。県の 形を ドラッグして、地図に はめよう！</div>
+    <div id="pp-regions"></div>
+    <label id="pp-hint-label"><input type="checkbox" id="pp-hint" checked> 県名ヒントを だす</label>
+    <div id="pp-stage">
+      <svg id="pp-map"></svg>
+    </div>
+    <div id="pp-tray"></div>
+    <div id="pp-done" class="hidden">🎉 かんせい！おめでとう！</div>
+    <div class="pp-credit">地図データ：地球地図日本（国土地理院）をもとに作成</div>
+  </div>
+
 </div>
 
 <script src="kansatsu-species.js"></script>
+<script src="pref-data.js"></script>
 <script>
   /* ===== 共通タイマー（あそびコーナー） ===== */
   function playEndsAt() {
@@ -489,7 +533,7 @@
   var gameKey = "touch";
   try {
     var g = new URLSearchParams(location.search).get("g");
-    if (g === "memory" || g === "puzzle" || g === "catch" || g === "pop" || g === "rhythm" || g === "fly" || g === "drive" || g === "bike" || g === "gomoku" || g === "reversi" || g === "shoot" || g === "side" || g === "galaga" || g === "invaders" || g === "breakout" || g === "pinball" || g === "tetris" || g === "baseball" || g === "sumo") gameKey = g;
+    if (g === "memory" || g === "puzzle" || g === "catch" || g === "pop" || g === "rhythm" || g === "fly" || g === "drive" || g === "bike" || g === "gomoku" || g === "reversi" || g === "shoot" || g === "side" || g === "galaga" || g === "invaders" || g === "breakout" || g === "pinball" || g === "tetris" || g === "baseball" || g === "sumo" || g === "prefpuzzle") gameKey = g;
   } catch (e) {}
 
   function shuffle(arr) {
@@ -4622,6 +4666,368 @@ if (gameKey === "sumo") {
   });
 }
 </script>
+
+<script>
+/* ===== 都道府県パズル（20261129-20） =====
+   地図データは pref-data.js の PREF_MAP を共用。地方ごとに、県の形ピースを
+   ドラッグして地図にはめる。ピース中心が正解位置の近くで離れたら吸着する。 */
+if (gameKey === "prefpuzzle") {
+  document.getElementById("prefpuzzle-game").classList.remove("hidden");
+  document.title = "都道府県パズル | あそびコーナー";
+  var PP_COLORS = ["#ef9a9a","#f48fb1","#ce93d8","#b39ddb","#9fa8da","#90caf9","#81d4fa","#80cbc4","#a5d6a7","#c5e1a5","#e6ee9c","#ffe082","#ffcc80","#ffab91","#bcaaa4","#a1887f"];
+  var SVGNS_PP = "http://www.w3.org/2000/svg";
+  var ppSvg = document.getElementById("pp-map");
+  var ppTray = document.getElementById("pp-tray");
+  var ppStatus = document.getElementById("pp-status");
+  var ppBBox = {};
+  var ppCur = { region: null, total: 0, doneCount: 0 };
+
+  /* 全県の形の大きさ（bbox）を測っておく */
+  (function measure(){
+    var tmp = document.createElementNS(SVGNS_PP, "svg");
+    tmp.setAttribute("viewBox", PREF_MAP.viewBox);
+    tmp.style.cssText = "position:absolute;width:1000px;height:1179px;left:-9999px;top:0;visibility:hidden;";
+    document.body.appendChild(tmp);
+    Object.keys(PREF_MAP.paths).forEach(function(k){
+      var p = document.createElementNS(SVGNS_PP, "path");
+      p.setAttribute("d", PREF_MAP.paths[k]);
+      tmp.appendChild(p);
+      var b = p.getBBox();
+      ppBBox[k] = { x: b.x, y: b.y, w: b.width, h: b.height, cx: b.x + b.width / 2, cy: b.y + b.height / 2 };
+    });
+    document.body.removeChild(tmp);
+  })();
+
+  function ppLabelDisplay(){
+    var hint = document.getElementById("pp-hint").checked;
+    ppSvg.querySelectorAll("text.pp-label").forEach(function(t){
+      var placed = ppSvg.querySelector('path.pp-target[data-key="' + t.getAttribute("data-key") + '"]').classList.contains("placed");
+      t.style.display = (hint || placed) ? "" : "none";
+    });
+  }
+  document.getElementById("pp-hint").addEventListener("change", ppLabelDisplay);
+
+  function ppStart(region, btn){
+    ppCur = { region: region, total: region.keys.length, doneCount: 0 };
+    document.getElementById("pp-done").classList.add("hidden");
+    document.querySelectorAll(".pp-region-btn").forEach(function(b){ b.classList.toggle("sel", b === btn); });
+    /* 地方の範囲に合わせて viewBox を切り取る */
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    region.keys.forEach(function(k){
+      var b = ppBBox[k];
+      minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
+    });
+    var pad = 26;
+    var vbW = (maxX - minX) + pad * 2, vbH = (maxY - minY) + pad * 2;
+    ppSvg.setAttribute("viewBox", (minX - pad) + " " + (minY - pad) + " " + vbW + " " + vbH);
+    ppSvg.innerHTML = "";
+    var fontSize = Math.max(15, vbW / 20);
+    region.keys.forEach(function(k){
+      var p = document.createElementNS(SVGNS_PP, "path");
+      p.setAttribute("d", PREF_MAP.paths[k]);
+      p.setAttribute("class", "pp-target");
+      p.setAttribute("data-key", k);
+      ppSvg.appendChild(p);
+      var t = document.createElementNS(SVGNS_PP, "text");
+      t.setAttribute("x", ppBBox[k].cx);
+      t.setAttribute("y", ppBBox[k].cy + fontSize * 0.35);
+      t.setAttribute("class", "pp-label");
+      t.setAttribute("data-key", k);
+      t.setAttribute("font-size", fontSize);
+      t.textContent = PREF_INFO[k].name.replace(/[県府都]$/, "");
+      ppSvg.appendChild(t);
+    });
+    /* トレイにピースを出す */
+    ppTray.innerHTML = "";
+    shuffle(region.keys.slice()).forEach(function(k, i){
+      var bb = ppBBox[k];
+      var color = PP_COLORS[i % PP_COLORS.length];
+      var piece = document.createElement("div");
+      piece.className = "pp-piece";
+      piece.setAttribute("data-key", k);
+      piece.setAttribute("data-color", color);
+      var dispH = 72;
+      var dispW = Math.max(34, Math.min(128, Math.round(dispH * bb.w / Math.max(1, bb.h))));
+      var padP = 6;
+      piece.innerHTML =
+        '<svg viewBox="' + (bb.x - padP) + " " + (bb.y - padP) + " " + (bb.w + padP * 2) + " " + (bb.h + padP * 2) +
+        '" width="' + dispW + '" height="' + Math.round(dispW * (bb.h + padP * 2) / (bb.w + padP * 2)) +
+        '"><path d="' + PREF_MAP.paths[k] + '" fill="' + color + '" stroke="#5b7a8c" stroke-width="2"/></svg>' +
+        '<div class="pp-piece-name">' + PREF_INFO[k].name + "</div>";
+      piece.addEventListener("pointerdown", function(e){ ppDragStart(e, piece); });
+      ppTray.appendChild(piece);
+    });
+    ppStatus.textContent = region.name + "： あと " + ppCur.total + " 県。形を ドラッグして はめよう！";
+    ppLabelDisplay();
+  }
+
+  function ppDragStart(e, piece){
+    e.preventDefault();
+    var rect = piece.getBoundingClientRect();
+    piece.classList.add("dragging");
+    piece.style.width = rect.width + "px";
+    piece.style.left = rect.left + "px";
+    piece.style.top = rect.top + "px";
+    var offX = e.clientX - rect.left, offY = e.clientY - rect.top;
+    function move(ev){
+      piece.style.left = (ev.clientX - offX) + "px";
+      piece.style.top = (ev.clientY - offY) + "px";
+    }
+    function up(ev){
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      ppDrop(ev, piece);
+    }
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+  }
+
+  function ppDrop(e, piece){
+    var key = piece.getAttribute("data-key");
+    var target = ppSvg.querySelector('path.pp-target[data-key="' + key + '"]');
+    var hit = false;
+    if (target){
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      if (el && el.getAttribute && el.getAttribute("data-key") === key) hit = true;
+      if (!hit){
+        var pt = ppSvg.createSVGPoint();
+        pt.x = e.clientX; pt.y = e.clientY;
+        var m = ppSvg.getScreenCTM();
+        if (m){
+          var loc = pt.matrixTransform(m.inverse());
+          var bb = ppBBox[key];
+          var dx = loc.x - bb.cx, dy = loc.y - bb.cy;
+          var th = Math.max(34, 0.45 * Math.max(bb.w, bb.h));
+          if (Math.sqrt(dx * dx + dy * dy) < th) hit = true;
+        }
+      }
+    }
+    if (hit){
+      target.classList.add("placed");
+      target.style.fill = piece.getAttribute("data-color");
+      piece.remove();
+      ppCur.doneCount++;
+      if (ppCur.doneCount >= ppCur.total){
+        ppStatus.textContent = "🎉 かんせい！ " + ppCur.region.name + "の 地図が できたよ！";
+        document.getElementById("pp-done").classList.remove("hidden");
+        plDone("prefpuzzle");
+      } else {
+        ppStatus.textContent = "⭕ " + PREF_INFO[key].name + "！ あと " + (ppCur.total - ppCur.doneCount) + " 県";
+      }
+      ppLabelDisplay();
+    } else {
+      piece.classList.remove("dragging");
+      piece.style.left = ""; piece.style.top = ""; piece.style.width = "";
+      ppTray.appendChild(piece);
+    }
+  }
+
+  /* 地方ボタン */
+  var ppRegionBox = document.getElementById("pp-regions");
+  PREF_REGIONS.concat([{ name: "全47県", keys: Object.keys(PREF_MAP.paths) }]).forEach(function(r){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pp-region-btn";
+    b.textContent = r.name;
+    b.addEventListener("click", function(){ ppStart(r, b); });
+    ppRegionBox.appendChild(b);
+  });
+}
+</script>
+
 <a id="float-back" href="play.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ===== さいしん化（20261129-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261129-20";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, .g-stage, .holes, [id$='-game'], input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
+
+<script>
+/* game.html 専用：ゲーム中は「さいしんにする」ボタンを隠して誤タップを防ぐ */
+(function () {
+  var btn = document.getElementById("mugi-refresh-btn");
+  if (!btn) return;
+  var started = false;
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".big-btn")) {
+      started = true;
+      btn.style.display = "none";
+    }
+  }, true);
+  setInterval(function () {
+    var ov = document.getElementById("time-overlay");
+    if (ov && ov.style.display === "flex") btn.style.display = "";
+    else if (started) btn.style.display = "none";
+  }, 800);
+})();
+</script>
+
+<script>
+/* ===== 1日の あそび時間 上限（20261129-20）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+   累積は あそびコーナーのページ（play/game/quiz）が 前面にある間だけ。
+   PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
+var PT_KEY = "kidsdrills_playtime_v1";
+var PT_BASE_MIN = 40, PT_EXT_MIN = 20;
+function ptToday(){ var d = new Date(); function p(n){ return (n < 10 ? "0" : "") + n; } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function ptLoad(){
+  var t = { date: ptToday(), seconds: 0, bonusMin: 0 };
+  try {
+    var raw = JSON.parse(localStorage.getItem(PT_KEY) || "null");
+    if (raw && raw.date === t.date){ t.seconds = raw.seconds || 0; t.bonusMin = raw.bonusMin || 0; }
+  } catch (e) {}
+  return t;
+}
+function ptSave(){ try { localStorage.setItem(PT_KEY, JSON.stringify(ptState)); } catch (e) {} }
+var ptState = ptLoad();
+function ptCapSec(){ return (PT_BASE_MIN + (ptState.bonusMin || 0)) * 60; }
+function ptRemainSec(){ return Math.max(0, ptCapSec() - ptState.seconds); }
+function ptReached(){ return ptRemainSec() <= 0; }
+var ptLast = Date.now(), ptTickN = 0;
+setInterval(function(){
+  var now = Date.now();
+  if (ptState.date !== ptToday()) ptState = ptLoad();
+  if (document.visibilityState === "visible") ptState.seconds += Math.round((now - ptLast) / 1000);
+  ptLast = now;
+  ptTickN++;
+  if (ptTickN % 5 === 0) ptSave();
+  if (window.ptOnTick) ptOnTick();
+}, 1000);
+window.addEventListener("pagehide", ptSave);
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") ptSave();
+  ptLast = Date.now();
+});
+function ptBirdPin(){
+  try {
+    var s = JSON.parse(localStorage.getItem("bird_ledger_v1") || "null");
+    return (s && s.pin) ? String(s.pin) : null;
+  } catch (e) { return null; }
+}
+/* おうちの人PINパッドを zone に出す。正解で +20分（当日限り） */
+function ptShowPin(zone, done){
+  var pin = ptBirdPin();
+  zone.style.display = "";
+  if (!pin){
+    zone.innerHTML = "<div style='margin-top:10px;font-weight:bold;color:#c0392b;'>バードで おうちの人の あんしょうばんごうを きめてから きてね</div>";
+    return;
+  }
+  var buf = "";
+  zone.innerHTML = "";
+  var msg = document.createElement("div");
+  msg.style.cssText = "margin:10px 0 6px;font-weight:bold;";
+  msg.textContent = "おうちの人： あんしょうばんごう（4けた）を いれてね";
+  var dots = document.createElement("div");
+  dots.style.cssText = "font-size:22px;letter-spacing:8px;margin-bottom:8px;";
+  var pad = document.createElement("div");
+  pad.style.cssText = "display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;";
+  function draw(){ dots.textContent = "\u25CF".repeat(buf.length) + "\u25CB".repeat(4 - buf.length); }
+  draw();
+  ["1","2","3","4","5","6","7","8","9","c","0","b"].forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = k === "c" ? "けす" : (k === "b" ? "\u2190" : k);
+    b.style.cssText = "border:2px solid #ddd;background:#fff;border-radius:12px;font-family:inherit;font-size:18px;font-weight:bold;padding:10px 0;cursor:pointer;touch-action:manipulation;";
+    b.addEventListener("click", function(){
+      if (k === "c") buf = "";
+      else if (k === "b") buf = buf.slice(0, -1);
+      else if (buf.length < 4) buf += k;
+      draw();
+      if (buf.length === 4){
+        if (buf === pin){
+          ptState.bonusMin = (ptState.bonusMin || 0) + PT_EXT_MIN;
+          ptSave();
+          zone.innerHTML = "<div style='margin-top:10px;font-weight:bold;color:#2e9e5b;'>\u2705 +20分 ふえたよ！（今日だけ）</div>";
+          if (done) done(true);
+          if (window.ptOnTick) ptOnTick();
+        } else {
+          msg.textContent = "ちがうみたい。もういちど いれてね";
+          buf = ""; draw();
+        }
+      }
+    });
+    pad.appendChild(b);
+  });
+  zone.appendChild(msg); zone.appendChild(dots); zone.appendChild(pad);
+}
+</script>
+
+<script>
+/* 都道府県パズル含む：上限に達したら 新しいゲームを 始められないようにする（プレイ中の強制終了はしない） */
+function capShow(){ var ov = document.getElementById("cap-overlay"); if (ov) ov.style.display = "flex"; }
+function capHide(){ var ov = document.getElementById("cap-overlay"); if (ov) ov.style.display = "none"; }
+document.getElementById("cap-extend-btn").addEventListener("click", function(){
+  ptShowPin(document.getElementById("cap-pin-zone"), function(){});
+});
+var capGameStarted = false;
+document.addEventListener("click", function(e){
+  if (e.target && e.target.closest && e.target.closest(".big-btn")){
+    if (ptReached()){ e.preventDefault(); e.stopPropagation(); capShow(); }
+    else capGameStarted = true;
+  }
+}, true);
+window.ptOnTick = function(){
+  if (ptReached() && !capGameStarted) capShow();
+  else if (!ptReached()) capHide();
+};
+if (ptReached()) capShow();
+</script>
+
 </body>
 </html>
