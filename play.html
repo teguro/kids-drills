@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-19";
+  var SITE_VERSION = "20261129-20";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -100,6 +100,18 @@
     </div>
   </div>
 
+
+  <div class="timer-box" id="daily-box">
+    <div class="timer-title">📅 きょうの あそび時間（1日 40分まで）</div>
+    <div id="daily-text" style="font-size:24px;font-weight:bold;">あと -- 分</div>
+    <div style="background:#eee;border-radius:999px;height:16px;overflow:hidden;margin:10px 4px;">
+      <div id="daily-bar" style="height:100%;width:0%;background:#8e44ad;transition:width .5s;"></div>
+    </div>
+    <div class="timer-note">あそびコーナーに いる じかんが たまっていくよ。<br>おうちの人に たのむと +20分 ふやせるよ（その日だけ）。</div>
+    <button type="button" id="daily-extend-btn" style="border:2px solid #8e44ad;background:#fff;color:#8e44ad;border-radius:12px;font-family:inherit;font-size:16px;font-weight:bold;padding:10px 16px;cursor:pointer;">おうちの人に +20分 してもらう</button>
+    <div id="cap-pin-zone" style="display:none;"></div>
+  </div>
+
   <h2>🕹️ ゲーム</h2>
   <a class="play-btn" href="game.html?g=touch"><span class="p-emoji">🐥</span><span><span class="p-name">ことりタッチ</span><br><span class="p-desc">出てきた 鳥を すばやく タッチ！</span></span></a>
   <a class="play-btn" href="game.html?g=memory"><span class="p-emoji">🃏</span><span><span class="p-name">しんけいすいじゃく</span><br><span class="p-desc">鳥カードの ペアを あてよう</span></span></a>
@@ -121,6 +133,7 @@
   <a class="play-btn" href="game.html?g=tetris"><span class="p-emoji">🧩</span><span><span class="p-name">ブロックおとし</span><br><span class="p-desc">ならべて けそう！ タップで かいてん</span></span></a>
   <a class="play-btn" href="game.html?g=baseball"><span class="p-emoji">⚾</span><span><span class="p-name">バッティング</span><br><span class="p-desc">球種を みきわけて ホームラン！</span></span></a>
   <a class="play-btn" href="game.html?g=sumo"><span class="p-emoji">🤼</span><span><span class="p-name">すもう</span><br><span class="p-desc">のこった！で おしだせ！</span></span></a>
+  <a class="play-btn" href="game.html?g=prefpuzzle"><span class="p-emoji">🗾</span><span><span class="p-name">都道府県パズル</span><br><span class="p-desc">県の 形を はめる ジグソーパズル</span></span></a>
 
   <h2>📝 クイズ</h2>
   <a class="play-btn" href="quiz.html?g=bird"><span class="p-emoji">🐦</span><span><span class="p-name">鳥クイズ</span><br><span class="p-desc">しゃしん問題も あるよ（102もん）</span></span></a>
@@ -192,5 +205,173 @@
   setInterval(paint, 500);
 </script>
 <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ===== さいしん化（20261129-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261129-20";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, .g-stage, input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
+
+<script>
+/* ===== 1日の あそび時間 上限（20261129-20）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+   累積は あそびコーナーのページ（play/game/quiz）が 前面にある間だけ。
+   PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
+var PT_KEY = "kidsdrills_playtime_v1";
+var PT_BASE_MIN = 40, PT_EXT_MIN = 20;
+function ptToday(){ var d = new Date(); function p(n){ return (n < 10 ? "0" : "") + n; } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function ptLoad(){
+  var t = { date: ptToday(), seconds: 0, bonusMin: 0 };
+  try {
+    var raw = JSON.parse(localStorage.getItem(PT_KEY) || "null");
+    if (raw && raw.date === t.date){ t.seconds = raw.seconds || 0; t.bonusMin = raw.bonusMin || 0; }
+  } catch (e) {}
+  return t;
+}
+function ptSave(){ try { localStorage.setItem(PT_KEY, JSON.stringify(ptState)); } catch (e) {} }
+var ptState = ptLoad();
+function ptCapSec(){ return (PT_BASE_MIN + (ptState.bonusMin || 0)) * 60; }
+function ptRemainSec(){ return Math.max(0, ptCapSec() - ptState.seconds); }
+function ptReached(){ return ptRemainSec() <= 0; }
+var ptLast = Date.now(), ptTickN = 0;
+setInterval(function(){
+  var now = Date.now();
+  if (ptState.date !== ptToday()) ptState = ptLoad();
+  if (document.visibilityState === "visible") ptState.seconds += Math.round((now - ptLast) / 1000);
+  ptLast = now;
+  ptTickN++;
+  if (ptTickN % 5 === 0) ptSave();
+  if (window.ptOnTick) ptOnTick();
+}, 1000);
+window.addEventListener("pagehide", ptSave);
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") ptSave();
+  ptLast = Date.now();
+});
+function ptBirdPin(){
+  try {
+    var s = JSON.parse(localStorage.getItem("bird_ledger_v1") || "null");
+    return (s && s.pin) ? String(s.pin) : null;
+  } catch (e) { return null; }
+}
+/* おうちの人PINパッドを zone に出す。正解で +20分（当日限り） */
+function ptShowPin(zone, done){
+  var pin = ptBirdPin();
+  zone.style.display = "";
+  if (!pin){
+    zone.innerHTML = "<div style='margin-top:10px;font-weight:bold;color:#c0392b;'>バードで おうちの人の あんしょうばんごうを きめてから きてね</div>";
+    return;
+  }
+  var buf = "";
+  zone.innerHTML = "";
+  var msg = document.createElement("div");
+  msg.style.cssText = "margin:10px 0 6px;font-weight:bold;";
+  msg.textContent = "おうちの人： あんしょうばんごう（4けた）を いれてね";
+  var dots = document.createElement("div");
+  dots.style.cssText = "font-size:22px;letter-spacing:8px;margin-bottom:8px;";
+  var pad = document.createElement("div");
+  pad.style.cssText = "display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;";
+  function draw(){ dots.textContent = "\u25CF".repeat(buf.length) + "\u25CB".repeat(4 - buf.length); }
+  draw();
+  ["1","2","3","4","5","6","7","8","9","c","0","b"].forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = k === "c" ? "けす" : (k === "b" ? "\u2190" : k);
+    b.style.cssText = "border:2px solid #ddd;background:#fff;border-radius:12px;font-family:inherit;font-size:18px;font-weight:bold;padding:10px 0;cursor:pointer;touch-action:manipulation;";
+    b.addEventListener("click", function(){
+      if (k === "c") buf = "";
+      else if (k === "b") buf = buf.slice(0, -1);
+      else if (buf.length < 4) buf += k;
+      draw();
+      if (buf.length === 4){
+        if (buf === pin){
+          ptState.bonusMin = (ptState.bonusMin || 0) + PT_EXT_MIN;
+          ptSave();
+          zone.innerHTML = "<div style='margin-top:10px;font-weight:bold;color:#2e9e5b;'>\u2705 +20分 ふえたよ！（今日だけ）</div>";
+          if (done) done(true);
+          if (window.ptOnTick) ptOnTick();
+        } else {
+          msg.textContent = "ちがうみたい。もういちど いれてね";
+          buf = ""; draw();
+        }
+      }
+    });
+    pad.appendChild(b);
+  });
+  zone.appendChild(msg); zone.appendChild(dots); zone.appendChild(pad);
+}
+</script>
+
+<script>
+window.ptOnTick = function(){
+  var remain = ptRemainSec();
+  var t = document.getElementById("daily-text");
+  if (t) t.textContent = remain > 0 ? "あと " + Math.ceil(remain / 60) + " 分" : "きょうは ここまで";
+  var bar = document.getElementById("daily-bar");
+  if (bar){
+    bar.style.width = Math.min(100, ptState.seconds / ptCapSec() * 100) + "%";
+    bar.style.background = remain > 0 ? "#8e44ad" : "#e05252";
+  }
+};
+document.getElementById("daily-extend-btn").addEventListener("click", function(){
+  ptShowPin(document.getElementById("cap-pin-zone"), function(){});
+});
+if (window.ptOnTick) ptOnTick();
+</script>
+
 </body>
 </html>
