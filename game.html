@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-4";
+  var SITE_VERSION = "20261130-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -470,7 +470,8 @@
   #pp-hint-label{display:block;text-align:center;font-weight:bold;font-size:15px;margin:6px 0;}
   #pp-hint{width:20px;height:20px;vertical-align:-4px;}
   #pp-stage{background:#fdfdff;border:2px solid #d7e3ee;border-radius:14px;padding:8px;}
-  #pp-map{width:100%;height:auto;display:block;}
+  #pp-map{width:100%;height:auto;display:block;touch-action:none;cursor:grab;}
+  .pp-pan-note{text-align:center;font-size:13px;color:#78909c;margin-top:6px;}
   .pp-target{fill:#e9eff4;stroke:#9db3c6;stroke-width:1.6;}
   .pp-label{font-weight:bold;fill:#7d94a6;text-anchor:middle;pointer-events:none;}
   #pp-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;min-height:96px;}
@@ -489,7 +490,7 @@
     <h1>🗾 都道府県パズル</h1>
     <div class="status" id="pp-status">地方を えらんでね。県の 形を ドラッグして、地図に はめよう！</div>
     <div id="pp-regions"></div>
-    <label id="pp-hint-label"><input type="checkbox" id="pp-hint" checked> 県名ヒントを だす</label>
+    <label id="pp-hint-label"><input type="checkbox" id="pp-hint"> 県名ヒントを だす</label>
     <div id="pp-stage">
       <svg id="pp-map"></svg>
     </div>
@@ -498,6 +499,7 @@
       <button type="button" id="pp-zout">− 小さく</button>
       <button type="button" id="pp-zreset">全体を みる</button>
     </div>
+    <div class="pp-pan-note">大きくしたら、地図を ゆびで ドラッグして うごかせるよ</div>
     <div id="pp-tray"></div>
     <div id="pp-done" class="hidden">🎉 かんせい！おめでとう！</div>
     <div class="pp-credit">地図データ：地球地図日本（国土地理院）をもとに作成</div>
@@ -4676,7 +4678,7 @@ if (gameKey === "sumo") {
 </script>
 
 <script>
-/* ===== 都道府県パズル（20261130-4） =====
+/* ===== 都道府県パズル（20261130-5） =====
    地図データは pref-data.js の PREF_MAP を共用。地方ごとに、県の形ピースを
    ドラッグして地図にはめる。ピース中心が正解位置の近くで離れたら吸着する。 */
 if (gameKey === "prefpuzzle") {
@@ -4691,8 +4693,18 @@ if (gameKey === "prefpuzzle") {
   var ppCur = { region: null, total: 0, doneCount: 0 };
   var ppView = null, ppBaseView = null;
 
+  function ppClampView(){
+    if (!ppView || !ppBaseView) return;
+    var minX = ppBaseView.x, maxX = ppBaseView.x + ppBaseView.w - ppView.w;
+    var minY = ppBaseView.y, maxY = ppBaseView.y + ppBaseView.h - ppView.h;
+    if (maxX < minX) maxX = minX;
+    if (maxY < minY) maxY = minY;
+    ppView.x = Math.min(maxX, Math.max(minX, ppView.x));
+    ppView.y = Math.min(maxY, Math.max(minY, ppView.y));
+  }
   function ppApplyView(){
     if (!ppView) return;
+    ppClampView();
     ppSvg.setAttribute("viewBox", ppView.x + " " + ppView.y + " " + ppView.w + " " + ppView.h);
     var zin = document.getElementById("pp-zin");
     var zout = document.getElementById("pp-zout");
@@ -4716,6 +4728,25 @@ if (gameKey === "prefpuzzle") {
   document.getElementById("pp-zreset").addEventListener("click", function(){
     if (ppBaseView){ ppView = { x: ppBaseView.x, y: ppBaseView.y, w: ppBaseView.w, h: ppBaseView.h }; ppApplyView(); }
   });
+
+  /* 地図をドラッグして上下左右に移動（拡大しているときだけ） */
+  var ppPan = null;
+  ppSvg.addEventListener("pointerdown", function(e){
+    if (!ppView || !ppBaseView) return;
+    if (ppView.w >= ppBaseView.w - 0.01) return;
+    ppPan = { x: e.clientX, y: e.clientY, vx: ppView.x, vy: ppView.y };
+    e.preventDefault();
+  });
+  document.addEventListener("pointermove", function(e){
+    if (!ppPan) return;
+    var r = ppSvg.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    ppView.x = ppPan.vx - (e.clientX - ppPan.x) * ppView.w / r.width;
+    ppView.y = ppPan.vy - (e.clientY - ppPan.y) * ppView.h / r.height;
+    ppApplyView();
+  });
+  document.addEventListener("pointerup", function(){ ppPan = null; });
+  document.addEventListener("pointercancel", function(){ ppPan = null; });
 
   /* 全県の形の大きさ（bbox）を測っておく */
   (function measure(){
@@ -4883,9 +4914,9 @@ if (gameKey === "prefpuzzle") {
 <a id="float-back" href="play.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261130-4）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-5）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-4";
+  var MY_VERSION = "20261130-5";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -4964,7 +4995,7 @@ if (gameKey === "prefpuzzle") {
 </script>
 
 <script>
-/* ===== 1日の あそび時間 上限（20261130-4）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+/* ===== 1日の あそび時間 上限（20261130-5）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
    累積は あそびコーナーのページ（play/game/quiz）が 前面にある間だけ。
    PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
 var PT_KEY = "kidsdrills_playtime_v1";
