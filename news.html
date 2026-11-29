@@ -18,7 +18,7 @@
 <script>
 /* ===== バージョンチェック：新しい版が出ていたら自動で最新を取り直す ===== */
 (function () {
-  var SITE_VERSION = "20261129-9";
+  var SITE_VERSION = "20261129-10";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -138,6 +138,7 @@ var PROGRAMS = [
 var DATA = {};
 var SUMMARY = null;
 var currentKey = 'episodes';
+var IS_ANDROID = /Android/i.test(navigator.userAgent || '');
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -198,6 +199,7 @@ function selectProgram(key, first) {
   $('prog-note').textContent = p.note;
   var fb = $('prog-fallback');
   fb.href = p.fallback;
+  fb.textContent = 'らじる★らじるの ページで きく';
   fb.classList.remove('hidden');
   renderList(p);
   if (key === 'episodes') renderSummary();
@@ -254,6 +256,18 @@ function playEpisode(ep, btn, play) {
   $('ep-title').textContent = ep.title || progOf(currentKey).short;
   $('ep-onair').textContent = ep.onair || '';
   $('play-msg').textContent = '';
+  var fb = $('prog-fallback');
+  if (ep.player) {
+    fb.href = ep.player;
+    fb.textContent = 'NHKの 再生ページで きく';
+  }
+  if (IS_ANDROID && ep.player) {
+    if (play) {
+      window.open(ep.player, '_blank');
+      $('play-msg').textContent = 'NHKの 再生ページを ひらいたよ。そっちの ▶ を おしてね';
+    }
+    return;
+  }
   var player = $('player');
   player.src = ep.stream;
   if (play) {
@@ -264,7 +278,7 @@ function playEpisode(ep, btn, play) {
 }
 
 $('player').addEventListener('error', function () {
-  $('play-msg').textContent = 'うまく 再生できなかった…番組の 下にある「らじる★らじるの ページで きく」から きいてみてね';
+  $('play-msg').textContent = 'うまく 再生できなかった…番組の 下にある「NHKの 再生ページで きく」から きいてみてね';
 }, true);
 
 /* ---------- 要約（やさしいことばニュースのときだけ） ---------- */
