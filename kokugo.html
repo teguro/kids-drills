@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-19";
+  var SITE_VERSION = "20261129-20";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -281,8 +281,8 @@
 
     <div class="howto">
       あそびかた： こたえは <b>4つの ボタン</b>から タップして えらぶよ。
-      1かい <b>20もん</b>、1もんごとに こたえと かいせつが すぐ 出るよ。
-      20もん ぜんぶ こたえると、スコアと スズメの しょうごうが もらえるよ！<br>
+      1かい <b>10もん</b>、1もんごとに こたえと かいせつが すぐ 出るよ。
+      10もん ぜんぶ こたえると、スコアと スズメの しょうごうが もらえるよ！<br>
       かんじを かく もんだいは ないよ。ことわざ・ことばの いみ・よみかたが 中心だよ。
     </div>
 
@@ -303,7 +303,7 @@
       <div class="lv-sub">ひらがな・カタカナの よみかた／ かんたんな ことばの いみ／ はんたいの ことば</div>
       <span class="lv-best none" id="best-g1">ベスト： まだ なし</span>
       <div class="mode-row">
-        <button class="mode-btn" data-level="g1">スタート（20もん）</button>
+        <button class="mode-btn" data-level="g1">スタート（10もん）</button>
       </div>
     </div>
 
@@ -313,7 +313,7 @@
       <div class="lv-sub">かんたんな ことわざ／ ことばの いみ はってん（ぴかぴか・わくわく など）／ みぢかな カタカナの ことば</div>
       <span class="lv-best none" id="best-g1c">ベスト： まだ なし</span>
       <div class="mode-row">
-        <button class="mode-btn" data-level="g1c">スタート（20もん）</button>
+        <button class="mode-btn" data-level="g1c">スタート（10もん）</button>
       </div>
     </div>
 
@@ -324,7 +324,7 @@
       <div class="lv-sub">ことわざ入門（有名なものの意味）／ 類義語・対義語（簡単なもの）／ 熟語の読み方</div>
       <span class="lv-best none" id="best-l1">ベスト： まだ なし</span>
       <div class="mode-row">
-        <button class="mode-btn" data-level="l1">スタート（20問）</button>
+        <button class="mode-btn" data-level="l1">スタート（10問）</button>
       </div>
     </div>
 
@@ -333,7 +333,7 @@
       <div class="lv-sub">慣用句（体の部分を使ったもの等）／ 四字熟語（簡単で有名なもの）／ 敬語の基礎（丁寧な言い方）</div>
       <span class="lv-best none" id="best-l2">ベスト： まだ なし</span>
       <div class="mode-row">
-        <button class="mode-btn" data-level="l2">スタート（20問）</button>
+        <button class="mode-btn" data-level="l2">スタート（10問）</button>
       </div>
     </div>
 
@@ -342,7 +342,7 @@
       <div class="lv-sub">ことわざ・慣用句の使い方（文に合うものを選ぶ）／ 類義語・対義語の発展 ／ 主語と述語など文の組み立て</div>
       <span class="lv-best none" id="best-l3">ベスト： まだ なし</span>
       <div class="mode-row">
-        <button class="mode-btn" data-level="l3">スタート（20問）</button>
+        <button class="mode-btn" data-level="l3">スタート（10問）</button>
       </div>
     </div>
 
@@ -352,7 +352,7 @@
       <div class="lv-sub">難しめのことわざ・慣用句・四字熟語 ／ 敬語の応用（二重敬語など）／ 紛らわしい類義語・対義語（制作と製作、回答と解答など）</div>
       <span class="lv-best none" id="best-chal">ベスト： まだ なし</span>
       <div class="mode-row">
-        <button class="mode-btn" data-level="chal">スタート（20問）</button>
+        <button class="mode-btn" data-level="chal">スタート（10問）</button>
       </div>
     </div>
 
@@ -363,7 +363,7 @@
     <div class="topbar">
       <button class="quit-btn" id="quit-btn">← やめる</button>
       <div class="progress"><div id="progress-bar"></div></div>
-      <div class="qcount" id="qcount">1 / 20</div>
+      <div class="qcount" id="qcount">1 / 10</div>
       <div class="score-chip" id="score-chip">⭐ 0</div>
     </div>
     <div class="q-card">
@@ -381,9 +381,10 @@
       <img class="rank-photo hidden" id="rank-photo" alt="" />
       <div class="rank-name" id="rank-name">スズメマスター</div>
       <div class="stars" id="rank-stars"></div>
-      <div class="rank-score" id="rank-score">20もん せいかい！</div>
+      <div class="rank-score" id="rank-score">10もん せいかい！</div>
       <div class="rank-meta" id="rank-meta"></div>
       <div id="newbest-zone"></div>
+      <div id="ticket-note" style="display:none;margin:12px auto 0;max-width:440px;font-weight:bold;font-size:16px;line-height:1.5;color:#8d6e00;background:#fff8e1;border:2px solid #ffca28;border-radius:12px;padding:10px 14px;"></div>
     </div>
     <div class="review-title">ふりかえり（ぜんぶの もんだい）</div>
     <div id="review-list"></div>
@@ -1015,11 +1016,11 @@ function pickQuestions(level){
   var bank = BANK[level];
   var avoid = lastPicked[level];
   var idxs = shuffle(bank.map(function(_, i){ return i; })).filter(function(i){ return avoid.indexOf(i) === -1; });
-  if (idxs.length < 20){
+  if (idxs.length < 10){
     var rest = shuffle(bank.map(function(_, i){ return i; })).filter(function(i){ return idxs.indexOf(i) === -1; });
     idxs = idxs.concat(rest);
   }
-  idxs = idxs.slice(0, 20);
+  idxs = idxs.slice(0, 10);
   lastPicked[level] = idxs;
   return idxs.map(function(i){
     var it = bank[i];
@@ -1252,7 +1253,7 @@ function fmtTime(ms){
 }
 function showResult(){
   var elapsed = Date.now() - state.startTime;
-  var rankScore = (state.mode === "review" && state.questions.length > 0)
+  var rankScore = state.questions.length > 0
     ? Math.round(state.score / state.questions.length * 20) : state.score;
   var rank = rankOf(rankScore);
   document.getElementById("rank-bird").innerHTML = BIRD_SVG[rank.key];
@@ -1337,7 +1338,7 @@ function updateBestLabels(){
     var el = document.getElementById("best-" + lv);
     if (!el) return;
     if (best[lv] === null){ el.textContent = "ベスト： まだ なし"; el.classList.add("none"); }
-    else { el.textContent = "ベスト： 20もん中 " + best[lv] + "もん せいかい"; el.classList.remove("none"); }
+    else { el.textContent = "ベスト： 10もん中 " + best[lv] + "もん せいかい"; el.classList.remove("none"); }
   });
 }
 
@@ -1357,7 +1358,7 @@ document.querySelectorAll(".player-btn").forEach(function(b){
   });
 });
 refreshPlayerUI();
-/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）。時間は1回10分まで */
+/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）＋正解率60%以上・1問平均3秒以上（まんてんは2回分、時間は1回300秒まで） */
 var PLAYER_GRADE = { soichiro: 4, tsuzumi: 1 };
 function gradeOfLevel(l){ return (l === "g1" || l === "g1c") ? 1 : 4; }
 function ticketOk(){
@@ -1365,6 +1366,35 @@ function ticketOk(){
   var mine = PLAYER_GRADE[currentPlayer] || 0;
   if (!mine) return false;
   return gradeOfLevel(state.level) >= mine;
+}
+/* チケット対象の条件（20261129-20）：学年ルール（ticketOk）に加えて、
+   正解率60%以上 かつ 1問平均3秒以上 の回だけ数える。全問正解（まんてん）は2回分。
+   時間は1回300秒まで。旧レコードの tplays/tseconds はそのまま引き継ぐ（ここでは触らない）。 */
+function ticketInfo(elapsedMs, correct, qcount){
+  var sec = Math.round((elapsedMs || 0) / 1000);
+  var info = { counted: false, perfect: false, gradeOk: ticketOk(), qualityOk: false, plays: 0, seconds: 0 };
+  if (!qcount || qcount <= 0) return info;
+  info.perfect = (correct >= qcount);
+  info.qualityOk = (correct / qcount) >= 0.6 && (sec / qcount) >= 3;
+  if (info.gradeOk && info.qualityOk){
+    info.counted = true;
+    info.plays = info.perfect ? 2 : 1;
+    info.seconds = Math.min(300, sec);
+  }
+  return info;
+}
+function renderTicketNote(info){
+  var el = document.getElementById("ticket-note");
+  if (!el) return;
+  var msg = "";
+  if (currentPlayer){
+    if (info.counted && info.perfect) msg = "🎫 まんてん！ チケット 2回分 たまったよ";
+    else if (info.counted) msg = "🎫 チケットの 回に かぞえたよ";
+    else if (!info.gradeOk) msg = "チケットは じぶんの 学年以上の レベルの 回だけ たまるよ（今回は かぞえなかったよ）";
+    else msg = "チケットは 正解率60%以上で、じっくり やった回だけ たまるよ（今回は かぞえなかったよ）";
+  }
+  el.textContent = msg;
+  el.style.display = msg ? "block" : "none";
 }
 function saveRecord(rankName, elapsedMs){
   if (!currentPlayer) return;
@@ -1378,7 +1408,9 @@ function saveRecord(rankName, elapsedMs){
     rec.correct += state.score;
     rec.seconds = (rec.seconds || 0) + Math.round((elapsedMs || 0) / 1000);
     if (rec.tplays == null) { rec.tplays = rec.plays - 1; rec.tseconds = (rec.seconds || 0) - Math.round((elapsedMs || 0) / 1000); }
-    if (ticketOk()) { rec.tplays += 1; rec.tseconds += Math.min(600, Math.round((elapsedMs || 0) / 1000)); }
+    var tk = ticketInfo(elapsedMs, state.score, state.log.length);
+    if (tk.counted) { rec.tplays += tk.plays; rec.tseconds += tk.seconds; }
+    renderTicketNote(tk);
     var curIdx = RANK_ORDER.indexOf(rec.bestRank);
     var newIdx = RANK_ORDER.indexOf(rankName);
     if (newIdx > curIdx) rec.bestRank = rankName;
@@ -1456,5 +1488,66 @@ document.getElementById("review-btn").addEventListener("click", function(){ star
 document.getElementById("home-btn").addEventListener("click", function(){ showScreen("start"); });
 </script>
 <a id="float-back" href="drills.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ===== さいしん化（20261129-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261129-20";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, #screen-game, input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
 </body>
 </html>
