@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-16";
+  var SITE_VERSION = "20261129-17";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -417,7 +417,8 @@
           <button class="big-btn" id="manual-apply" type="button" style="margin-top:14px">この かずで しんせいする</button>
         </div>
 
-        <div class="card">
+        <!-- タスクを選んで申請は当面使わないため非表示（2026-11-29 本人希望）。使うときはこのカードの display:none を外す -->
+        <div class="card" id="card-task-apply" style="display:none">
           <h2 class="sec-title"><span class="dot"></span>タスクを えらんで しんせい</h2>
           <p class="muted" style="margin-top:0">できたら タップ！ まだ バードは ふえないよ。おうちの人の OKを まってね。</p>
           <div id="task-groups"></div>
@@ -659,7 +660,133 @@
       }
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 保存できない環境では何もしない */ }
+        scheduleSyncPush();
       }
+      /* ---------- サーバー同期（台帳を家族で共有） ----------
+         台帳を「子ごと」と「共通（タスク・レート）」に分けてサーバーへ保存し、
+         どの端末からでも同じ残高が見えるようにする。サーバーに無い子の台帳は、
+         その子の端末（deviceKid がその子）だけが初回に載せる（他方の空データで
+         上書きしないため）。通信できないときは端末内のデータでそのまま動く。 */
+      var SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyurtmUMcRCv2MmyBu96IlMEbBIpReYApm1QwtaI52hEh1JWn_fK4BrMhHgDkhszmZIBg/exec';
+      var SYNC_PIN = '2002';
+      var SYNC_STORE = 'bird_sync_v1';
+      var SYNC_KEYS = ['kid:soichiro', 'kid:tsuzumi', 'shared'];
+      var syncMeta = (function () {
+        try {
+          var m = JSON.parse(localStorage.getItem(SYNC_STORE) || 'null');
+          if (m && m.revs && m.hashes) return m;
+        } catch (e) {}
+        return { revs: {}, hashes: {} };
+      })();
+      var syncBusy = false;
+      var syncTimer = null;
+
+      function saveSyncMeta() {
+        try { localStorage.setItem(SYNC_STORE, JSON.stringify(syncMeta)); } catch (e) {}
+      }
+      function kidSlice(kid) {
+        return {
+          balance: state.balances[kid] || 0,
+          requests: state.requests.filter(function (r) { return r.child === kid; }),
+          history: state.history.filter(function (h) { return h.child === kid; })
+        };
+      }
+      function sliceData(key) {
+        if (key === 'shared') return { tasks: state.tasks, rate: state.rate };
+        return kidSlice(key.slice(4));
+      }
+      function adoptSlice(key, data) {
+        if (!data) return;
+        if (key === 'shared') {
+          if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+          if (typeof data.rate === 'number' && data.rate > 0) state.rate = data.rate;
+          return;
+        }
+        var kid = key.slice(4);
+        state.balances[kid] = (typeof data.balance === 'number') ? data.balance : 0;
+        state.requests = state.requests.filter(function (r) { return r.child !== kid; }).concat(data.requests || []);
+        state.history = state.history.filter(function (h) { return h.child !== kid; }).concat(data.history || []);
+      }
+      function rerenderCurrent() {
+        if (!$('view-parent').classList.contains('hidden')) renderParent();
+        else if (!$('view-child').classList.contains('hidden')) renderChild();
+        else if (!$('view-pin').classList.contains('hidden')) { /* PIN入力中は何もしない */ }
+        else renderHome();
+      }
+      function syncApiGet(params) {
+        var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+        return fetch(SYNC_ENDPOINT + '?' + q).then(function (r) { return r.json(); });
+      }
+      function syncApiPost(body) {
+        return fetch(SYNC_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(body)
+        }).then(function (r) { return r.json(); });
+      }
+      function adoptRecords(records) {
+        var changed = false;
+        SYNC_KEYS.forEach(function (key) {
+          var rec = records && records[key];
+          if (rec && syncMeta.revs[key] !== rec.rev) {
+            adoptSlice(key, rec.data);
+            syncMeta.revs[key] = rec.rev;
+            syncMeta.hashes[key] = JSON.stringify(sliceData(key));
+            changed = true;
+          } else if (!rec && syncMeta.revs[key] === undefined) {
+            syncMeta.revs[key] = 0; /* サーバーにまだ無いことを確認済み */
+          }
+        });
+        saveSyncMeta();
+        if (changed) { save(); rerenderCurrent(); }
+        return changed;
+      }
+      function syncPull() {
+        syncApiGet({ action: 'birdload', pin: SYNC_PIN }).then(function (res) {
+          if (!res || !res.ok) return;
+          adoptRecords(res.records || {});
+          syncPush();
+        }).catch(function () { /* オフライン時は端末内のデータで動く */ });
+      }
+      function scheduleSyncPush() {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(syncPush, 1200);
+      }
+      function syncPush() {
+        if (syncBusy) return;
+        var target = null;
+        for (var i = 0; i < SYNC_KEYS.length; i++) {
+          var key = SYNC_KEYS[i];
+          if (syncMeta.revs[key] === undefined) continue; /* 初回の読み込み前は送らない */
+          var cur = JSON.stringify(sliceData(key));
+          if (syncMeta.hashes[key] === cur) continue; /* 変更なし */
+          if (syncMeta.revs[key] === 0 && key !== 'shared' && state.deviceKid !== key.slice(4)) continue; /* 他の子の台帳は作らない */
+          target = { key: key, json: cur };
+          break;
+        }
+        if (!target) return;
+        syncBusy = true;
+        syncApiPost({ action: 'birdsave', pin: SYNC_PIN, key: target.key, rev: syncMeta.revs[target.key] || 0, data: JSON.parse(target.json) }).then(function (res) {
+          syncBusy = false;
+          if (res && res.ok) {
+            syncMeta.revs[target.key] = res.rev;
+            syncMeta.hashes[target.key] = target.json;
+            saveSyncMeta();
+            syncPush();
+          } else if (res && res.conflict) {
+            /* 競合した台帳は自分の変更を優先（あと勝ち）。それ以外は相手の変更を取り込む */
+            var recs = res.records || {};
+            var others = {};
+            Object.keys(recs).forEach(function (k) { if (k !== target.key) others[k] = recs[k]; });
+            adoptRecords(others);
+            if (recs[target.key]) syncMeta.revs[target.key] = recs[target.key].rev;
+            delete syncMeta.hashes[target.key];
+            saveSyncMeta();
+            syncPush();
+          }
+        }).catch(function () { syncBusy = false; });
+      }
+
 
       /* ---------- helpers ---------- */
       function $(id) { return document.getElementById(id); }
@@ -1398,6 +1525,7 @@
 
       renderHome();
       show('view-home');
+      syncPull();
     </script>
   <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 </body>
