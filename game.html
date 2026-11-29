@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-10";
+  var SITE_VERSION = "20261129-11";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -435,6 +435,7 @@
 
 </div>
 
+<script src="kansatsu-species.js"></script>
 <script>
   /* ===== 共通タイマー（あそびコーナー） ===== */
   function playEndsAt() {
@@ -716,6 +717,18 @@
     { name: "イヌワシ", img: "inuwashi.jpg", size: "約85cm" }, { name: "チゴハヤブサ", img: "chigohayabusa.jpg", size: "約31cm" },
     { name: "トラフズク", img: "torafuzuku.jpg", size: "約38cm" }, { name: "オオワシ", img: "oowashi.jpg", size: "約95cm" }
   ];
+  /* 写真プール拡張：かんさつ記録の鳥マスタ（150種）を取り込む。既存30種はサイズ情報つきで優先 */
+  PHOTO_BIRDS.forEach(function (b) { b.img = "bird-assets/" + b.img; });
+  if (typeof KANSATSU_SPECIES !== "undefined") {
+    var haveName = {};
+    PHOTO_BIRDS.forEach(function (b) { haveName[b.name] = true; });
+    KANSATSU_SPECIES.forEach(function (s) {
+      if (!haveName[s.name]) {
+        PHOTO_BIRDS.push({ name: s.name, img: s.img, size: "" });
+        haveName[s.name] = true;
+      }
+    });
+  }
   function photoBird(name) {
     for (var i = 0; i < PHOTO_BIRDS.length; i++) if (PHOTO_BIRDS[i].name === name) return PHOTO_BIRDS[i];
     return PHOTO_BIRDS[0];
@@ -740,7 +753,7 @@
         var b = document.createElement("button");
         b.type = "button";
         b.className = "pz-piece" + (pz.sel === pos ? " sel" : "");
-        b.style.backgroundImage = "url('bird-assets/" + pz.bird.img + "')";
+        b.style.backgroundImage = "url('" + pz.bird.img + "')";
         b.style.backgroundSize = (pz.n * 100) + "% " + (pz.n * 100) + "%";
         b.style.backgroundPosition = ((piece % pz.n) * step) + "% " + (Math.floor(piece / pz.n) * step) + "%";
         b.addEventListener("click", function () { tapPiece(pos); });
@@ -760,7 +773,7 @@
         document.getElementById("puzzle-grid").classList.add("done");
         document.getElementById("puzzle-sample").classList.add("done");
         document.getElementById("puzzle-status").textContent =
-          "🎉 かんせい！（" + pz.n + "×" + pz.n + "） " + pz.bird.name + "（" + pz.bird.size + "） " + pz.moves + "回で できたよ！";
+          "🎉 かんせい！（" + pz.n + "×" + pz.n + "） " + pz.bird.name + (pz.bird.size ? "（" + pz.bird.size + "）" : "") + " " + pz.moves + "回で できたよ！";
         plDone("puzzle");
       } else {
         document.getElementById("puzzle-status").textContent = pz.moves + "回 入れかえたよ。あと少し！";
@@ -768,7 +781,7 @@
     }
     function buildPuzzle() {
       pz.bird = PHOTO_BIRDS[Math.floor(Math.random() * PHOTO_BIRDS.length)];
-      document.getElementById("puzzle-sample").src = "bird-assets/" + pz.bird.img;
+      document.getElementById("puzzle-sample").src = pz.bird.img;
       var all = [];
       for (var i = 0; i < pz.n * pz.n; i++) all.push(i);
       pz.order = shuffle(all);
@@ -926,7 +939,7 @@
         var list = raptor ? POP_RAPTOR : POP_SMALL;
         h.bird = list[Math.floor(Math.random() * list.length)];
         h.raptor = raptor;
-        h.img.src = "bird-assets/" + h.bird.img;
+        h.img.src = h.bird.img;
         h.btn.classList.add("up");
         h.hideTimer = setTimeout(function () { clearPopHole(h); }, 950);
       }
