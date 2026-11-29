@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-15";
+  var SITE_VERSION = "20261129-16";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -437,6 +437,7 @@
           <h2 class="sec-title"><span class="dot"></span>しんせいちゅう</h2>
           <ul class="list" id="pending-list"></ul>
           <p class="empty hidden" id="pending-empty">いま しんせいちゅうの ものは ないよ</p>
+          <button class="parent-btn" id="child-approve-entry" type="button" style="margin-top:12px">おうちの人：承認する →</button>
         </div>
 
         <div class="card">
@@ -476,6 +477,7 @@
       <!-- ============ 親モード ============ -->
       <section id="view-parent" class="hidden">
         <button class="back-btn" id="parent-exit" type="button">← おわる（こども画面へ）</button>
+        <div id="parent-scope-note" class="hidden" style="background:#fff3e0; border:2px solid #e07f0e; border-radius:12px; padding:10px 14px; font-weight:700; margin-bottom:12px"></div>
 
         <div class="card">
           <h2 class="sec-title"><span class="dot"></span>承認キュー</h2>
@@ -929,7 +931,9 @@
       var pinBuf = '';
       var pinStage = 'enter'; /* enter | setup1 | setup2 */
       var pinSetupFirst = '';
-      function openPin() {
+      var pinScope = null;
+      function openPin(scope) {
+        pinScope = scope || null;
         pinBuf = '';
         pinSetupFirst = '';
         pinStage = state.pin ? 'enter' : 'setup1';
@@ -963,7 +967,7 @@
               state.pin = entered;
               save();
               toast('あんしょうばんごうを とうろくしたよ');
-              openParent();
+              openParent(pinScope);
             } else {
               pinStage = 'setup1';
               pinSetupFirst = '';
@@ -971,7 +975,7 @@
             }
           } else {
             if (entered === state.pin) {
-              openParent();
+              openParent(pinScope);
             } else {
               updatePinUI('あんしょうばんごうが ちがうよ');
             }
@@ -980,7 +984,16 @@
       }
 
       /* ---------- parent ---------- */
-      function openParent() {
+      var parentScope = null;
+      function openParent(scope) {
+        parentScope = scope || null;
+        var note = $('parent-scope-note');
+        if (parentScope && KIDS[parentScope]) {
+          note.textContent = 'いまは ' + KIDS[parentScope].name + ' の分だけ表示しています（承認・換金・利子・残高の修正）';
+          note.classList.remove('hidden');
+        } else {
+          note.classList.add('hidden');
+        }
         renderParent();
         show('view-parent');
       }
@@ -1014,6 +1027,7 @@
       function renderQueue() {
         var pend = state.requests.filter(function (r) { return r.status === 'pending'; })
           .filter(function (r) { return !state.deviceKid || r.child === state.deviceKid; })
+          .filter(function (r) { return !parentScope || r.child === parentScope; })
           .slice().sort(function (a, b) { return a.at - b.at; });
         var html = '';
         pend.forEach(function (r) {
@@ -1060,7 +1074,7 @@
 
       function renderParentKids() {
         var html = '';
-        (state.deviceKid ? [state.deviceKid] : KID_IDS).forEach(function (id) {
+        (parentScope ? [parentScope] : (state.deviceKid ? [state.deviceKid] : KID_IDS)).forEach(function (id) {
           var k = KIDS[id];
           var bal = state.balances[id] || 0;
           var interest = interestFor(bal);
@@ -1337,10 +1351,12 @@
       }
 
       /* ---------- wiring ---------- */
-      $('nav-parent').addEventListener('click', openPin);
-      $('pin-back').addEventListener('click', function () { renderHome(); show('view-home'); });
+      $('nav-parent').addEventListener('click', function () { openPin(!$('view-child').classList.contains('hidden') ? currentKid : null); });
+      $('child-approve-entry').addEventListener('click', function () { openPin(currentKid); });
+      $('pin-back').addEventListener('click', function () { if (currentKid) { openChild(currentKid); } else { renderHome(); show('view-home'); } });
       $('child-back').addEventListener('click', function () { renderHome(); show('view-home'); });
       function exitParent() {
+        parentScope = null;
         var kid = currentKid || state.deviceKid;
         if (kid && KIDS[kid]) { openChild(kid); }
         else { renderHome(); show('view-home'); }
