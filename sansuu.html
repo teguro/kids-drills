@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-19";
+  var SITE_VERSION = "20261129-20";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -327,14 +327,14 @@
         <path d="M78 30 Q84 22 92 28" stroke="#8A6A4A" stroke-width="3" fill="none" stroke-linecap="round"/>
       </svg>
       <h1>さんすうドリル</h1>
-      <p>がくねんを えらんで、<br>20もんに チャレンジ！ がんばろう！</p>
+      <p>がくねんを えらんで、<br>10もんに チャレンジ！ がんばろう！</p>
     </div>
 
     <div class="howto">
-      あそびかた： まず <b>だれが やるか</b> えらんでね。つぎに がくねんを えらぶと <b>20もん</b> でるよ。
+      あそびかた： まず <b>だれが やるか</b> えらんでね。つぎに がくねんを えらぶと <b>10もん</b> でるよ。
       こたえは <b>テンキー</b>で 数字を 入力して、<b>「決定」ボタン</b>を おしてね（分数の 大きさくらべだけは、ボタンから えらぶよ）。
       1もんごとに せいかい・ふせいかいと かいせつが すぐ 出るよ。
-      20もん ぜんぶ こたえると、とりの ランクが もらえるよ！ たくさん せいかいするほど、大きな とりに なれるよ。
+      10もん ぜんぶ こたえると、とりの ランクが もらえるよ！ たくさん せいかいするほど、大きな とりに なれるよ。
     </div>
 
     <div class="player-title">だれが やる？</div>
@@ -357,42 +357,42 @@
       <div class="lv-name">1ねんせい</div>
       <div class="lv-sub">たしざん・ひきざん<br>くりあがり・くりさがりの けいさんも 入っているよ（こたえは 20まで）</div>
       <span class="lv-best none" id="best-1">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="1">スタート（20もん）</button>
+      <button class="start-btn" data-level="1">スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv1w">
       <div class="lv-name">1ねんせい ぶんしょうだい</div>
       <div class="lv-sub">たしざん・ひきざんの 文章題（ぶんしょうだい）<br>「あわせて」「ふえると」「のこりは」「ちがいは」を 読んで 考えよう</div>
       <span class="lv-best none" id="best-1w">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="1w">スタート（20もん）</button>
+      <button class="start-btn" data-level="1w">スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv1m">
       <div class="lv-name">1ねんせい むしくいざん</div>
       <div class="lv-sub">□に 入る 数を 当てる もんだい（むしくいざん）<br>「□ ＋ 3 ＝ 7」の □は いくつかな？</div>
       <span class="lv-best none" id="best-1m">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="1m">スタート（20もん）</button>
+      <button class="start-btn" data-level="1m">スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv4">
       <div class="lv-name">4ねんせい</div>
       <div class="lv-sub">2けたで わる わりざん・小数と 分数の 入門・がい数<br>四捨五入（ししゃごにゅう）の もんだいも あるよ</div>
       <span class="lv-best none" id="best-4">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="4">スタート（20もん）</button>
+      <button class="start-btn" data-level="4">スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv4w">
       <div class="lv-name">4ねんせい ぶんしょうだい</div>
       <div class="lv-sub">かけ算・わり算の 文章題（ぶんしょうだい）<br>2段かいの 計算や、長さ・重さ・かさの 単位の もんだいも あるよ</div>
       <span class="lv-best none" id="best-4w">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="4w">スタート（20もん）</button>
+      <button class="start-btn" data-level="4w">スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv4m">
       <div class="lv-name">4ねんせい むしくいざん</div>
       <div class="lv-sub">□に 入る 数を 当てる もんだい（むしくいざん）<br>「□ × 6 ＝ 42」や 小数の □も あるよ。ぎゃく算で 考えよう</div>
       <span class="lv-best none" id="best-4m">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="4m">スタート（20もん）</button>
+      <button class="start-btn" data-level="4m">スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv1c">
@@ -400,7 +400,7 @@
       <div class="lv-name">1ねんせい チャレンジ</div>
       <div class="lv-sub">2ねんせいの 入口： 100までの たしざん・ひきざん、<br>2けたの けいさんと かけ算九九の 入門だよ</div>
       <span class="lv-best none" id="best-1c">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="1c">スタート（20もん）</button>
+      <button class="start-btn" data-level="1c">スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv4c">
@@ -408,7 +408,7 @@
       <div class="lv-name">4ねんせい チャレンジ</div>
       <div class="lv-sub">5ねんせいの 入口： 小数×小数、ことなる 分母の 分数、<br>平均（へいきん）と 体積（たいせき）の もんだいだよ</div>
       <span class="lv-best none" id="best-4c">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="4c">スタート（20もん）</button>
+      <button class="start-btn" data-level="4c">スタート（10もん）</button>
     </div>
 
     <div class="land-wrap">
@@ -422,7 +422,7 @@
     <div class="topbar">
       <button class="quit-btn" id="quit-btn">← やめる</button>
       <div class="progress"><div id="progress-bar"></div></div>
-      <div class="qcount" id="qcount">1 / 20</div>
+      <div class="qcount" id="qcount">1 / 10</div>
       <div class="score-chip" id="score-chip">⭐ 0</div>
     </div>
     <div class="q-card">
@@ -441,9 +441,10 @@
       <img class="rank-photo hidden" id="rank-photo" alt="" />
       <div class="rank-name" id="rank-name">さんすうマスター</div>
       <div class="stars" id="rank-stars"></div>
-      <div class="rank-score" id="rank-score">20もん せいかい！</div>
+      <div class="rank-score" id="rank-score">10もん せいかい！</div>
       <div class="rank-meta" id="rank-meta"></div>
       <div id="newbest-zone"></div>
+      <div id="ticket-note" style="display:none;margin:12px auto 0;max-width:440px;font-weight:bold;font-size:16px;line-height:1.5;color:#8d6e00;background:#fff8e1;border:2px solid #ffca28;border-radius:12px;padding:10px 14px;"></div>
     </div>
     <div class="review-title">ふりかえり（ぜんぶの もんだい）</div>
     <div id="review-list"></div>
@@ -566,10 +567,10 @@ function g1SubSimple(){
 function buildGrade1(){
   var makers = [];
   var i;
-  for (i = 0; i < 6; i++) makers.push(g1AddCarry);
-  for (i = 0; i < 4; i++) makers.push(g1AddSimple);
-  for (i = 0; i < 6; i++) makers.push(g1SubBorrow);
-  for (i = 0; i < 4; i++) makers.push(g1SubSimple);
+  for (i = 0; i < 3; i++) makers.push(g1AddCarry);
+  for (i = 0; i < 2; i++) makers.push(g1AddSimple);
+  for (i = 0; i < 3; i++) makers.push(g1SubBorrow);
+  for (i = 0; i < 2; i++) makers.push(g1SubSimple);
   makers = shuffle(makers);
   var qs = [], seen = {};
   makers.forEach(function(fn){
@@ -716,10 +717,10 @@ function g4Gaisu(){
 function buildGrade4(){
   var makers = [];
   var i;
-  for (i = 0; i < 5; i++) makers.push(g4Div);
-  makers.push(g4DecAddSub); makers.push(g4DecAddSub); makers.push(g4DecAddSub); makers.push(g4DecMul); makers.push(g4DecAddSub);
-  makers.push(g4FracAddSub); makers.push(g4FracAddSub); makers.push(g4FracCompare); makers.push(g4FracAddSub); makers.push(g4FracCompare);
-  for (i = 0; i < 5; i++) makers.push(g4Gaisu);
+  for (i = 0; i < 3; i++) makers.push(g4Div);
+  makers.push(g4DecAddSub); makers.push(g4DecMul); makers.push(g4DecAddSub);
+  makers.push(g4FracAddSub); makers.push(g4FracCompare);
+  for (i = 0; i < 2; i++) makers.push(g4Gaisu);
   makers = shuffle(makers);
   var qs = [], seen = {};
   makers.forEach(function(fn){
@@ -789,9 +790,9 @@ function g1cMul(){
 function buildGrade1C(){
   var makers = [];
   var i;
-  for (i = 0; i < 7; i++) makers.push(g1cAdd);
-  for (i = 0; i < 7; i++) makers.push(g1cSub);
-  for (i = 0; i < 6; i++) makers.push(g1cMul);
+  for (i = 0; i < 4; i++) makers.push(g1cAdd);
+  for (i = 0; i < 3; i++) makers.push(g1cSub);
+  for (i = 0; i < 3; i++) makers.push(g1cMul);
   makers = shuffle(makers);
   var qs = [], seen = {};
   makers.forEach(function(fn){
@@ -907,12 +908,12 @@ function g4cVol(){
 function buildGrade4C(){
   var makers = [];
   var i;
-  for (i = 0; i < 4; i++) makers.push(g4cDecAddSub);
-  for (i = 0; i < 4; i++) makers.push(g4cDecMulDec);
-  for (i = 0; i < 4; i++) makers.push(g4cFracDiff);
-  for (i = 0; i < 3; i++) makers.push(g4cFracCompareDiff);
-  for (i = 0; i < 3; i++) makers.push(g4cAvg);
-  for (i = 0; i < 2; i++) makers.push(g4cVol);
+  for (i = 0; i < 2; i++) makers.push(g4cDecAddSub);
+  for (i = 0; i < 2; i++) makers.push(g4cDecMulDec);
+  for (i = 0; i < 2; i++) makers.push(g4cFracDiff);
+  for (i = 0; i < 2; i++) makers.push(g4cFracCompareDiff);
+  for (i = 0; i < 1; i++) makers.push(g4cAvg);
+  for (i = 0; i < 1; i++) makers.push(g4cVol);
   makers = shuffle(makers);
   var qs = [], seen = {};
   makers.forEach(function(fn){
@@ -923,7 +924,7 @@ function buildGrade4C(){
   });
   return qs;
 }
-/* 新モード用の 共通ビルダー：関数リストを シャッフルして 20問 組み立てる（重複する 問題文は 生成しなおす） */
+/* 新モード用の 共通ビルダー：関数リストを シャッフルして 10問 組み立てる（重複する 問題文は 生成しなおす） */
 function buildFromFns(fns){
   var list = shuffle(fns.slice());
   var qs = [], seen = {};
@@ -1033,10 +1034,10 @@ function g1wDiff(){
 }
 function buildGrade1Word(){
   var fns = [], i;
-  for (i = 0; i < 5; i++) fns.push(g1wCombine);
-  for (i = 0; i < 4; i++) fns.push(g1wIncrease);
-  for (i = 0; i < 6; i++) fns.push(g1wRemain);
-  for (i = 0; i < 5; i++) fns.push(g1wDiff);
+  for (i = 0; i < 3; i++) fns.push(g1wCombine);
+  for (i = 0; i < 2; i++) fns.push(g1wIncrease);
+  for (i = 0; i < 3; i++) fns.push(g1wRemain);
+  for (i = 0; i < 2; i++) fns.push(g1wDiff);
   return buildFromFns(fns);
 }
 
@@ -1070,7 +1071,7 @@ function g1Mushi(form){
 function buildGrade1Mushi(){
   var fns = [], f, i;
   for (f = 0; f < 4; f++){
-    for (i = 0; i < 5; i++){
+    for (i = 0; i < (f < 2 ? 3 : 2); i++){
       (function(form){ fns.push(function(){ return g1Mushi(form); }); })(f);
     }
   }
@@ -1178,10 +1179,10 @@ function g4wUnit(){
 }
 function buildGrade4Word(){
   var fns = [], i;
-  for (i = 0; i < 5; i++) fns.push(g4wMul);
-  for (i = 0; i < 5; i++) fns.push(g4wDiv);
-  for (i = 0; i < 6; i++) fns.push(g4wTwoStep);
-  for (i = 0; i < 4; i++) fns.push(g4wUnit);
+  for (i = 0; i < 3; i++) fns.push(g4wMul);
+  for (i = 0; i < 2; i++) fns.push(g4wDiv);
+  for (i = 0; i < 3; i++) fns.push(g4wTwoStep);
+  for (i = 0; i < 2; i++) fns.push(g4wUnit);
   return buildFromFns(fns);
 }
 
@@ -1242,7 +1243,7 @@ function g4Mushi(form){
     false, {type:"dec", value:round2(anst2 / 10)});
 }
 function buildGrade4Mushi(){
-  var counts = [3, 3, 3, 3, 3, 3, 2];
+  var counts = [2, 2, 1, 1, 2, 1, 1];
   var fns = [], f, i;
   for (f = 0; f < counts.length; f++){
     for (i = 0; i < counts[f]; i++){
@@ -1307,7 +1308,7 @@ function renderPlayerRecord(){
   var records = loadRecords();
   var subj = records[currentPlayer] && records[currentPlayer]["sansuu"];
   if (!subj || !subj.plays){
-    el.textContent = PLAYER_LABEL[currentPlayer] + " の きろく： まだ ないよ。20もん あそぶと ここに たまるよ。";
+    el.textContent = PLAYER_LABEL[currentPlayer] + " の きろく： まだ ないよ。10もん あそぶと ここに たまるよ。";
     return;
   }
   el.textContent = PLAYER_LABEL[currentPlayer] + " の きろく： " + subj.plays + "かい あそんだ ／ " +
@@ -1329,8 +1330,8 @@ function setPlayer(p, save){
   renderPlayerRecord();
   renderReviewBtn();
 }
-/* 20もん おわったら、えらんだ プレイヤーの きろくに 加算する */
-/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）。時間は1回10分まで */
+/* 10もん おわったら、えらんだ プレイヤーの きろくに 加算する */
+/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）＋正解率60%以上・1問平均3秒以上（まんてんは2回分、時間は1回300秒まで） */
 var PLAYER_GRADE = { soichiro: 4, tsuzumi: 1 };
 function gradeOfLevel(l){ return parseInt(String(l).charAt(0), 10) || 0; }
 function ticketOk(){
@@ -1338,6 +1339,35 @@ function ticketOk(){
   var mine = PLAYER_GRADE[currentPlayer] || 0;
   if (!mine) return false;
   return gradeOfLevel(state.level) >= mine;
+}
+/* チケット対象の条件（20261129-20）：学年ルール（ticketOk）に加えて、
+   正解率60%以上 かつ 1問平均3秒以上 の回だけ数える。全問正解（まんてん）は2回分。
+   時間は1回300秒まで。旧レコードの tplays/tseconds はそのまま引き継ぐ（ここでは触らない）。 */
+function ticketInfo(elapsedMs, correct, qcount){
+  var sec = Math.round((elapsedMs || 0) / 1000);
+  var info = { counted: false, perfect: false, gradeOk: ticketOk(), qualityOk: false, plays: 0, seconds: 0 };
+  if (!qcount || qcount <= 0) return info;
+  info.perfect = (correct >= qcount);
+  info.qualityOk = (correct / qcount) >= 0.6 && (sec / qcount) >= 3;
+  if (info.gradeOk && info.qualityOk){
+    info.counted = true;
+    info.plays = info.perfect ? 2 : 1;
+    info.seconds = Math.min(300, sec);
+  }
+  return info;
+}
+function renderTicketNote(info){
+  var el = document.getElementById("ticket-note");
+  if (!el) return;
+  var msg = "";
+  if (currentPlayer){
+    if (info.counted && info.perfect) msg = "🎫 まんてん！ チケット 2回分 たまったよ";
+    else if (info.counted) msg = "🎫 チケットの 回に かぞえたよ";
+    else if (!info.gradeOk) msg = "チケットは じぶんの 学年以上の レベルの 回だけ たまるよ（今回は かぞえなかったよ）";
+    else msg = "チケットは 正解率60%以上で、じっくり やった回だけ たまるよ（今回は かぞえなかったよ）";
+  }
+  el.textContent = msg;
+  el.style.display = msg ? "block" : "none";
 }
 function saveSessionRecord(elapsedMs){
   if (!currentPlayer || state.recordSaved) return;
@@ -1351,8 +1381,10 @@ function saveSessionRecord(elapsedMs){
   subj.correct = (subj.correct || 0) + state.score;
   subj.seconds = (subj.seconds || 0) + Math.round((elapsedMs || 0) / 1000);
   if (subj.tplays == null) { subj.tplays = subj.plays - 1; subj.tseconds = (subj.seconds || 0) - Math.round((elapsedMs || 0) / 1000); }
-  if (ticketOk()) { subj.tplays += 1; subj.tseconds += Math.min(600, Math.round((elapsedMs || 0) / 1000)); }
-  var rank = rankOf(state.score);
+  var tk = ticketInfo(elapsedMs, state.score, state.questions.length);
+  if (tk.counted) { subj.tplays += tk.plays; subj.tseconds += tk.seconds; }
+  renderTicketNote(tk);
+  var rank = rankOf(state.questions.length > 0 ? Math.round(state.score / state.questions.length * 20) : state.score);
   var curIdx = BIRD_ORDER.indexOf(rank.name);
   var prevIdx = subj.bestRank ? BIRD_ORDER.indexOf(subj.bestRank) : -1;
   if (curIdx > prevIdx) subj.bestRank = rank.name;
@@ -1974,7 +2006,7 @@ function fmtTime(ms){
 function showResult(){
   var elapsed = Date.now() - state.startTime;
   saveSessionRecord(elapsed);
-  var rankScore = (state.mode === "review" && state.questions.length > 0)
+  var rankScore = state.questions.length > 0
     ? Math.round(state.score / state.questions.length * 20) : state.score;
   var rank = rankOf(rankScore);
   document.getElementById("rank-bird").innerHTML = BIRD_SVG[rank.key];
@@ -2032,7 +2064,7 @@ function updateBestLabels(){
   ["1", "4", "1c", "4c", "1w", "1m", "4w", "4m"].forEach(function(lv){
     var el = document.getElementById("best-" + lv);
     if (best[lv] === null){ el.textContent = "ベスト： まだ なし"; el.classList.add("none"); }
-    else { el.textContent = "ベスト： 20もん中 " + best[lv] + "もん せいかい"; el.classList.remove("none"); }
+    else { el.textContent = "ベスト： 10もん中 " + best[lv] + "もん せいかい"; el.classList.remove("none"); }
   });
 }
 
@@ -2064,5 +2096,66 @@ document.getElementById("home-btn").addEventListener("click", function(){ showSc
 })();
 </script>
 <a id="float-back" href="drills.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ===== さいしん化（20261129-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261129-20";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, #screen-game, input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
 </body>
 </html>
