@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-19";
+  var SITE_VERSION = "20261129-20";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -264,13 +264,13 @@
         <path d="M78 30 Q84 22 92 28" stroke="#8A6A4A" stroke-width="3" fill="none" stroke-linecap="round"/>
       </svg>
       <h1>しゃかいドリル</h1>
-      <p>レベルを えらんで、20もんに チャレンジ！<br>ちずや 日本の ことが たくさん でるよ。</p>
+      <p>レベルを えらんで、10もんに チャレンジ！<br>ちずや 日本の ことが たくさん でるよ。</p>
     </div>
 
     <div class="howto">
-      あそびかた： レベルを えらぶと <b>4つの ボタン</b>から こたえを えらぶ もんだいが <b>20もん</b> でるよ。
+      あそびかた： レベルを えらぶと <b>4つの ボタン</b>から こたえを えらぶ もんだいが <b>10もん</b> でるよ。
       こたえると すぐに <b>せいかい・ふせいかい</b>と <b>かいせつ</b>が でるよ。
-      20もん おわると スコアと <b>とりの しょうごう</b>が もらえるよ！
+      10もん おわると スコアと <b>とりの しょうごう</b>が もらえるよ！
       もんだいは まいかい ランダムに かわるよ。
     </div>
 
@@ -287,28 +287,42 @@
       <div class="lv-name">レベル 1</div>
       <div class="lv-sub">ちず記号 ／ 都道府県の 名前と 読み方 ／ 身近な 施設や 仕事</div>
       <span class="lv-best none" id="best-1">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="1">▶ スタート（20もん）</button>
+      <button class="start-btn" data-level="1">▶ スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv2">
       <div class="lv-name">レベル 2</div>
       <div class="lv-sub">都道府県と 県庁所在地 ／ 日本の 地方区分 ／ 有名な 産物や 名所</div>
       <span class="lv-best none" id="best-2">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="2">▶ スタート（20もん）</button>
+      <button class="start-btn" data-level="2">▶ スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv3">
       <div class="lv-name">レベル 3</div>
       <div class="lv-sub">水の ゆくえ ／ ごみの 処理と リサイクル ／ 昔の 道具 ／ 自然災害への 備え ／ 地域の 行事や 祭り</div>
       <span class="lv-best none" id="best-3">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="3">▶ スタート（20もん）</button>
+      <button class="start-btn" data-level="3">▶ スタート（10もん）</button>
     </div>
 
     <div class="lv-card lv4">
       <div class="lv-name">チャレンジ</div>
       <div class="lv-sub">小学5年生の 入口： 日本の 国土と 地形 ／ 各地の 気候 ／ 農業・工業などの 産業 ／ 歴史の 有名な 出来事と 人物</div>
       <span class="lv-best none" id="best-4">ベスト： まだ なし</span>
-      <button class="start-btn" data-level="4">▶ スタート（20もん）</button>
+      <button class="start-btn" data-level="4">▶ スタート（10もん）</button>
+    </div>
+
+
+    <div class="lv-card" style="background:linear-gradient(135deg,#ffe082,#ffb74d);">
+      <div class="lv-name">🗾 とくべつコース：とどうふけんドリル</div>
+      <div class="lv-sub">47都道府県の 県庁所在地 ／ 地方 ／ 名産・名所（169問から 10問）</div>
+      <button class="pref-btn" id="pref-start-btn" type="button">▶ スタート（10もん）</button>
+    </div>
+
+    <div class="lv-card" style="background:linear-gradient(135deg,#a5d6a7,#81c784);">
+      <div class="lv-name">📍 ちずモード・県ずかん</div>
+      <div class="lv-sub">ちずを タップして 場所を あてたり、県を しらべたり できるよ</div>
+      <button class="pref-btn" id="map-start-btn" type="button">📍 場所あて（10もん）</button>
+      <button class="pref-btn" id="zukan-btn" type="button">📖 県ずかんを ひらく</button>
     </div>
 
     <a class="land-btn land-btn-start" href="drills.html">🏠 ドリルランドにもどる</a>
@@ -320,7 +334,7 @@
     <div class="topbar">
       <button class="quit-btn" id="quit-btn">← やめる</button>
       <div class="progress"><div id="progress-bar"></div></div>
-      <div class="qcount" id="qcount">1 / 20</div>
+      <div class="qcount" id="qcount">1 / 10</div>
       <div class="score-chip" id="score-chip">⭐ 0</div>
     </div>
     <div class="q-card">
@@ -336,9 +350,10 @@
       <svg class="rank-bird" viewBox="0 0 120 120" aria-hidden="true" id="rank-bird"></svg>
       <div class="rank-name" id="rank-name">スズメマスター</div>
       <div class="stars" id="rank-stars"></div>
-      <div class="rank-score" id="rank-score">20もん せいかい！</div>
+      <div class="rank-score" id="rank-score">10もん せいかい！</div>
       <div class="rank-meta" id="rank-meta"></div>
       <div id="newbest-zone"></div>
+      <div id="ticket-note" style="display:none;margin:12px auto 0;max-width:440px;font-weight:bold;font-size:16px;line-height:1.5;color:#8d6e00;background:#fff8e1;border:2px solid #ffca28;border-radius:12px;padding:10px 14px;"></div>
     </div>
     <div class="review-title">ふりかえり（ぜんぶの もんだい）</div>
     <div id="review-list"></div>
@@ -347,9 +362,60 @@
       <button class="home-btn" id="home-btn">レベルを えらびなおす</button>
     </div>
   </section>
+  <style>
+    .pref-btn{display:block;width:100%;margin-top:12px;border:none;border-radius:14px;background:rgba(255,255,255,.94);color:#5A3A00;font-size:17px;font-weight:900;padding:12px 4px;min-height:48px;box-shadow:0 3px 0 rgba(90,58,0,.28);cursor:pointer;font-family:inherit;}
+    .pref-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(90,58,0,.28);}
+    .pref-path{fill:#dcebf7;stroke:#7a93ad;stroke-width:1.4;cursor:pointer;}
+    .pref-path.is-correct{fill:#7ed491;stroke:#2e9e5b;}
+    .pref-path.is-wrong{fill:#f5a3a3;stroke:#c0392b;}
+    .pref-path.is-picked{fill:#ffd97a;stroke:#d9a400;}
+    .map-credit{font-size:11px;color:#999;text-align:center;margin-top:8px;}
+    #map-box svg,#zukan-map svg{width:100%;height:auto;display:block;}
+    .map-feedback{min-height:30px;font-size:18px;font-weight:bold;text-align:center;margin-top:10px;}
+    .zukan-info{background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.08);padding:14px 16px;margin-top:12px;font-size:17px;line-height:1.7;min-height:60px;}
+  </style>
+
+  <section id="screen-map" class="hidden">
+    <div id="map-play">
+      <div class="topbar">
+        <button class="quit-btn" id="map-quit-btn">← やめる</button>
+        <div class="qcount" id="map-qcount">1 / 10</div>
+        <div class="score-chip" id="map-score">⭐ 0</div>
+      </div>
+      <div class="q-card">
+        <div class="q-text" id="map-q-text"></div>
+        <div id="map-box"></div>
+        <div class="map-feedback" id="map-feedback"></div>
+        <button class="pref-btn hidden" id="map-next-btn" type="button">つぎへ ▶</button>
+      </div>
+      <div class="map-credit">地図データ：地球地図日本（国土地理院）をもとに作成</div>
+    </div>
+    <div id="map-result" class="hidden">
+      <div class="result-card">
+        <div class="rank-name">けっか</div>
+        <div class="rank-score" id="map-result-text"></div>
+      </div>
+      <div class="btn-row">
+        <button class="again-btn" id="map-again-btn">もういちど</button>
+        <button class="home-btn" id="map-home-btn">コースを えらびなおす</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-zukan" class="hidden">
+    <div class="topbar">
+      <button class="quit-btn" id="zukan-back-btn">← もどる</button>
+      <div class="qcount">県ずかん</div>
+    </div>
+    <div id="zukan-map"></div>
+    <div class="zukan-info" id="zukan-info">県を タップすると、県庁所在地や 地方が わかるよ</div>
+    <div class="map-credit">地図データ：地球地図日本（国土地理院）をもとに作成</div>
+  </section>
+
 
 </div>
 
+<script src="pref-data.js"></script>
 <script>
 "use strict";
 /* 形式: [ジャンル, 問題文, 正解, まちがい1, まちがい2, まちがい3, 解説] */
@@ -819,7 +885,7 @@ var LEVEL_LABEL = {1: "レベル 1", 2: "レベル 2", 3: "レベル 3", 4: "チ
 
 function buildQuestions(level){
   var bank = shuffle(BANK[level]);
-  return bank.slice(0, 20).map(toQuestion);
+  return bank.slice(0, 10).map(toQuestion);
 }
 function showScreen(name){
   document.getElementById("screen-start").classList.toggle("hidden", name !== "start");
@@ -1050,7 +1116,7 @@ function fmtTime(ms){
 }
 function showResult(){
   var elapsed = Date.now() - state.startTime;
-  var rankScore = (state.mode === "review" && state.questions.length > 0)
+  var rankScore = state.questions.length > 0
     ? Math.round(state.score / state.questions.length * 20) : state.score;
   var rank = rankOf(rankScore);
   if (rank.name === "たまご"){
@@ -1144,7 +1210,7 @@ function updateBestLabels(){
   [1,2,3,4].forEach(function(lv){
     var el = document.getElementById("best-" + lv);
     if (best[lv] === null){ el.textContent = "ベスト： まだ なし"; el.classList.add("none"); }
-    else { el.textContent = "ベスト： 20もん中 " + best[lv] + "もん せいかい"; el.classList.remove("none"); }
+    else { el.textContent = "ベスト： 10もん中 " + best[lv] + "もん せいかい"; el.classList.remove("none"); }
   });
 }
 var currentPlayer = "soichiro";
@@ -1167,7 +1233,7 @@ document.querySelectorAll(".player-btn").forEach(function(btn){
 });
 renderPlayerButtons();
 
-/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）。時間は1回10分まで */
+/* チケット対象判定：自分の学年以上のレベルだけ（ふくしゅうは対象）＋正解率60%以上・1問平均3秒以上（まんてんは2回分、時間は1回300秒まで） */
 var PLAYER_GRADE = { soichiro: 4, tsuzumi: 1 };
 function gradeOfLevel(l){ return 4; }
 function ticketOk(){
@@ -1175,6 +1241,35 @@ function ticketOk(){
   var mine = PLAYER_GRADE[currentPlayer] || 0;
   if (!mine) return false;
   return gradeOfLevel(state.level) >= mine;
+}
+/* チケット対象の条件（20261129-20）：学年ルール（ticketOk）に加えて、
+   正解率60%以上 かつ 1問平均3秒以上 の回だけ数える。全問正解（まんてん）は2回分。
+   時間は1回300秒まで。旧レコードの tplays/tseconds はそのまま引き継ぐ（ここでは触らない）。 */
+function ticketInfo(elapsedMs, correct, qcount){
+  var sec = Math.round((elapsedMs || 0) / 1000);
+  var info = { counted: false, perfect: false, gradeOk: ticketOk(), qualityOk: false, plays: 0, seconds: 0 };
+  if (!qcount || qcount <= 0) return info;
+  info.perfect = (correct >= qcount);
+  info.qualityOk = (correct / qcount) >= 0.6 && (sec / qcount) >= 3;
+  if (info.gradeOk && info.qualityOk){
+    info.counted = true;
+    info.plays = info.perfect ? 2 : 1;
+    info.seconds = Math.min(300, sec);
+  }
+  return info;
+}
+function renderTicketNote(info){
+  var el = document.getElementById("ticket-note");
+  if (!el) return;
+  var msg = "";
+  if (currentPlayer){
+    if (info.counted && info.perfect) msg = "🎫 まんてん！ チケット 2回分 たまったよ";
+    else if (info.counted) msg = "🎫 チケットの 回に かぞえたよ";
+    else if (!info.gradeOk) msg = "チケットは じぶんの 学年以上の レベルの 回だけ たまるよ（今回は かぞえなかったよ）";
+    else msg = "チケットは 正解率60%以上で、じっくり やった回だけ たまるよ（今回は かぞえなかったよ）";
+  }
+  el.textContent = msg;
+  el.style.display = msg ? "block" : "none";
 }
 function saveRecord(elapsedMs){
   if (state.recorded) return;
@@ -1192,8 +1287,10 @@ function saveRecord(elapsedMs){
     rec.correct += state.score;
     rec.seconds = (rec.seconds || 0) + Math.round((elapsedMs || 0) / 1000);
     if (rec.tplays == null) { rec.tplays = rec.plays - 1; rec.tseconds = (rec.seconds || 0) - Math.round((elapsedMs || 0) / 1000); }
-    if (ticketOk()) { rec.tplays += 1; rec.tseconds += Math.min(600, Math.round((elapsedMs || 0) / 1000)); }
-    var rname = rankOf(state.score).name;
+    var tk = ticketInfo(elapsedMs, state.score, state.questions.length);
+    if (tk.counted) { rec.tplays += tk.plays; rec.tseconds += tk.seconds; }
+    renderTicketNote(tk);
+    var rname = rankOf(state.questions.length > 0 ? Math.round(state.score / state.questions.length * 20) : state.score).name;
     if (!rec.bestRank || RANK_ORDER.indexOf(rname) > RANK_ORDER.indexOf(rec.bestRank)) rec.bestRank = rname;
     var d = new Date();
     function pad2(n){ return (n < 10 ? "0" : "") + n; }
@@ -1270,5 +1367,196 @@ document.getElementById("review-btn").addEventListener("click", function(){ star
 document.getElementById("home-btn").addEventListener("click", function(){ showScreen("start"); });
 </script>
 <a id="float-back" href="drills.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ===== さいしん化（20261129-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261129-20";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, #screen-game, input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
+
+<script>
+/* ===== とどうふけんドリル（とくべつコース）20261129-20 =====
+   データは pref-data.js（PREF_BANK / PREF_MAP / PREF_INFO）。
+   つうじょうモードは 既存エンジン（state/showScreen/renderQuestion/saveRecord）に乗せる。
+   ちずモード（場所あて）は形式が違うため 記録・チケット対象にはしない。 */
+(function(){
+  if (typeof PREF_BANK === "undefined" || typeof PREF_MAP === "undefined" || typeof PREF_INFO === "undefined") return;
+  LEVEL_LABEL.pref = "とどうふけんドリル";
+  if (best.pref === undefined) best.pref = null;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var KEYS = Object.keys(PREF_MAP.paths);
+
+  function showOnly(id){
+    ["screen-start", "screen-game", "screen-result", "screen-map", "screen-zukan"].forEach(function(x){
+      document.getElementById(x).classList.toggle("hidden", x !== id);
+    });
+    window.scrollTo(0, 0);
+  }
+  function buildMap(container, onTap){
+    container.innerHTML = "";
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", PREF_MAP.viewBox);
+    KEYS.forEach(function(k){
+      var p = document.createElementNS(SVGNS, "path");
+      p.setAttribute("d", PREF_MAP.paths[k]);
+      p.setAttribute("class", "pref-path");
+      p.setAttribute("data-key", k);
+      p.addEventListener("click", function(){ onTap(k, p); });
+      svg.appendChild(p);
+    });
+    container.appendChild(svg);
+    return svg;
+  }
+
+  /* ---- つうじょうモード（10問・記録とチケットは通常ルール） ---- */
+  function startPref(){
+    state.mode = "normal";
+    state.level = "pref";
+    state.questions = shuffle(PREF_BANK.slice()).slice(0, 10).map(toQuestion);
+    state.idx = 0; state.score = 0; state.log = [];
+    state.recorded = false;
+    state.startTime = Date.now();
+    showOnly("screen-game");
+    renderQuestion();
+  }
+  document.getElementById("pref-start-btn").addEventListener("click", startPref);
+  /* 結果画面の「もういちど」は startGame(state.level) を呼ぶため、pref のときだけ差し替える */
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.id === "again-btn" && state.level === "pref" && state.mode === "normal"){
+      e.preventDefault(); e.stopPropagation();
+      startPref();
+    }
+  }, true);
+
+  /* ---- ちずモード：場所あて（10問） ---- */
+  var mapQ = { list: [], idx: 0, score: 0, locked: false, svg: null };
+  function startMapQuiz(){
+    mapQ.list = shuffle(KEYS.slice()).slice(0, 10);
+    mapQ.idx = 0; mapQ.score = 0;
+    showOnly("screen-map");
+    document.getElementById("map-result").classList.add("hidden");
+    document.getElementById("map-play").classList.remove("hidden");
+    mapQ.svg = buildMap(document.getElementById("map-box"), tapPref);
+    nextMapQ();
+  }
+  function nextMapQ(){
+    mapQ.locked = false;
+    var k = mapQ.list[mapQ.idx];
+    document.getElementById("map-qcount").textContent = (mapQ.idx + 1) + " / " + mapQ.list.length;
+    document.getElementById("map-score").textContent = "⭐ " + mapQ.score;
+    document.getElementById("map-q-text").innerHTML = "「<b>" + PREF_INFO[k].name + "</b>」は どこ？<br>ちずを タップしてね";
+    document.getElementById("map-feedback").textContent = "";
+    document.getElementById("map-next-btn").classList.add("hidden");
+  }
+  function tapPref(k, p){
+    if (mapQ.locked) return;
+    var target = mapQ.list[mapQ.idx];
+    mapQ.locked = true;
+    var fb = document.getElementById("map-feedback");
+    if (k === target){
+      mapQ.score++;
+      p.classList.add("is-correct");
+      fb.innerHTML = "⭕ せいかい！ " + PREF_INFO[k].name + "（県庁所在地： " + PREF_INFO[k].capital + "）";
+    } else {
+      p.classList.add("is-wrong");
+      var tp = mapQ.svg.querySelector('path[data-key="' + target + '"]');
+      if (tp) tp.classList.add("is-correct");
+      fb.innerHTML = "❌ ざんねん、" + PREF_INFO[target].name + "は みどりの ところだよ";
+    }
+    document.getElementById("map-score").textContent = "⭐ " + mapQ.score;
+    var nb = document.getElementById("map-next-btn");
+    nb.textContent = (mapQ.idx + 1 < mapQ.list.length) ? "つぎへ ▶" : "けっかを みる ▶";
+    nb.classList.remove("hidden");
+  }
+  document.getElementById("map-next-btn").addEventListener("click", function(){
+    if (mapQ.idx + 1 < mapQ.list.length){ mapQ.idx++; nextMapQ(); }
+    else {
+      document.getElementById("map-play").classList.add("hidden");
+      document.getElementById("map-result").classList.remove("hidden");
+      document.getElementById("map-result-text").textContent = mapQ.list.length + "もん中 " + mapQ.score + "もん せいかい！";
+    }
+  });
+  document.getElementById("map-start-btn").addEventListener("click", startMapQuiz);
+  document.getElementById("map-again-btn").addEventListener("click", startMapQuiz);
+  document.getElementById("map-quit-btn").addEventListener("click", function(){ showOnly("screen-start"); });
+  document.getElementById("map-home-btn").addEventListener("click", function(){ showOnly("screen-start"); });
+
+  /* ---- 県ずかん ---- */
+  var zukanBuilt = false;
+  document.getElementById("zukan-btn").addEventListener("click", function(){
+    showOnly("screen-zukan");
+    if (zukanBuilt) return;
+    zukanBuilt = true;
+    buildMap(document.getElementById("zukan-map"), function(k, p){
+      var zsvg = document.getElementById("zukan-map").querySelector("svg");
+      zsvg.querySelectorAll(".pref-path").forEach(function(x){ x.classList.remove("is-picked"); });
+      p.classList.add("is-picked");
+      var v = PREF_INFO[k];
+      document.getElementById("zukan-info").innerHTML =
+        "<b style='font-size:22px;'>" + v.name + "</b><br>" +
+        "県庁所在地： " + v.capital + "<br>" +
+        "地方： " + v.region + "<br>" +
+        "隣の県： " + (v.neighbors.length ? v.neighbors.join("、") : "なし（島だけの県だよ）");
+    });
+  });
+  document.getElementById("zukan-back-btn").addEventListener("click", function(){ showOnly("screen-start"); });
+})();
+</script>
+
 </body>
 </html>
