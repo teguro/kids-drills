@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261129-14";
+  var SITE_VERSION = "20261129-15";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -1340,7 +1340,17 @@
       $('nav-parent').addEventListener('click', openPin);
       $('pin-back').addEventListener('click', function () { renderHome(); show('view-home'); });
       $('child-back').addEventListener('click', function () { renderHome(); show('view-home'); });
-      $('parent-exit').addEventListener('click', function () { renderHome(); show('view-home'); });
+      function exitParent() {
+        var kid = currentKid || state.deviceKid;
+        if (kid && KIDS[kid]) { openChild(kid); }
+        else { renderHome(); show('view-home'); }
+      }
+      $('parent-exit').addEventListener('click', exitParent);
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        while (t && t.id !== 'float-back') t = t.parentElement;
+        if (t && !$('view-parent').classList.contains('hidden')) { e.preventDefault(); exitParent(); }
+      });
       Array.prototype.forEach.call($('pin-pad').querySelectorAll('[data-k]'), function (b) {
         b.addEventListener('click', function () { pinKey(b.getAttribute('data-k')); });
       });
