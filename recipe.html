@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-3";
+  var SITE_VERSION = "20261130-4";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -60,6 +60,9 @@
   .dish-btn .em { font-size: 34px; flex: 0 0 auto; }
   .dish-btn .nm { font-size: 20px; font-weight: bold; line-height: 1.35; }
   .dish-btn .mt { font-size: 13.5px; color: #888; margin-top: 3px; line-height: 1.5; }
+  .dish-btn .ph { width: 104px; height: 78px; object-fit: cover; border-radius: 12px; flex: 0 0 auto; background: #f5ead2; }
+  @media (max-width: 560px) { .dish-btn .ph { width: 92px; height: 69px; } }
+  .d-photo { width: 100%; border-radius: 16px; display: block; margin: 4px 0 14px; background: #f5ead2; }
   .badge { display: inline-block; font-size: 12px; font-weight: bold; border-radius: 999px; padding: 1px 9px; margin-right: 5px; vertical-align: 1px; }
   .b-video { background: #ffe1e1; color: #c22e2e; }
   .b-star { background: #fff3b0; color: #8a6d00; }
@@ -109,7 +112,7 @@
     <div class="dish-list" id="list-pan"></div>
     <div class="cat-title">🍲 スープ</div>
     <div class="dish-list" id="list-soup"></div>
-    <p class="credit">レシピ出典：Koh Kentetsu Kitchen（公式YouTubeチャンネル）／LEE／みんなのきょうの料理／レタスクラブ ほか。各カードに 出典リンクが あります。分量は 出典の レシピに もとづいて います。</p>
+    <p class="credit">レシピ出典：Koh Kentetsu Kitchen（公式YouTubeチャンネル）／LEE／みんなのきょうの料理／レタスクラブ ほか。各カードに 出典リンクが あります。分量は 出典の レシピに もとづいて います。写真は 動画の サムネイル、または 出来上がりの イメージ写真です。</p>
   </div>
 
   <!-- ======== くわしい画面 ======== -->
@@ -118,6 +121,7 @@
     <div class="d-title" id="d-title"></div>
     <div class="d-meta" id="d-meta"></div>
     <span class="wake-pill" id="wake-pill">📺 作っている間は 画面が 消えません</span>
+    <img class="d-photo" id="d-photo" alt="出来上がりの写真">
     <div class="fam-note hidden" id="d-fam"></div>
     <div class="sec-title">🧺 ざいりょう</div>
     <div class="ing-list" id="d-ing"></div>
@@ -252,6 +256,7 @@ RECIPES = RECIPES.concat([
 ]);
 
 /* ======== 画面の制御 ======== */
+RECIPES.forEach(function (r, i) { r.img = "recipe-assets/r" + ("0" + (i + 1)).slice(-2) + ".jpg"; });
 var wakeLock = null;
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function badges(r) {
@@ -269,7 +274,7 @@ function renderList() {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "dish-btn";
-      btn.innerHTML = '<span class="em">' + r.em + '</span><span><span class="nm">' + esc(r.name) + '</span><span class="mt" style="display:block;">' + badges(r) + esc(r.meta) + '</span></span>';
+      btn.innerHTML = '<img class="ph" src="' + r.img + '" alt=""><span><span class="nm">' + esc(r.name) + '</span><span class="mt" style="display:block;">' + badges(r) + esc(r.meta) + '</span></span>';
       btn.addEventListener("click", function () { openDish(r.id); });
       box.appendChild(btn);
     });
@@ -280,6 +285,7 @@ function openDish(id) {
   RECIPES.forEach(function (x) { if (x.id === id) r = x; });
   if (!r) return;
   document.getElementById("d-title").textContent = r.em + " " + r.name;
+  document.getElementById("d-photo").src = r.img;
   document.getElementById("d-meta").textContent = r.meta + (r.star ? "／★ よく作る料理" : "");
   var fam = document.getElementById("d-fam");
   if (r.fam) { fam.textContent = "🏠 " + r.fam; fam.classList.remove("hidden"); }
@@ -340,9 +346,9 @@ renderList();
 </script>
 
 <script>
-/* ===== さいしん化（20261130-3）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-4）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-3";
+  var MY_VERSION = "20261130-4";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
