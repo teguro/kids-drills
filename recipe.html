@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>
+/* ===== ドリルランド PINゲート（そとがわチェック） =====
+   きょう開錠していなければ入口（index.html）へもどす。くわしくは GATE.md。 */
+(function () {
+  function todayStr() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  var ok = false;
+  try { ok = localStorage.getItem("land_unlock_v1") === todayStr(); } catch (e) { ok = false; }
+  if (!ok) location.replace("index.html?next=recipe.html");
+})();
+</script>
+<script>
+/* ===== バージョンチェック：新しい版が出ていたら自動で最新を取り直す =====
+   version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
+   公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
+(function () {
+  var SITE_VERSION = "20261130-3";
+  function alreadyTried() {
+    try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
+    catch (e) { return false; }
+  }
+  if (alreadyTried()) return;
+  fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.version || j.version === SITE_VERSION) return;
+      var key = "sitever_try_" + j.version;
+      var n = 0;
+      try {
+        n = parseInt(sessionStorage.getItem(key) || "0", 10) || 0;
+        if (n >= 2) return;
+        sessionStorage.setItem(key, String(n + 1));
+      } catch (e) {}
+      location.replace(location.pathname + "?_v=" + encodeURIComponent(j.version));
+    })
+    .catch(function () {});
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レシピ | ただいま</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fff8e7; color: #333; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 90px; }
+  h1 { font-size: 32px; text-align: center; margin: 6px 0 4px; }
+  .sub { text-align: center; color: #777; font-size: 15px; margin-bottom: 18px; line-height: 1.6; }
+  .cat-title { font-size: 22px; font-weight: bold; margin: 24px 0 10px; color: #8a5a1d; }
+  .dish-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .dish-list { grid-template-columns: 1fr; } }
+  .dish-btn { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 3px solid #f0dfba; border-radius: 18px; padding: 14px 14px; font-family: inherit; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.08); touch-action: manipulation; }
+  .dish-btn:active { transform: translateY(2px); box-shadow: none; }
+  .dish-btn .em { font-size: 34px; flex: 0 0 auto; }
+  .dish-btn .nm { font-size: 20px; font-weight: bold; line-height: 1.35; }
+  .dish-btn .mt { font-size: 13.5px; color: #888; margin-top: 3px; line-height: 1.5; }
+  .badge { display: inline-block; font-size: 12px; font-weight: bold; border-radius: 999px; padding: 1px 9px; margin-right: 5px; vertical-align: 1px; }
+  .b-video { background: #ffe1e1; color: #c22e2e; }
+  .b-star { background: #fff3b0; color: #8a6d00; }
+  .b-fam { background: #e2f4d9; color: #2e7d32; }
+  /* ---- くわしい画面 ---- */
+  .hidden { display: none !important; }
+  .d-back { display: inline-block; background: #fff; border: 2.5px solid #b08968; color: #7a4a1f; border-radius: 999px; padding: 10px 20px; font-size: 17px; font-weight: bold; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+  .d-title { font-size: 34px; font-weight: bold; margin: 14px 0 4px; line-height: 1.3; }
+  .d-meta { font-size: 17px; color: #777; margin-bottom: 8px; }
+  .wake-pill { display: none; background: #2e7d32; color: #fff; font-size: 15px; font-weight: bold; border-radius: 999px; padding: 6px 14px; margin: 6px 0 4px; }
+  .wake-pill.on { display: inline-block; }
+  .fam-note { background: #eaf7e3; border: 2.5px solid #8fce7a; border-radius: 14px; padding: 12px 14px; font-size: 18px; font-weight: bold; color: #2e6b21; margin: 12px 0; line-height: 1.6; }
+  .sec-title { font-size: 24px; font-weight: bold; margin: 26px 0 10px; color: #8a5a1d; }
+  .ing-list { background: #fff; border-radius: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.08); padding: 8px 18px; }
+  .ing-row { font-size: 21px; padding: 11px 2px; border-top: 1.5px dashed #eadfc4; line-height: 1.5; }
+  .ing-row:first-child { border-top: none; }
+  .step { display: flex; gap: 12px; background: #fff; border-radius: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.08); padding: 16px 16px; margin-bottom: 12px; }
+  .step .no { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #f07d1a; color: #fff; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .step .tx { font-size: 21px; line-height: 1.65; padding-top: 5px; }
+  .tips { background: #fff8d6; border: 2.5px solid #f0d060; border-radius: 18px; padding: 14px 18px; margin-top: 18px; }
+  .tips .t-title { font-size: 20px; font-weight: bold; margin-bottom: 6px; }
+  .tips .t-row { font-size: 19px; line-height: 1.65; padding: 3px 0; }
+  .link-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  a.big-link { flex: 1 1 220px; display: block; text-align: center; padding: 18px 10px; border-radius: 16px; font-size: 21px; font-weight: bold; text-decoration: none; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+  a.big-link:active { transform: translateY(2px); box-shadow: none; }
+  a.video-link { background: #e03a2f; color: #fff; }
+  a.src-link { background: #fff; color: #555; border: 2.5px solid #bbb; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
+  .credit { font-size: 13px; color: #999; margin-top: 26px; line-height: 1.7; }
+</style>
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kidsdrills_theme_v1")||"sora");}catch(e){}</script>
+<style>
+  /* はいけい テーマ（トップで えらぶ・この端末に 保存される） */
+  html[data-theme="yuyake"] body{background:linear-gradient(180deg,#ff9d76 0%,#ffc98a 45%,#ffe9c9 100%);background-attachment:fixed;}
+  html[data-theme="mori"] body{background:linear-gradient(180deg,#8fd694 0%,#cdf0c0 55%,#f4fae4 100%);background-attachment:fixed;}
+  html[data-theme="umi"] body{background:linear-gradient(180deg,#4fb3d9 0%,#a5e3f5 55%,#eafcfd 100%);background-attachment:fixed;}
+  html[data-theme="sakura"] body{background:linear-gradient(180deg,#ffb7cd 0%,#ffd9e4 55%,#fff2f6 100%);background-attachment:fixed;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======== いちらん ======== -->
+  <div id="view-list">
+    <h1>🍳 レシピ</h1>
+    <p class="sub">コウケンテツさんの レシピ 20品<br>作りたい 料理を タップしてね</p>
+    <div class="cat-title">🍳 フライパン・ごはん</div>
+    <div class="dish-list" id="list-pan"></div>
+    <div class="cat-title">🍲 スープ</div>
+    <div class="dish-list" id="list-soup"></div>
+    <p class="credit">レシピ出典：Koh Kentetsu Kitchen（公式YouTubeチャンネル）／LEE／みんなのきょうの料理／レタスクラブ ほか。各カードに 出典リンクが あります。分量は 出典の レシピに もとづいて います。</p>
+  </div>
+
+  <!-- ======== くわしい画面 ======== -->
+  <div id="view-detail" class="hidden">
+    <button class="d-back" id="btn-back-top" type="button">← いちらんに もどる</button>
+    <div class="d-title" id="d-title"></div>
+    <div class="d-meta" id="d-meta"></div>
+    <span class="wake-pill" id="wake-pill">📺 作っている間は 画面が 消えません</span>
+    <div class="fam-note hidden" id="d-fam"></div>
+    <div class="sec-title">🧺 ざいりょう</div>
+    <div class="ing-list" id="d-ing"></div>
+    <div class="sec-title">👨‍🍳 つくりかた</div>
+    <div id="d-steps"></div>
+    <div class="tips" id="d-tips">
+      <div class="t-title">💡 コツ</div>
+      <div id="d-tips-body"></div>
+    </div>
+    <div class="link-row" id="d-links"></div>
+    <div style="margin-top:26px;">
+      <button class="d-back" id="btn-back-bottom" type="button">← いちらんに もどる</button>
+    </div>
+  </div>
+
+</div>
+<a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ======== レシピデータ（出典は各カードのリンク先） ======== */
+var RECIPES = [
+{ id:"tofu-tamagoyaki", cat:"pan", em:"🥚", name:"豆腐入り ふわふわ卵焼き", meta:"1本分", star:true,
+  video:"https://www.youtube.com/watch?v=Hqs8ZqY3WJk", src:"https://recipe.tsunagari-guild.com/video-Hqs8ZqY3WJk", srcName:"レシピ書き起こし",
+  ing:["卵 1個","絹ごし豆腐 50g","削り節 2g","しょうゆ 小さじ1/2","塩 少々","サラダ油 少々"],
+  steps:["ボウルに 卵を 割り入れて、豆腐・削り節・しょうゆ・塩を 全部 入れる。","豆腐の かたまりが なくなるまで、よく 混ぜる（とろりと なめらかに）。","卵焼き器（小さめの フライパン）を 中火で よく 熱して、サラダ油 少々を なじませる。","卵液の 3分の2くらいを 流し入れて、フライ返しで 厚さを そろえる。","半熟に 固まってきたら、手前に 巻く。1回 巻くごとに 軽く 押さえる。","巻いた卵を 奥に ずらして、あいた所と 卵の下に 残りの 卵液を 流し入れる。穴が あいたら 卵液を たらして 補強する。","中火で 2分くらい 焼いて、しっかり 固まったら もう一度 手前に 巻いて 形を 整える。","まな板に 出して、食べやすく 切る。お好みで 大根おろしと しょうゆを 添える。"],
+  tips:["削り節を そのまま 入れるから、だしを 取らなくても うま味が 出る。","豆腐が 入っているから 固まるのが ゆっくり。焦らず 焼けるよ。"] },
+{ id:"gapao", cat:"pan", em:"🍳", name:"鶏むね肉の ガパオライス", meta:"2人分・30分", star:true,
+  fam:"家族版：赤唐辛子は 入れない",
+  video:"https://www.youtube.com/watch?v=OmV8fr9Rk6A", src:"https://tuberecipe.com/recipe/10207/detail", srcName:"レシピ書き起こし",
+  ing:["鶏むね肉 200g","片栗粉 大さじ1","玉ねぎ 1/4個","ピーマン 1個","バジルの葉 適量","サラダ油 大さじ2","塩 少々","粗挽き黒胡椒 少々","卵 2個","温かいご飯 茶碗2杯分","(A) オイスターソース 大さじ1","(A) しょうゆ 大さじ1","(A) 酒 大さじ1","(A) 砂糖 小さじ1","(A) すりおろしニンニク 1かけ"],
+  steps:["鶏むね肉を 1〜2cm角に 切る。塩を もみ込み、片栗粉を もみ込む。","玉ねぎは 5mmくらいの くし切り、ピーマンは 5mmくらいの 細切りに する。","(A)を 混ぜ合わせて おく。","目玉焼きを 作る：フライパンに サラダ油を 中火で 熱し、卵を 揚げるように 焼いて、取り出す。","フライパンの 油を 拭き取り、鶏肉を 色が 変わるまで 炒める。(A)を 入れて 炒める。","玉ねぎ・ピーマンを 加えて 強火で 炒める。汁気が なくなったら バジルの葉を ちぎって 入れて 炒め、火を 止める。","ご飯を お皿に 盛って、具と 目玉焼きを のせる。黒胡椒を かけて 完成。"],
+  tips:["鶏むね肉に 片栗粉を もみ込むと、ぷりっと して タレが よく 絡む。","目玉焼きは 油 多めで 揚げ焼きに すると おいしい。"] },
+{ id:"hamburg", cat:"pan", em:"🍖", name:"ハンバーグ", meta:"2個分・40分",
+  video:"https://www.youtube.com/watch?v=USx3nxa2ktk", src:"https://tuberecipe.com/en/recipe/6513/detail", srcName:"レシピ書き起こし",
+  ing:["合いびき肉 300g","玉ねぎ 1/2個","溶き卵 1/2個分","乾燥パン粉 20g","牛乳 大さじ2","塩 小さじ1/3","ウスターソース（タネ用） 大さじ1","サラダ油 大さじ1","水 大さじ3","ウスターソース（ソース用） 大さじ3","トマトケチャップ（ソース用） 大さじ2","酒（ソース用） 大さじ2","バター（ソース用） 10g"],
+  steps:["玉ねぎを みじん切りに して サラダ油を 混ぜ、ラップを かけて 電子レンジ600Wで 2分、その後 ラップを 外して もう1分 加熱する。ソース用に 大さじ1だけ 取り分けて おく。","玉ねぎに 牛乳と パン粉を 混ぜ、冷めたら 溶き卵を 混ぜる。ひき肉に 塩と ウスターソース（タネ用）を 加えて 手早く こね、玉ねぎ側と 合わせて 手早く こねる。","タネを 2つに 分けて、両手で キャッチボールして 空気を 抜く。火を つける前の フライパンに 並べて、厚さ 2cmくらいの 楕円形に する。","中火で 2分くらい 焼き、裏返して 1分くらい 焼く。水 大さじ3を 加えて フタを し、弱火で 5分 蒸し焼き。火を 止めて 余熱で 1分 おき、お皿に 出して ラップを かける。","ソース：フライパンに ソースの 材料と 取り分けた 玉ねぎを 入れて、中火で とろみが つくまで 煮つめる。","ハンバーグに ソースを かけて 完成。"],
+  tips:["玉ねぎを レンジで 先に 熱すると 時短に なって、甘みも 出る。","タネは 手早く こねるのが ポイント。"] },
+{ id:"chicken-steak", cat:"pan", em:"🍗", name:"カリカリ チキンステーキ（和風オニオンソース）", meta:"2人分・35分",
+  video:"https://www.youtube.com/watch?v=AjJt858NHTM", src:"https://tuberecipe.com/recipe/1884/detail", srcName:"レシピ書き起こし",
+  ing:["鶏もも肉 2枚","塩 少々","オリーブオイル 大さじ2","玉ねぎ（みじん切り） 1/4個","(A) しょうゆ 大さじ2","(A) みりん 大さじ2","(A) 水 大さじ2","(A) 酒 大さじ1","(A) 砂糖 小さじ1","粗びき黒こしょう（お好みで） 少々"],
+  steps:["鶏もも肉の 厚い部分に キッチンバサミで 少し 切り目を 入れて、厚さを そろえる。両面に 塩 少々を ふる。","冷たい フライパンに 油を 入れ、鶏肉の 皮を のばしながら 皮目を 下にして 入れる。中火で 10分くらい 焼く。","皮が パリッと したら 裏返し、余分な 油を 拭き取って 弱火で 2〜3分 焼いて 取り出す。","フライパンを 軽く 拭き、玉ねぎを しんなりするまで 炒める。(A)を 加えて 軽く 煮つめる。","鶏肉に タレを かけて 完成。お好みで 黒こしょうを ふる。"],
+  tips:["冷たい フライパンから 焼くのが、皮パリッ＆ジューシーの コツ。焼き縮みも 防げる。","切り目を 入れすぎると 汁が 出てしまうので 少しだけ。"] },
+{ id:"buta-nasu", cat:"pan", em:"🍆", name:"豚バラと なすの 甘辛炒め", meta:"20分",
+  video:"https://www.youtube.com/watch?v=eI39H11HSro", src:"https://tuberecipe.com/recipe/4041/detail", srcName:"レシピ書き起こし",
+  ing:["豚バラ薄切り肉 200g","なす（小） 3本","玉ねぎ 1/4個","塩 少々","万能ねぎの小口切り 適宜","サラダ油 適宜","(A) 酒 大さじ1","(A) 砂糖 小さじ1","(A) みりん 大さじ1と1/2","(A) しょうゆ 大さじ1と1/2"],
+  steps:["火を つけていない フライパンに 豚肉を 並べて、弱めの 中火で 炒める。","玉ねぎを 薄切りに して 加えて 炒める。火が 通ったら 肉と 玉ねぎを お皿に 取り出す。","なすを 細長い 乱切りに して、切り口を 下にして フライパンに 入れて 炒める（油が 少ない時は サラダ油を 足す）。","なすに 焼き色が ついたら 軽く 塩を ふり、豚肉と 玉ねぎを 戻す。(A)を 合わせた タレを 加えて 炒める。","お皿に 盛って、お好みで ねぎを 散らす。"],
+  tips:["豚肉は じっくり 焼いて うま味を 出す。","なすは 油を からめるように 炒めると 色が きれい。後から 油を 足さない。"] },
+{ id:"buta-lettuce", cat:"pan", em:"🥬", name:"豚と レタスの うまみ蒸し", meta:"2〜3人分・10分",
+  fam:"家族版：糸唐辛子は のせない",
+  video:"https://www.youtube.com/watch?v=f-QYis8ChtE", src:"https://tuberecipe.com/recipe/1888/detail", srcName:"レシピ書き起こし",
+  ing:["豚バラ薄切り肉 200〜250g","レタス 1個","にんにく（すりおろし） 1片分","しょうゆ 大さじ1（下味用）","酒 大さじ1（下味用）","(A) しょうゆ 大さじ1","(A) ごま油 大さじ1","(A) 白いりごま 大さじ1","(A) 塩 少々"],
+  steps:["豚肉を キッチンバサミで 2〜3つに 切って フライパンに 入れて ほぐす。下味の しょうゆ・酒と、すりおろし にんにくを 軽く なじませる。","レタスは 芯を くり抜き、洗って 水気を 切り、食べやすく ちぎって フライパン 全体に 広げて のせる。塩を ふる。","中火に かけて フタを する。ジュージュー してきたら 弱めの 中火で 5分くらい 蒸す。","レタスが しんなりしたら さっと 混ぜ、水気を よく 切りながら ボウルに 入れる。","(A)を 加えて 混ぜて 完成。"],
+  tips:["包丁を 使わない お手軽 レシピ。豚肉は くっつかないよう 軽く ほぐして 入れる。","蒸した後の 水気を しっかり 切らないと 水っぽくなるよ。"] },
+{ id:"tori-miso", cat:"pan", em:"🍗", name:"鶏の みそしょうが焼き", meta:"2人分・15分",
+  video:null, src:"https://lee.hpplus.jp/recipe/3408158/", srcName:"LEEのレシピ",
+  ing:["鶏もも肉（唐揚げ用） 250g","玉ねぎ 1個","キャベツの千切り（市販でも可） 適量","(A) 酒 大さじ2","(A) みそ 大さじ1","(A) しょうがのすりおろし 2かけ分","(A) ごま油 大さじ2"],
+  steps:["玉ねぎは 縦半分に 切って 薄切りに し、長さを 半分に 切る。","ボウルに 鶏肉を 入れ、(A)を 加えて よく からめる。","フライパンに ごま油 大さじ1を 中火で 熱し、玉ねぎを 炒める。しんなりして 透明に なってきたら、ごま油 大さじ1を 足して 鶏肉を 加え、さっと 炒める。フタをして 3分くらい 蒸し焼きに する。","お皿に 盛って キャベツを 添える。お好みで しょうがの すりおろし（分量外）を のせる。"],
+  tips:["みそ ひとつで 味が 決まって コクも 出る。","玉ねぎの 甘さと しょうがの さわやかさが 合う。"] },
+{ id:"omurice", cat:"pan", em:"🥚", name:"とろとろ卵の オムライス", meta:"2人分・25分",
+  video:"https://www.youtube.com/watch?v=LCAwgtAQY3g", src:"https://tuberecipe.com/recipe/9770/detail", srcName:"レシピ書き起こし",
+  ing:["玉ねぎ 1/4個","鶏むね肉 1/2枚（約150g）","塩 少々","サラダ油 大さじ1","(A) トマトケチャップ 大さじ2〜","(A) ウスターソース 大さじ1","温かいご飯 300g","しょうゆ 小さじ1","卵 4個（2人分）","バター 20g","トマトケチャップ（仕上げ用） 多め"],
+  steps:["下ごしらえ：玉ねぎを 粗みじん切り。鶏むね肉を 2cm角くらいに 切って 包丁で 軽く たたき、塩を ふって もみ込む。","チキンライス：フライパンに サラダ油を 中火で 熱し、玉ねぎを 2分くらい 炒める。鶏むね肉を 加えて 2分くらい 炒める。(A)を 入れて 水分を 飛ばし、温かいご飯を 加えて 炒める。しょうゆを 入れて 混ぜ、ボウルに 移す。","卵の下ごしらえ：卵 2個（1人分）を ボウルに 割り入れ、塩 少々（分量外）を 加え、フォークで 白身を 切るように よく 混ぜる。","卵を 焼く：フライパンに バターを 入れ、中火で 全体に なじませる。卵を 入れ、かき混ぜずに 全体に 広げながら 焼く。半熟に なったら 火を 止める。","包む：チキンライス 半量を フライパンの 奥に 横長に 置く。卵を はがして ライスに のせ、手前も 折り込んで 包む。お皿に のせて 形を 整え、ケチャップを かける。"],
+  tips:["鶏むね肉を 包丁で 軽く たたくと 柔らかく なる。","卵は かき混ぜずに 広げて 焼くのが、とろとろの ポイント。"] },
+{ id:"shogayaki", cat:"pan", em:"🫚", name:"豚の しょうが焼き", meta:"20分",
+  video:"https://www.youtube.com/watch?v=BNcDvCHwfR4", src:"https://tuberecipe.com/recipe/1907/detail", srcName:"レシピ書き起こし",
+  ing:["豚しょうが焼き用肉 6〜8枚","キャベツの千切り 2〜3枚分","サラダ油 大さじ1","しょうがのせん切り 1片分","小麦粉 適量","玉ねぎ 1/2個","(A) しょうゆ 大さじ2","(A) みりん 大さじ2","(A) 酒 大さじ2","(A) 砂糖 小さじ1/2","(A) しょうがのすりおろし 1片分"],
+  steps:["下ごしらえ：豚肉は 赤身と 脂身の 境目に 切り目を 入れて 筋を 切る。玉ねぎの 3分の1量を すりおろし、残りは 7〜8mm幅に 切る。","しょうがダレ：(A)を 混ぜ、すりおろした 玉ねぎを 混ぜる。","下味：バットに 豚肉を 並べ、しょうがダレ 大さじ1〜2を 全体に 薄く 塗って なじませる。","炒め玉ねぎ：フライパンに サラダ油を 中火で 熱し、玉ねぎを さっと 炒めて 取り出す。","豚肉に 小麦粉を 薄く まぶし、よく 熱した フライパンで 片面を 香ばしく 焼く。裏返して しょうがの 千切りと 残りの タレを 加え、全体に 絡める。","お皿に キャベツ、炒め玉ねぎを 盛って、しょうが焼きを のせる。"],
+  tips:["筋を 切ると 焼いても 縮まず、柔らかく なる。","小麦粉は 必ず 薄く まぶす。タレに すりおろし玉ねぎを 入れると よく 絡む。"] },
+{ id:"oyakodon", cat:"pan", em:"🐣", name:"親子丼", meta:"2人分・15分",
+  video:null, src:"https://kunel-salon.com/food/136278/", srcName:"クウネルのレシピ",
+  ing:["鶏もも肉 1/2枚（約120g）","玉ねぎ 1/4個","卵 3個","だし汁 100ml","三つ葉 2〜3本","温かいご飯 2膳分","(A) しょうゆ 大さじ2","(A) みりん 大さじ2","(A) 酒 大さじ2","(A) 砂糖 小さじ1"],
+  steps:["鶏肉は 2cm角に 切って 包丁で 軽く たたく。玉ねぎは 縦に 薄切り。三つ葉は 2〜3cmに 切る。","小さめの フライパン（直径20cmくらい）に (A)を 入れて 煮立て、1分くらい 煮つめる。鶏肉を 加えて しっかり 煮て、色が 変わったら だし汁を 加える。再び 煮立ったら 玉ねぎを 加えて 2分くらい 煮る。","ボウルに 卵を 割り入れる。フライパンに 卵の 白身だけを 半量くらい 入れて フタを し、弱火で 1〜2分 煮る。","白身が 固まってきたら 残りの 卵を 軽く ほぐして 回し入れ、フタをして 30秒〜1分 蒸す。","ご飯に のせて、三つ葉を 散らす。"],
+  tips:["白身と 黄身を 分けて 入れるのが、ふわとろの ポイント。","鶏肉を 包丁で 軽く たたくと 柔らかく なる。"] }
+];
+</script>
+
+<script>
+RECIPES = RECIPES.concat([
+{ id:"sake-chahan", cat:"pan", em:"🐟", name:"サケレタス チャーハン", meta:"すぐできる",
+  video:null, src:"https://lee.hpplus.jp/recipe/2354693/", srcName:"LEEのレシピ",
+  ing:["鮭フレーク（市販のもの）","レタス","温かいご飯","※ くわしい 分量は LEEの レシピページで たしかめてね"],
+  steps:["鮭フレークを 使う チャーハン。火通りが 早いから、すぐ できる。","レタスは 最後に 加えて、シャキッと 仕上げる。","くわしい 分量と 手順は、下の「LEEのレシピ」ボタンの ページを 見てね。"],
+  tips:["レタスは 炒めすぎないのが ポイント。"] },
+{ id:"dry-curry", cat:"pan", em:"🍛", name:"ドライカレー", meta:"20分",
+  fam:"家族版：辛くない カレー粉を えらぶ",
+  video:"https://www.youtube.com/watch?v=YrwosHM4LpU", src:"https://tuberecipe.com/recipe/5443/detail", srcName:"レシピ書き起こし",
+  ing:["カレー粉 小さじ2〜3","ベーコン 2〜3枚","玉ねぎ 1/4個（みじん切り）","ピーマン 1個","サラダ油 適宜","(A) トマトケチャップ 大さじ2","(A) ウスターソース 大さじ1","塩 少々","粗挽きこしょう 少々","温かいご飯 400g","福神漬け 適宜","バター 10g","卵 2個"],
+  steps:["ピーマンは ヘタの 反対側から 切り、ヘタに 種を つけたまま 切り落として、粗めの みじん切りに する。","ベーコンも ピーマンと 同じくらいの 大きさに 切る。","フライパンに サラダ油を 熱し、中火で 玉ねぎを 焦げないように 2〜3分 炒める。ベーコンを 加えて 炒め、脂が 出てきたら 火を 弱めて カレー粉を 入れて 軽く 炒める。","(A)を 入れて 炒め、水分を 飛ばして カレーペースト状に する。","ピーマンを 加えて さっと 炒め合わせる。","ご飯を 加えて、押し付けて 焼き付けるように 炒める。","お好みで バターを 加え、塩と 粗挽きこしょうで 味を 整える。","別の フライパンで 目玉焼きを 作る。お皿に 盛って 目玉焼きを のせ、福神漬けを 添える。"],
+  tips:["玉ねぎは 色づくくらい よく 炒めて、うま味を ぎゅっと する。","ご飯は 押して 焼き付けるように 炒めるのが ポイント。"] },
+{ id:"nikujaga", cat:"pan", em:"🥔", name:"肉じゃが", meta:"30分",
+  video:"https://www.youtube.com/watch?v=S7Xcz-BkyCI", src:"https://tuberecipe.com/recipe/5004/detail", srcName:"レシピ書き起こし",
+  ing:["牛切り落とし肉 200g","じゃがいも（メークイン） 2個","にんじん 1/2本（約80g）","玉ねぎ 1個","(A) しょうゆ 大さじ3","(A) 酒 大さじ3","(A) 砂糖 大さじ1と1/2","(A) みりん 大さじ1と1/2","水 1/2カップ","水（追加分） 1と1/2カップ"],
+  steps:["煮ダレ：(A)を 混ぜ合わせる。鍋に 半量と 水 1/2カップを 入れて 煮立たせる。","玉ねぎは 縦半分に 切り、半分は 繊維に そって 薄切り、もう半分は くし切りに する。","煮立った 鍋に 薄切りの 玉ねぎを 敷き詰め、牛肉を のせて 煮る。アクを 取り、落とし蓋をして 弱めの 中火で 7〜8分 煮る。","にんじんは 斜めの 乱切り。じゃがいもは 縦半分に してから 斜めの 乱切りに する。","鍋に 水（追加分）と 煮ダレの 残りを 加えて 強火に かけ、くし切りの 玉ねぎ、にんじん、じゃがいもを 加える。再び 落とし蓋をして 弱めの 中火で 煮る。","落とし蓋を 取り、好みの 汁加減に なるまで 煮つめる。","器に 具材を 盛り、煮汁を かける。"],
+  tips:["玉ねぎの 上に 牛肉を のせて 煮ると、柔らかく 煮上がる。","にんじんと じゃがいもは 斜めの 乱切りに すると 火が 通りやすい。"] },
+{ id:"tofu-jeon", cat:"pan", em:"🍳", name:"豆腐の ジョン", meta:"作りやすい分量",
+  video:null, src:"https://www.lettuceclub.net/recipe/dish/36865/", srcName:"レタスクラブのレシピ",
+  ing:["もめん豆腐 1丁（約300g）","溶き卵 1個分","ねぎダレ：万能ねぎの小口切り 1本分","ねぎダレ：酢 大さじ2","ねぎダレ：しょうゆ 大さじ2","塩 適量","小麦粉 適量","ごま油 適量"],
+  steps:["豆腐は 1.5cm厚さの 大きめの 一口大に 切る。水けを 拭いて 塩 少々を ふり、5分くらい おいて 水分を 引き出す。さらに 水けを しっかり 拭き、小麦粉を 薄く まぶす。","ホットプレート（または フライパン）を 中温（約180℃）に 熱して ごま油を 薄く ひく。豆腐を 1切れずつ 溶き卵に くぐらせてから 並べ、両面を こんがりと 焼く。","ねぎダレを かけて 食べる。"],
+  tips:["塩で 水分を 引き出してから 焼くと、外は サクッと 中は ぷるぷる。","ねぎダレは 酢と しょうゆで、辛くない。"] },
+{ id:"wakame-soup", cat:"soup", em:"🍲", name:"牛肉と わかめの スープ", meta:"2人分・10分", star:true,
+  fam:"家族版：赤とうがらしは 入れない",
+  video:null, src:"https://www.kyounoryouri.jp/recipe/12962_わかめスープ.html", srcName:"みんなのきょうの料理",
+  ing:["わかめ（乾） 8g","牛切り落とし肉 100g","にんにく（すりおろす） 1かけ分","ねぎ（小口切り） 10cm分","白ごま 大さじ1/2","酒 大さじ1","ごま油 大さじ1","しょうゆ 小さじ1","水 カップ2と1/2","塩 小さじ1/3（煮る用）","塩・黒こしょう 各少々（味を整える用）"],
+  steps:["わかめは たっぷりの 水に つけて 戻し、食べやすい 大きさに 切る。牛肉は 酒 大さじ1を ふって ほぐす。","鍋に ごま油 大さじ1を 熱して 牛肉を 入れ、中火で 炒める。色が 変わったら しょうゆ 小さじ1を 加えて 炒め、にんにく、わかめを 加えて サッと 炒める。","水 カップ2と1/2、塩 小さじ1/3を 加えて 煮立て、アクを 取って 5分くらい 煮る。","ねぎを 加え、塩・黒こしょう 各少々で 味を 整える。器に 盛り、白ごまを ふる。"],
+  tips:["牛肉と わかめを 先に 炒めて コクを 出すのが、おいしさの ポイント。"] },
+{ id:"wakame-egg", cat:"soup", em:"🍲", name:"わかめと 卵の スープ", meta:"2人分",
+  video:null, src:"https://news.livedoor.com/article/detail/20336275/", srcName:"レシピ記事",
+  ing:["「ゆで鶏」の ゆで汁 全量（下の材料で 作る）","しいたけ 2個","カットわかめ 大さじ2","溶き卵 1個分","しょうゆ 少々","こしょう 適宜","ゆで汁用：鶏もも肉 1枚","ゆで汁用：水 600mL（3カップ）","ゆで汁用：酒 大さじ2","ゆで汁用：にんにく（つぶす） 1かけ","ゆで汁用：塩 小さじ2/3","ゆで汁用：ねぎの青い部分（つぶす） 1本分"],
+  steps:["ゆで鶏を 作る：鍋に 鶏肉と ゆで汁の 材料を 入れて 煮立て、アクを 取って 6〜7分 ゆでる。鶏肉が 水面から 出たら ペーパータオルを かぶせて しめらせて おく。鶏肉と ねぎの 青い部分を 取り出し、ゆで汁は スープ用に とっておく（ゆで鶏は 別の おかずに）。","しいたけは 手で 食べやすく 裂く。","鍋に ゆで汁を 煮立て、しいたけ、わかめを 加えて 2分くらい 煮る。味を 見て しょうゆで 味を 整える。","溶き卵を 流し入れて、ふんわりと 固まるまで 煮て、仕上げに こしょうを ふる。"],
+  tips:["具材は 全部 包丁いらず。ゆで鶏と スープが 鶏 ひとつで 同時に 作れる。"] },
+{ id:"toumyou-egg", cat:"soup", em:"🌱", name:"豆苗の 卵スープ", meta:"2人分",
+  video:null, src:"https://lee.hpplus.jp/recipe/3359593/", srcName:"LEEのレシピ",
+  ing:["鶏むね肉 1枚（ゆで汁用）","豆苗 1/2袋（100g）","卵 1個","ゆで汁：だし 600mL","ゆで汁：酒 50mL","ゆで汁：塩 小さじ1/2","ゆで汁：にんにく 1かけ","ゆで汁：長ねぎの青い部分 1本分","(A) しょうゆ 小さじ1","(A) みりん 小さじ1","(A) 塩 適量","こしょう 適量"],
+  steps:["鶏肉は 縦半分に 切る。豆苗は 根元を 切り落として 食べやすく 切る。ゆで汁の にんにくと 長ねぎの 青い部分は 包丁の 背で つぶし、残りの ゆで汁の 材料と ともに 鍋に 入れて 煮立てる。鶏肉を 入れ、ごく弱火で 5〜6分 ゆでる。鶏肉と 長ねぎを 取り出す（鶏肉は ラップを かけて 粗熱を 取る。ゆで鶏は 別の おかずに）。","ゆで汁に (A)を 加えて 味つけし、豆苗を 加えて 2分くらい 煮る。","溶き卵を 回し入れ、そのまま 触らずに ふんわりと 仕上げる。器に 盛り、こしょうを 振る。"],
+  tips:["溶き卵を 入れたら しばらく いじらないのが、ふわっと した かき玉の ポイント。"] },
+{ id:"tonjiru", cat:"soup", em:"🍲", name:"豚汁（だしいらず）", meta:"25分",
+  fam:"家族版：七味は かけない／ごぼうは つづみが 食べないから、入れなくても OK",
+  video:"https://www.youtube.com/watch?v=atOHY2l5WFI", src:"https://tuberecipe.com/en/recipe/16156/detail", srcName:"レシピ書き起こし",
+  ing:["玉ねぎ 1/2個","大根 2cm","にんじん 1/3本","ごぼう 1/4本（入れなくても OK）","豚バラ薄切り肉 100g","サラダ油 大さじ1","(A) 酒 1/4カップ","(A) みりん 大さじ1","(A) 水 200ml","水 200〜300ml","みそ 大さじ3","ごま油 小さじ1/2"],
+  steps:["下ごしらえ：玉ねぎは 芯を 取って 角切り。大根は 薄切り、にんじんは 薄い 半月切りに する。ごぼうを 入れる時は、包丁の 背で 表面を 軽く こそげて 洗い、斜め 薄切りに して 水に さらす。豚バラは 2cm幅に 切る。","鍋を 熱して サラダ油を 入れ、豚バラを 炒める。大根、にんじん、玉ねぎ、（ごぼう）を 加えて 炒める。","(A)を 加えて 煮る。みそを 溶き入れて 煮立たせ、弱めの 中火で 6〜7分 煮る。","水を 加えて 煮立て、弱めの 中火で 3〜4分 煮る。ごま油を 加えて 完成。"],
+  tips:["だしを 使わず、素材の うま味で 作る（使っても いい）。根菜は 皮付きで 使うと うま味が 出る。","みそを 入れて 煮立たせると、味が 具に しっかり つく。"] },
+{ id:"tori-daikon", cat:"soup", em:"🍗", name:"鶏と 大根の スープ", meta:"50分（煮るのは 30〜40分）",
+  video:"https://www.youtube.com/watch?v=psmBTohRppY", src:"https://tuberecipe.com/recipe/17901/detail", srcName:"レシピ書き起こし",
+  ing:["大根 350g","玉ねぎ 1/2個","にんにく 2片","鶏手羽元 10本","(A) 水 600〜700ml","(A) 酒 1/4カップ","(A) 塩 小さじ1/2","粗びき黒胡椒 適量","つけダレ (B) しょうゆ 大さじ4","つけダレ (B) 酢 大さじ3","つけダレ (B) 砂糖 小さじ1"],
+  steps:["具材を 切る：大根は 2cm幅の いちょう切り。玉ねぎは 2〜3cm角。にんにくは 手のひらで 押しつぶす。鶏手羽元は 骨に そって 切り込みを 入れる。","鍋に 鶏手羽元、玉ねぎ、大根、にんにくの 順に 入れ、(A)を 加えて 沸騰させる。アクを 取り除く。","蓋を ずらして 乗せ、弱火で 30〜40分 煮る。","タレを 作る：容器に (B)を 入れて 混ぜ合わせる。","器に 盛って 粗びき黒胡椒を かけ、タレを 添える。鶏は タレに つけて 食べる。"],
+  tips:["大根は 皮を むかずに 使う。手羽元が なければ 鶏もも肉や 手羽中でも いい。","タレには お好みで ネギや 生姜、ごまを 加えても いい。"] },
+{ id:"kabocha", cat:"soup", em:"🎃", name:"かぼちゃの ポタージュスープ（ミキサーなし）", meta:"2026年10月の動画",
+  video:"https://www.youtube.com/watch?v=C-Is-0Rqs40", src:"https://recipe.tsunagari-guild.com/video-C-Is-0Rqs40", srcName:"レシピ書き起こし",
+  ing:["かぼちゃ 1/8個","玉ねぎ 1/4個","ベーコン 2枚","牛乳 300ml","オリーブオイル 大さじ1/2","バター 10g","塩 小さじ1/3〜","砂糖 小さじ1/3（お好みで）","粗びき黒こしょう 少々"],
+  steps:["かぼちゃの 種と ワタを スプーンで 取り除き、ラップで 包んで 電子レンジ（600W）で 5分くらい 加熱する。粗熱が 取れたら スプーンで 皮と 実を 分けて、実だけを ボウルに 移す。","かぼちゃを フォークで、粒が なくなるまで 丁寧に つぶす。","玉ねぎを おろし金で しっかり すりおろす。","ベーコンを 2〜3cm幅に 切り、油を 引いた フライパンに 並べて 中火で じっくり 焼く。両面に 焼き色が ついたら 取り出す（トッピング用）。","ベーコンの 脂が 残った フライパンに、すりおろした 玉ねぎと オリーブオイル 大さじ1/2を 入れ、弱火で 混ぜながら 2〜3分、焦がさないように 炒める。","牛乳 300mlを 注ぎ、つぶした かぼちゃを 加える。弱火に かけながら、ゴムベラで ダマを ほぐすように 混ぜ合わせ、なめらかに する。","塩 小さじ1/3を 加えて 味を 整える。お好みで 砂糖 小さじ1/3を 足す。バター 10gを 溶かし入れる。","器に 盛り、カリカリ ベーコンを 中央に のせ、粗びき黒こしょう 少々を 振る。"],
+  tips:["玉ねぎは すりおろすことで、ミキサーなしでも なめらかに なる。","かぼちゃは 妥協せず しっかり つぶすこと。バターを 最後に 入れると コクが 出る。"] }
+]);
+
+/* ======== 画面の制御 ======== */
+var wakeLock = null;
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function badges(r) {
+  var b = "";
+  if (r.star) b += '<span class="badge b-star">★ よく作る</span>';
+  if (r.video) b += '<span class="badge b-video">▶ 動画あり</span>';
+  if (r.fam) b += '<span class="badge b-fam">家族版メモ</span>';
+  return b;
+}
+function renderList() {
+  ["pan", "soup"].forEach(function (cat) {
+    var box = document.getElementById("list-" + cat);
+    box.innerHTML = "";
+    RECIPES.filter(function (r) { return r.cat === cat; }).forEach(function (r) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dish-btn";
+      btn.innerHTML = '<span class="em">' + r.em + '</span><span><span class="nm">' + esc(r.name) + '</span><span class="mt" style="display:block;">' + badges(r) + esc(r.meta) + '</span></span>';
+      btn.addEventListener("click", function () { openDish(r.id); });
+      box.appendChild(btn);
+    });
+  });
+}
+function openDish(id) {
+  var r = null;
+  RECIPES.forEach(function (x) { if (x.id === id) r = x; });
+  if (!r) return;
+  document.getElementById("d-title").textContent = r.em + " " + r.name;
+  document.getElementById("d-meta").textContent = r.meta + (r.star ? "／★ よく作る料理" : "");
+  var fam = document.getElementById("d-fam");
+  if (r.fam) { fam.textContent = "🏠 " + r.fam; fam.classList.remove("hidden"); }
+  else { fam.classList.add("hidden"); }
+  document.getElementById("d-ing").innerHTML = r.ing.map(function (s) {
+    return '<div class="ing-row">' + esc(s) + "</div>";
+  }).join("");
+  document.getElementById("d-steps").innerHTML = r.steps.map(function (s, i) {
+    return '<div class="step"><span class="no">' + (i + 1) + '</span><span class="tx">' + esc(s) + "</span></div>";
+  }).join("");
+  document.getElementById("d-tips-body").innerHTML = r.tips.map(function (s) {
+    return '<div class="t-row">・' + esc(s) + "</div>";
+  }).join("");
+  var links = "";
+  if (r.video) links += '<a class="big-link video-link" href="' + r.video + '" target="_blank" rel="noopener">▶ 動画を みる</a>';
+  links += '<a class="big-link src-link" href="' + r.src + '" target="_blank" rel="noopener">📖 ' + esc(r.srcName) + "</a>";
+  document.getElementById("d-links").innerHTML = links;
+  document.getElementById("view-list").classList.add("hidden");
+  document.getElementById("view-detail").classList.remove("hidden");
+  window.scrollTo(0, 0);
+  keepAwake();
+}
+function backToList() {
+  document.getElementById("view-detail").classList.add("hidden");
+  document.getElementById("view-list").classList.remove("hidden");
+  window.scrollTo(0, 0);
+  releaseAwake();
+}
+/* ---- 画面を 消さない仕掛け（Wake Lock） ---- */
+function keepAwake() {
+  if (!("wakeLock" in navigator)) return;
+  navigator.wakeLock.request("screen").then(function (lock) {
+    wakeLock = lock;
+    document.getElementById("wake-pill").classList.add("on");
+    lock.addEventListener("release", function () {
+      wakeLock = null;
+      if (!document.getElementById("view-detail").classList.contains("hidden") && document.visibilityState === "visible") {
+        keepAwake();
+      } else {
+        document.getElementById("wake-pill").classList.remove("on");
+      }
+    });
+  }).catch(function () {});
+}
+function releaseAwake() {
+  document.getElementById("wake-pill").classList.remove("on");
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible" &&
+      !document.getElementById("view-detail").classList.contains("hidden") && !wakeLock) {
+    keepAwake();
+  }
+});
+document.getElementById("btn-back-top").addEventListener("click", backToList);
+document.getElementById("btn-back-bottom").addEventListener("click", backToList);
+renderList();
+</script>
+
+<script>
+/* ===== さいしん化（20261130-3）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261130-3";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, .g-stage, input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
+</body>
+</html>
