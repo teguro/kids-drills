@@ -51,6 +51,10 @@
   a.menu-btn.m-kotori { background: linear-gradient(180deg, #ffb75e, #f07d4c); }              /* 朝の小鳥（朝焼け） */
   a.menu-btn.m-play { background: linear-gradient(180deg, #a55eea, #8e44ad); }                /* あそびコーナー（紫） */
   a.menu-btn.m-help { background: linear-gradient(180deg, #e05252, #c22e2e); border: 3px solid #f5d67b; }          /* アカショウビン＋金枠 */
+  /* ---- メニュー2段組み（20261130-2）：こまったときだけ全幅のまま ---- */
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .menu-grid a.menu-btn { margin-top: 0; padding: 16px 6px; font-size: 20px; }
+  .menu-grid a.menu-btn .small { font-size: 12px; }
   .theme-box { margin-top: 22px; background: rgba(255,255,255,.75); border-radius: 18px; padding: 14px 14px 16px; }
   .theme-title { font-size: 16px; font-weight: bold; color: #5a4632; margin-bottom: 10px; }
   .theme-row { display: flex; gap: 8px; }
@@ -80,7 +84,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-1";
+  var SITE_VERSION = "20261130-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -195,6 +199,7 @@
       <p class="home-msg" id="home-msg"></p>
     </div>
 
+    <div class="menu-grid">
     <a class="menu-btn m-message" href="message.html">✉️ ママから<span class="small">ママからの メッセージ</span></a>
     <a class="menu-btn m-drills" href="drills.html">ドリルランド<span class="small">かんじ・こくご・さんすう・しゃかい・りか・えいご</span></a>
     <a class="menu-btn m-play" href="play.html">🎮 あそびコーナー<span class="small">クイズと ゲーム（タイマーつき）</span></a>
@@ -204,6 +209,7 @@
     <a class="menu-btn m-kansatsu" href="kansatsu.html">🔭 かんさつ記録<span class="small">いきものの きろく（家族みんな）</span></a>
     <a class="menu-btn m-news" href="news.html">📻 ラジオ<span class="small">やさしいニュース・ラジオ体操を きく</span></a>
     <a class="menu-btn m-kotori" href="kotori.html">🎧 ポッドキャスト<span class="small">朝の小鳥・とりぴけの野鳥ラジオ</span></a>
+    </div>
     <a class="menu-btn m-help" href="help.html">🆘 こまったとき<span class="small">ママ・お父さんに でんわする</span></a>
 
     <div class="theme-box">
@@ -453,9 +459,9 @@ function sendTadaima(pin) {
 </script>
 
 <script>
-/* ===== さいしん化（20261130-1）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-2）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-1";
+  var MY_VERSION = "20261130-2";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
