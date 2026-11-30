@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-6";
+  var SITE_VERSION = "20261130-7";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -4678,7 +4678,7 @@ if (gameKey === "sumo") {
 </script>
 
 <script>
-/* ===== 都道府県パズル（20261130-6） =====
+/* ===== 都道府県パズル（20261130-7） =====
    地図データは pref-data.js の PREF_MAP を共用。地方ごとに、県の形ピースを
    ドラッグして地図にはめる。ピース中心が正解位置の近くで離れたら吸着する。 */
 if (gameKey === "prefpuzzle") {
@@ -4914,9 +4914,9 @@ if (gameKey === "prefpuzzle") {
 <a id="float-back" href="play.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261130-6）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-7）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-6";
+  var MY_VERSION = "20261130-7";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -4995,17 +4995,17 @@ if (gameKey === "prefpuzzle") {
 </script>
 
 <script>
-/* ===== 1日の あそび時間 上限（20261130-6）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
-   累積は「セットしたタイマーの時間」の合計。play.htmlでタイマー開始・+5分延長のときに加算し、滞在時間では数えない。
+/* ===== 1日の あそび時間 上限（20261130-7）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+   累積は「実際にプレイした時間」：遊びタイマー（kidsdrills_playtimer_v1）が作動している間の経過時間だけを加算する。
    PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
 var PT_KEY = "kidsdrills_playtime_v1";
 var PT_BASE_MIN = 40, PT_EXT_MIN = 20;
 function ptToday(){ var d = new Date(); function p(n){ return (n < 10 ? "0" : "") + n; } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
 function ptLoad(){
-  var t = { date: ptToday(), seconds: 0, bonusMin: 0 };
+  var t = { date: ptToday(), seconds: 0, bonusMin: 0, lastTick: 0 };
   try {
     var raw = JSON.parse(localStorage.getItem(PT_KEY) || "null");
-    if (raw && raw.date === t.date){ t.seconds = raw.seconds || 0; t.bonusMin = raw.bonusMin || 0; }
+    if (raw && raw.date === t.date){ t.seconds = raw.seconds || 0; t.bonusMin = raw.bonusMin || 0; t.lastTick = raw.lastTick || 0; }
   } catch (e) {}
   return t;
 }
@@ -5018,6 +5018,13 @@ var ptLast = Date.now(), ptTickN = 0;
 setInterval(function(){
   var now = Date.now();
   if (ptState.date !== ptToday()) ptState = ptLoad();
+  var ptEnds = 0;
+  try { var ptT = JSON.parse(localStorage.getItem("kidsdrills_playtimer_v1") || "null"); ptEnds = (ptT && ptT.endsAt) ? ptT.endsAt : 0; } catch (e) {}
+  if (ptEnds && ptState.lastTick && ptState.lastTick < ptEnds){
+    var ptAdd = Math.min(now, ptEnds) - ptState.lastTick;
+    if (ptAdd > 0) ptState.seconds += Math.round(ptAdd / 1000);
+  }
+  ptState.lastTick = now;
   ptLast = now;
   ptTickN++;
   if (ptTickN % 5 === 0) ptSave();
