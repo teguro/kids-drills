@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-7";
+  var SITE_VERSION = "20261130-14";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -1122,6 +1122,17 @@ if (gameKey === "rhythm") {
       [62,1,0],[67,1,1],[67,.5,0],[69,.5,1],[67,.5,0],[64,.5,1],[72,1,0],[71,2,1],
       [62,1,0],[67,1,1],[67,.5,0],[69,.5,1],[67,.5,0],[64,.5,1],[74,1,0],[72,2,1],
       [62,1,0],[67,1,1],[67,.5,0],[69,.5,1],[67,.5,0],[64,.5,1],[72,1,0],[71,1,1],[69,1,0],[66,1,1],[64,1,0],[62,1,1],[67,3,2]
+    ]},
+    /* 超むず：最速テンポ＋高密度ノーツ。hitWin/perfectWin を持つ曲だけ判定が厳しくなる（他は従来どおり） */
+    cho: { name: "🔥 超むずチャレンジ ★★", bpm: 160, travel: 1.8, repeat: 2, hitWin: 0.19, perfectWin: 0.07, notes: [
+      [72,.5,0],[74,.5,1],[76,.5,0],[77,.5,1],[79,.5,0],[77,.5,1],[76,.5,0],[74,.5,1],
+      [72,.5,0],[74,.5,1],[76,.5,0],[79,.5,1],[81,.5,0],[79,.5,1],[76,.5,0],[74,.5,1],
+      [72,1,0],[76,1,1],[79,1,0],[81,1,2],
+      [79,.25,1],[76,.25,0],[74,.25,1],[72,.25,0],[74,1,1],[76,1,0],[77,2,1],
+      [84,.5,0],[81,.5,1],[79,.5,0],[76,.5,1],[77,.5,0],[74,.5,1],[72,.5,0],[69,.5,1],
+      [72,.5,0],[74,.5,1],[76,.5,0],[77,.5,1],[79,1,0],[76,1,1],[74,2,0],
+      [79,.5,1],[81,.5,0],[84,.5,1],[81,.5,0],[79,.5,1],[76,.5,0],[77,.5,1],[76,.5,0],
+      [74,1,1],[72,1,0],[74,1,1],[72,3,2]
     ]}
   };
   var LANE_TARGET_X = 72;
@@ -1237,6 +1248,7 @@ if (gameKey === "rhythm") {
   function render() {
     if (!R.playing) return;
     var now = R.ctx.currentTime - R.startAt;
+    var hitWin = (R.song && R.song.hitWin) || 0.26;
     var W = stage.clientWidth;
     var spawnX = W + 50;
     var beatIdx = Math.floor(now / R.spb);
@@ -1258,7 +1270,7 @@ if (gameKey === "rhythm") {
       }
       var x = LANE_TARGET_X + (dt / R.song.travel) * (spawnX - LANE_TARGET_X);
       n.el.style.transform = "translateX(" + x.toFixed(1) + "px)";
-      if (dt < -0.26) {
+      if (dt < -hitWin) {
         n.state = 3;
         R.nMiss++; R.combo = 0;
         n.el.classList.add("missed");
@@ -1287,12 +1299,14 @@ if (gameKey === "rhythm") {
       var adt = Math.abs(n.t - now);
       if (adt < bestAbs) { bestAbs = adt; best = n; }
     }
-    if (!best || bestAbs > 0.26) return;
+    var hitWin = (R.song && R.song.hitWin) || 0.26;
+    var perfectWin = (R.song && R.song.perfectWin) || 0.11;
+    if (!best || bestAbs > hitWin) return;
     best.state = 1;
     if (best.el && best.el.parentNode) best.el.parentNode.removeChild(best.el);
     R.combo++;
     if (R.combo > R.maxCombo) R.maxCombo = R.combo;
-    if (bestAbs <= 0.11) {
+    if (bestAbs <= perfectWin) {
       R.nPerfect++;
       R.score += (best.type === 2 ? 200 : 100);
       showJudge("ぴったり！", "#ffe98a");
@@ -4678,7 +4692,7 @@ if (gameKey === "sumo") {
 </script>
 
 <script>
-/* ===== 都道府県パズル（20261130-7） =====
+/* ===== 都道府県パズル（20261130-14） =====
    地図データは pref-data.js の PREF_MAP を共用。地方ごとに、県の形ピースを
    ドラッグして地図にはめる。ピース中心が正解位置の近くで離れたら吸着する。 */
 if (gameKey === "prefpuzzle") {
@@ -4914,9 +4928,9 @@ if (gameKey === "prefpuzzle") {
 <a id="float-back" href="play.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261130-7）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-14）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-7";
+  var MY_VERSION = "20261130-14";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -4995,7 +5009,7 @@ if (gameKey === "prefpuzzle") {
 </script>
 
 <script>
-/* ===== 1日の あそび時間 上限（20261130-7）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+/* ===== 1日の あそび時間 上限（20261130-14）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
    累積は「実際にプレイした時間」：遊びタイマー（kidsdrills_playtimer_v1）が作動している間の経過時間だけを加算する。
    PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
 var PT_KEY = "kidsdrills_playtime_v1";
