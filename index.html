@@ -39,6 +39,8 @@
   a.menu-btn:active { transform: translateY(3px); box-shadow: none; }
   a.menu-btn .small { display: block; font-size: 14px; font-weight: normal; margin-top: 4px; color: #fff; opacity: .92; }
   a.menu-btn.m-message { background: linear-gradient(180deg, #93c94e, #6da544); }              /* メジロ */
+  a.menu-btn.m-yotei { background: linear-gradient(180deg, #5db9e8, #2f8fd0); }                /* きょうのよてい（空の青） */
+  a.menu-btn.m-trail { background: linear-gradient(180deg, #a1887f, #795548); }                /* トレランきろく（山の茶） */
   a.menu-btn.m-drills { background: linear-gradient(180deg, #25a7dd, #1273ad); border-bottom: 7px solid #f07d1a; } /* カワセミ（背の青＋お腹の橙） */
   a.menu-btn.m-bird { background: linear-gradient(180deg, #bd8a52, #96682f); }                /* スズメ */
   a.menu-btn.m-wallet { background: linear-gradient(180deg, #f7b733, #dd9410); }              /* おさいふ（金色） */
@@ -50,7 +52,7 @@
   a.menu-btn.m-books { background: linear-gradient(180deg, #38b2a6, #1f8a80); }               /* どくしょ（本の緑青） */
   a.menu-btn.m-play { background: linear-gradient(180deg, #a55eea, #8e44ad); }                /* あそびコーナー（紫） */
   a.menu-btn.m-help { background: linear-gradient(180deg, #e05252, #c22e2e); border: 3px solid #f5d67b; }          /* アカショウビン＋金枠 */
-  /* ---- メニュー2段組み（20261130-22）：こまったときだけ全幅のまま ---- */
+  /* ---- メニュー2段組み（20261201-1）：こまったときだけ全幅のまま ---- */
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .menu-grid a.menu-btn { margin-top: 0; padding: 16px 6px; font-size: 20px; }
   .menu-grid a.menu-btn .small { font-size: 12px; }
@@ -77,7 +79,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-22";
+  var SITE_VERSION = "20261201-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -174,6 +176,7 @@
 
     <div class="menu-grid">
     <a class="menu-btn m-message" href="message.html">✉️ ママから<span class="small">ママからの メッセージ</span></a>
+    <a class="menu-btn m-yotei" href="yotei.html">📅 きょうの よてい<span class="small">かぞくの よていと おてんき</span></a>
     <a class="menu-btn m-books" href="books.html">📚 どくしょ<span class="small">ほんを よむ・よんだ本の きろく</span></a>
     <a class="menu-btn m-drills" href="drills.html">ドリルランド<span class="small">かんじ・こくご・さんすう・しゃかい・りか・えいご</span></a>
     <a class="menu-btn m-bird" href="bird.html">🐦 バード<span class="small">おうち つうか の かんり</span></a>
@@ -182,6 +185,7 @@
     <a class="menu-btn m-wallet" href="wallet.html">👛 おさいふ<span class="small">おこづかい（げんきん）の きろく</span></a>
     <a class="menu-btn m-moon" href="tsuki.html">🌙 つき<span class="small">きょうの げつれい・つぎの まんげつ</span></a>
     <a class="menu-btn m-kansatsu" href="kansatsu.html">🔭 かんさつ記録<span class="small">いきものの きろく（家族みんな）</span></a>
+    <a class="menu-btn m-trail" href="trailrun.html">🏃 トレランきろく<span class="small">トレイルランの たいかい きろく</span></a>
     <a class="menu-btn m-recipe" href="recipe.html">🍳 レシピ<span class="small">コウケンテツさんの レシピ20品</span></a>
     <a class="menu-btn m-play" href="play.html">🎮 あそびコーナー<span class="small">クイズと ゲーム（タイマーつき）</span></a>
     </div>
@@ -206,7 +210,7 @@
    その日のうちだけ有効（翌日は再入力）。
    ============================================================ */
 var LAND_PIN = '2002';
-var LAND_PAGES = ['kanji.html', 'kokugo.html', 'sansuu.html', 'shakai.html', 'rika.html', 'eigo.html', 'kiroku.html', 'bird.html', 'message.html', 'help.html', 'drills.html', 'tsuki.html', 'kansatsu.html', 'news.html', 'kotori.html', 'kotori-asa.html', 'toripike.html', 'recipe.html', 'books.html'];
+var LAND_PAGES = ['kanji.html', 'kokugo.html', 'sansuu.html', 'shakai.html', 'rika.html', 'eigo.html', 'kiroku.html', 'bird.html', 'message.html', 'help.html', 'drills.html', 'tsuki.html', 'kansatsu.html', 'news.html', 'kotori.html', 'kotori-asa.html', 'toripike.html', 'recipe.html', 'books.html', 'yotei.html', 'trailrun.html'];
 
 var $ = function (id) { return document.getElementById(id); };
 
@@ -408,9 +412,9 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== さいしん化（20261130-22）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-1）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-22";
+  var MY_VERSION = "20261201-1";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -468,7 +472,7 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261130-22）：月ごとに粒子とラベルを自動で切り替える =====
+/* ===== 季節レイヤー（20261201-1）：月ごとに粒子とラベルを自動で切り替える =====
    写真背景の上に粒子と季節ラベルだけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -611,7 +615,7 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261130-22）：月ごとの写真テーマをボタンで切り替える =====
+/* ===== しゃしん はいけい（20261201-1）：月ごとの写真テーマをボタンで切り替える =====
    背景は常に写真。選んだ写真は月ごとに端末へ保存する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -621,7 +625,7 @@ function sendTadaima(pin) {
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261130-22";
+    var PV = "20261201-1";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
 
     function loadChoices() {
