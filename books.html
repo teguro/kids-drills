@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-25";
+  var SITE_VERSION = "20261130-26";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -122,6 +122,31 @@
   .log-del { flex: 0 0 auto; font-family: inherit; font-size: 14px; font-weight: bold; padding: 8px 12px; border-radius: 10px; border: 2px solid #ddd; background: #fff; color: #999; cursor: pointer; touch-action: manipulation; }
   .log-empty { text-align: center; color: #aaa; font-size: 16px; padding: 14px 0 6px; }
   .credit { font-size: 13px; color: #999; margin-top: 26px; line-height: 1.7; }
+  /* ---- 読書マラソン ---- */
+  .marathon-open { display: block; width: 100%; margin: 14px 0 4px; font-family: inherit; font-size: 24px; font-weight: bold; padding: 18px 10px; border: none; border-radius: 18px; background: linear-gradient(180deg, #ff9a5a, #f07d1a); color: #fff; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15); touch-action: manipulation; }
+  .marathon-open .small { display: block; font-size: 14px; font-weight: normal; margin-top: 4px; opacity: .95; }
+  .marathon-open:active { transform: translateY(2px); box-shadow: none; }
+  .mara-status { background: #fff; border-radius: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.08); padding: 18px 16px; margin-top: 14px; text-align: center; }
+  .mara-big { font-size: 30px; font-weight: bold; margin: 0 0 4px; color: #c75b16; line-height: 1.4; }
+  .mara-place { font-size: 24px; font-weight: bold; margin: 0 0 4px; color: #14665c; }
+  .mara-sub { font-size: 19px; font-weight: bold; margin: 0; color: #555; line-height: 1.5; }
+  .mara-sub2 { font-size: 14.5px; color: #999; margin: 6px 0 0; }
+  .mara-goal { font-size: 30px; font-weight: bold; color: #c1440e; margin-bottom: 6px; line-height: 1.4; }
+  .mara-bar { height: 22px; background: #f3e6cf; border-radius: 999px; margin: 14px 4px 2px; overflow: hidden; }
+  .mara-bar-in { height: 100%; background: linear-gradient(90deg, #ffb75e, #f07d1a); border-radius: 999px; }
+  .mara-board { margin-top: 18px; }
+  .mara-cp { display: flex; align-items: center; gap: 12px; background: #fff; border: 3px solid #eee; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+  .mara-cp .dot { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: #eee; color: #999; display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: bold; }
+  .mara-cp .nm { font-size: 22px; font-weight: bold; line-height: 1.3; display: block; }
+  .mara-cp .req { font-size: 14px; color: #999; display: block; }
+  .mara-cp .st { margin-left: auto; font-size: 16px; font-weight: bold; color: #bbb; text-align: right; flex: 0 0 auto; }
+  .mara-cp.done { border-color: #bfe3c8; background: #f4fbf3; }
+  .mara-cp.done .dot { background: #43a35f; color: #fff; }
+  .mara-cp.done .st { color: #2e7d32; }
+  .mara-cp.now { border-color: #f07d1a; background: #fff6ec; box-shadow: 0 3px 8px rgba(240,125,26,.25); }
+  .mara-cp.now .dot { background: #f07d1a; color: #fff; }
+  .mara-cp.now .st { color: #c75b16; }
+
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kidsdrills_theme_v1")||"sora");}catch(e){}</script>
 <style>
@@ -143,6 +168,8 @@
       <button class="player-btn" id="player-soichiro" type="button">そういちろう</button>
       <button class="player-btn" id="player-tsuzumi" type="button">つづみ</button>
     </div>
+    <button class="marathon-open" id="btn-marathon" type="button">🏃 読書マラソン<span class="small">よんだ文字数が きょりに なるよ！ 静岡から 世界一周を めざそう</span></button>
+
 
     <div class="shelf-title">📖 むかしばなしの たな</div>
     <p class="shelf-note">小さい子むけ（つづみレベル）。やさしい ことばで 書いた むかしばなしだよ。</p>
@@ -201,6 +228,22 @@
       <button class="nav-btn" id="btn-back-bottom" type="button">← ほんだなに もどる</button>
     </div>
   </div>
+  <!-- ======== 読書マラソン ======== -->
+  <div id="view-marathon" class="hidden">
+    <button class="d-back" id="btn-marathon-back" type="button">← ほんだなに もどる</button>
+    <h1>🏃 読書マラソン</h1>
+    <p class="sub">よんだ本の 文字数が きょりに なるよ。<br>静岡を 出発して、世界一周して もどってこよう！</p>
+    <div class="player-row">
+      <button class="player-btn" id="mplayer-soichiro" type="button">そういちろう</button>
+      <button class="player-btn" id="mplayer-tsuzumi" type="button">つづみ</button>
+    </div>
+    <div class="mara-status" id="mara-status"></div>
+    <div class="mara-board" id="mara-board"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="btn-marathon-back2" type="button">← ほんだなに もどる</button>
+    </div>
+  </div>
+
 
 </div>
 <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
@@ -403,7 +446,7 @@ function bookById(id) {
   for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
 }
-/* ---------- 文字数と 読む時間の めやす（20261130-25） ----------
+/* ---------- 文字数と 読む時間の めやす（20261130-26） ----------
    本文（タグと ふりがなを のぞいた 実際に読む文字）を 数えて、
    棚ごとに ちがう 読む速さで 時間に 換算する。
    むかしばなし 150字／分（★）／ せかい 200字／分（★★）／
@@ -456,6 +499,129 @@ function fmtReadTime(chars, speed) {
 function sizeLabel(book) {
   var n = bookChars(book);
   return "ぜんぶで" + fmtChars(n) + " ・ よむのに" + fmtReadTime(n, bookSpeed(book));
+}
+
+/* ---------- 読書マラソン（20261130-26） ----------
+   よんだ文字数の 合計が「きょり」になる すごろく。
+   - 読了した本（きろくに ある本）は 本の全文字数
+   - 読みかけの本は 読み終わったパート分の文字数
+   を プレイヤーごとに 合計して、チェックポイントに 当てはめる。
+   大人（としくん・尚ちゃん）は 対象外。 */
+var MARATHON_ROUTE = [
+  { name: "静岡", at: 0 },
+  { name: "名古屋", at: 3000 },
+  { name: "京都", at: 10000 },
+  { name: "大阪", at: 13000 },
+  { name: "神戸", at: 15000 },
+  { name: "広島", at: 25000 },
+  { name: "福岡（博多）", at: 40000 },
+  { name: "長崎", at: 50000 },
+  { name: "沖縄", at: 70000 },
+  { name: "東京", at: 85000 },
+  { name: "ハワイ", at: 100000 },
+  { name: "ロサンゼルス", at: 150000 },
+  { name: "ニューヨーク", at: 200000 },
+  { name: "ロンドン", at: 300000 },
+  { name: "パリ", at: 320000 },
+  { name: "エジプト", at: 400000 },
+  { name: "インド", at: 500000 },
+  { name: "シンガポール", at: 600000 },
+  { name: "シドニー", at: 750000 },
+  { name: "静岡", at: 1000000, goal: true }
+];
+function partChars(part) {
+  if (typeof part._chars === "number") return part._chars;
+  var t = String(part.html || "")
+    .replace(/<rt>[\s\S]*?<\/rt>/g, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, "")
+    .replace(/&[a-zA-Z#0-9]+;/g, " ");
+  var n = t.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ").length;
+  part._chars = n;
+  return n;
+}
+function finishedCountFor(player, book) {
+  var o = loadProg();
+  var n = (o[player] || {})[book.id];
+  return (typeof n === "number" && n > 0) ? Math.min(n, book.parts.length) : 0;
+}
+function marathonChars(player) {
+  /* きろくに ある本（タイトルが 合う本）は 読了あつかいにする */
+  var logged = {};
+  loadLog().forEach(function (e) {
+    if (e.player !== player) return;
+    var b = null;
+    for (var i = 0; i < BOOKS.length; i++) {
+      if (BOOKS[i].title === e.title && (!e.author || BOOKS[i].author === e.author)) { b = BOOKS[i]; break; }
+    }
+    if (!b) {
+      for (var j = 0; j < BOOKS.length; j++) {
+        if (BOOKS[j].title === e.title) { b = BOOKS[j]; break; }
+      }
+    }
+    if (b) logged[b.id] = true;
+  });
+  var total = 0;
+  BOOKS.forEach(function (b) {
+    if (logged[b.id]) { total += bookChars(b); return; }
+    var fin = finishedCountFor(player, b);
+    for (var i = 0; i < fin; i++) total += partChars(b.parts[i]);
+  });
+  return total;
+}
+function fmtNum(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function renderMarathon() {
+  $("mplayer-soichiro").className = "player-btn" + (currentPlayer === "soichiro" ? " sel-soichiro" : "");
+  $("mplayer-tsuzumi").className = "player-btn" + (currentPlayer === "tsuzumi" ? " sel-tsuzumi" : "");
+  var total = marathonChars(currentPlayer);
+  var route = MARATHON_ROUTE;
+  var goalAt = route[route.length - 1].at;
+  var goal = total >= goalAt;
+  var cur = 0;
+  for (var i = 0; i < route.length; i++) if (total >= route[i].at) cur = i;
+  var st = "";
+  if (goal) {
+    st = '<div class="mara-goal">🎉 世界一周 ゴール！ 🎉</div>' +
+      '<p class="mara-big">' + playerName(currentPlayer) + "は " + fmtNum(total) + "字 よんだよ</p>" +
+      '<p class="mara-sub">静岡に もどってきたよ。すごい！<br>これからも たくさん よもうね</p>';
+  } else {
+    var next = route[cur + 1];
+    var pct = Math.floor((total - route[cur].at) / (next.at - route[cur].at) * 100);
+    st = '<p class="mara-big">いま ' + fmtNum(total) + "字 よんだよ</p>" +
+      '<p class="mara-place">📍 ' + esc(route[cur].name) + "の あたり</p>" +
+      '<p class="mara-sub">つぎは ' + esc(next.name) + "まで あと " + fmtNum(next.at - total) + "字</p>" +
+      '<div class="mara-bar"><div class="mara-bar-in" style="width:' + pct + '%"></div></div>' +
+      '<p class="mara-sub2">' + esc(route[cur].name) + " → " + esc(next.name) + " の あいだ（" + pct + "％ すすんだよ）</p>";
+  }
+  $("mara-status").innerHTML = st;
+  var html = "";
+  route.forEach(function (cp, idx) {
+    var state, dot, stxt;
+    if (goal || idx < cur) { state = "done"; dot = "✓"; stxt = cp.goal ? "🎉 ゴール！" : "✓ とうたつ！"; }
+    else if (idx === cur) { state = "now"; dot = "🏃"; stxt = "📍 いま ここ"; }
+    else { state = "todo"; dot = String(idx); stxt = "あと " + fmtNum(cp.at - total) + "字"; }
+    var nm = cp.goal ? cp.name + "（ゴール）" : cp.name;
+    var req = cp.at === 0 ? "スタート" : fmtNum(cp.at) + "字";
+    html += '<div class="mara-cp ' + state + '"><span class="dot">' + dot + '</span>' +
+      '<span><span class="nm">' + esc(nm) + '</span><span class="req">' + req + '</span></span>' +
+      '<span class="st">' + stxt + "</span></div>";
+  });
+  $("mara-board").innerHTML = html;
+}
+function openMarathon() {
+  renderMarathon();
+  $("view-shelf").classList.add("hidden");
+  $("view-read").classList.add("hidden");
+  $("view-marathon").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+function closeMarathon() {
+  $("view-marathon").classList.add("hidden");
+  $("view-shelf").classList.remove("hidden");
+  window.scrollTo(0, 0);
+  renderAll();
 }
 
 function renderShelf() {
@@ -627,6 +793,17 @@ $("btn-next").addEventListener("click", function () {
 $("btn-finish").addEventListener("click", finishPart);
 $("btn-back-top").addEventListener("click", backToShelf);
 $("btn-back-bottom").addEventListener("click", backToShelf);
+$("btn-marathon").addEventListener("click", openMarathon);
+$("btn-marathon-back").addEventListener("click", closeMarathon);
+$("btn-marathon-back2").addEventListener("click", closeMarathon);
+["soichiro", "tsuzumi"].forEach(function (p) {
+  $("mplayer-" + p).addEventListener("click", function () {
+    currentPlayer = p;
+    try { localStorage.setItem("kidsdrills_last_player", p); } catch (e) {}
+    renderAll();
+    renderMarathon();
+  });
+});
 $("log-add").addEventListener("click", function () {
   var t = $("log-title-in").value.trim();
   if (!t) { $("log-msg").textContent = "タイトルを 入れてね"; return; }
@@ -641,9 +818,9 @@ renderAll();
 </script>
 
 <script>
-/* ===== さいしん化（20261130-25）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-26）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-25";
+  var MY_VERSION = "20261130-26";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
