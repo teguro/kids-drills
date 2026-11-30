@@ -12,16 +12,10 @@
   p.sub { font-size: 17px; color: #4a6b4a; margin: 0 0 24px; }
   .hidden { display: none; }
 
-  /* ---- 野鳥の飾り（空を飛ぶ鳥と雲） ---- */
-  .sky-deco { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-  .sky-deco .bird { position: absolute; left: -12%; animation: fly linear infinite; }
-  .sky-deco .cloud { position: absolute; animation: drift 9s ease-in-out infinite alternate; opacity: .9; }
-  .sky-deco .perch { position: absolute; }
+  /* ---- 季節の写真背景と粒子 ---- */
   #season-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
   #season-photo { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; }
   #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
-  @keyframes fly { from { transform: translate(0, 0) } 25% { transform: translate(28vw, -14px) } 50% { transform: translate(56vw, 4px) } 75% { transform: translate(84vw, -10px) } to { transform: translate(118vw, 2px) } }
-  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(22px) } }
 
   /* ---- ブランドヘッダー ---- */
   .brand-badge { display: inline-flex; align-items: center; justify-content: center; width: 66px; height: 66px; border-radius: 50%; background: #58b368; border: 3px solid #fff8e7; color: #fff; font-size: 34px; box-shadow: 0 0 0 4px rgba(88,179,104,.3), 0 3px 0 rgba(0,0,0,.18); }
@@ -55,22 +49,15 @@
   a.menu-btn.m-recipe { background: linear-gradient(180deg, #e8873a, #c75b16); }              /* レシピ（フライパンの橙） */
   a.menu-btn.m-play { background: linear-gradient(180deg, #a55eea, #8e44ad); }                /* あそびコーナー（紫） */
   a.menu-btn.m-help { background: linear-gradient(180deg, #e05252, #c22e2e); border: 3px solid #f5d67b; }          /* アカショウビン＋金枠 */
-  /* ---- メニュー2段組み（20261130-9）：こまったときだけ全幅のまま ---- */
+  /* ---- メニュー2段組み（20261130-10）：こまったときだけ全幅のまま ---- */
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .menu-grid a.menu-btn { margin-top: 0; padding: 16px 6px; font-size: 20px; }
   .menu-grid a.menu-btn .small { font-size: 12px; }
   .theme-box { margin-top: 22px; background: rgba(255,255,255,.75); border-radius: 18px; padding: 14px 14px 16px; }
   .theme-title { font-size: 16px; font-weight: bold; color: #5a4632; margin-bottom: 10px; }
   .theme-row { display: flex; gap: 8px; }
-  .theme-btn { flex: 1; border: 3px solid rgba(0,0,0,.08); border-radius: 14px; padding: 10px 2px; font-family: inherit; font-size: 14px; font-weight: bold; color: #333; cursor: pointer; min-height: 52px; touch-action: manipulation; }
-  .theme-btn.sel { border-color: #ff8a2a; }
   .photo-btn { flex: 1; height: 56px; border-radius: 12px; border: 3px solid rgba(255,255,255,.85); background-size: cover; background-position: center; cursor: pointer; padding: 0; box-shadow: 0 2px 0 rgba(0,0,0,.15); touch-action: manipulation; }
   .photo-btn.sel { border-color: #ff8a2a; }
-  .theme-btn[data-t="sora"] { background: linear-gradient(180deg, #8ec9e8, #cdeffd); }
-  .theme-btn[data-t="yuyake"] { background: linear-gradient(180deg, #ff9d76, #ffe9c9); }
-  .theme-btn[data-t="mori"] { background: linear-gradient(180deg, #8fd694, #f4fae4); }
-  .theme-btn[data-t="umi"] { background: linear-gradient(180deg, #4fb3d9, #eafcfd); }
-  .theme-btn[data-t="sakura"] { background: linear-gradient(180deg, #ffb7cd, #fff2f6); }
 
   .sky-footer { margin-top: 22px; font-size: 13px; color: #4a6b4a; }
 
@@ -84,13 +71,12 @@
   .pin-key:active { transform: translateY(2px); box-shadow: none; background: #f7e3c2; }
   .pin-msg { min-height: 26px; font-size: 17px; font-weight: bold; color: #d33; margin: 10px 0 0; }
 </style>
-<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kidsdrills_theme_v1")||"sora");}catch(e){}</script>
 <script>
 /* ===== バージョンチェック：新しい版が出ていたら自動で最新を取り直す =====
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-9";
+  var SITE_VERSION = "20261130-10";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -113,32 +99,9 @@
 })();
 </script>
 
-<style>
-  /* はいけい テーマ（トップで えらぶ・この端末に 保存される） */
-  html[data-theme="yuyake"] body{background:linear-gradient(180deg,#ff9d76 0%,#ffc98a 45%,#ffe9c9 100%);background-attachment:fixed;}
-  html[data-theme="mori"] body{background:linear-gradient(180deg,#8fd694 0%,#cdf0c0 55%,#f4fae4 100%);background-attachment:fixed;}
-  html[data-theme="umi"] body{background:linear-gradient(180deg,#4fb3d9 0%,#a5e3f5 55%,#eafcfd 100%);background-attachment:fixed;}
-  html[data-theme="sakura"] body{background:linear-gradient(180deg,#ffb7cd 0%,#ffd9e4 55%,#fff2f6 100%);background-attachment:fixed;}
-</style>
 </head>
 <body>
 <div id="season-photo" aria-hidden="true"></div>
-<div class="sky-deco" aria-hidden="true">
-  <span class="perch" id="deco-sun" style="top:2%;right:4%;font-size:30px;">☀️</span>
-  <span class="cloud" style="top:5%;left:8%;font-size:30px;">☁️</span>
-  <span class="cloud" style="top:13%;right:16%;font-size:24px;animation-duration:11s;">☁️</span>
-  <span class="cloud" style="top:26%;left:4%;font-size:22px;animation-duration:13s;">☁️</span>
-  <span class="bird" style="top:8%;font-size:22px;animation-duration:26s;">🐦</span>
-  <span class="bird" style="top:15%;font-size:17px;animation-duration:32s;animation-delay:6s;">🕊️</span>
-  <span class="bird" style="top:21%;font-size:19px;animation-duration:29s;animation-delay:13s;">🐦</span>
-  <span class="bird" style="top:33%;font-size:16px;animation-duration:35s;animation-delay:3s;">🐦</span>
-  <span class="bird" style="top:45%;font-size:20px;animation-duration:30s;animation-delay:18s;">🦆</span>
-  <span class="bird" style="top:58%;font-size:16px;animation-duration:34s;animation-delay:9s;">🐦</span>
-  <span class="perch" id="deco-tree" style="bottom:1.5%;left:2%;font-size:30px;">🌳</span>
-  <span class="perch" style="bottom:6.5%;left:7%;font-size:19px;">🐦</span>
-  <span class="perch" style="bottom:5.8%;left:13%;font-size:16px;">🐦</span>
-  <span class="perch" id="deco-flowers" style="bottom:1%;right:3%;font-size:22px;">🌿🌼🌿</span>
-</div>
 <canvas id="season-canvas" aria-hidden="true"></canvas>
 <div class="wrap">
 
@@ -223,16 +186,8 @@
     <a class="menu-btn m-help" href="help.html">🆘 こまったとき<span class="small">ママ・お父さんに でんわする</span></a>
 
     <div class="theme-box">
-      <div class="theme-title">🎨 はいけいを えらぶ</div>
-      <div class="theme-title" style="margin-top:2px;">📷 <span id="photo-month-label">しゃしん</span></div>
+      <div class="theme-title">📷 <span id="photo-month-label">しゃしん</span></div>
       <div class="theme-row" id="photo-row"></div>
-      <div class="theme-row">
-        <button class="theme-btn" type="button" data-t="sora">そら</button>
-        <button class="theme-btn" type="button" data-t="yuyake">ゆうやけ</button>
-        <button class="theme-btn" type="button" data-t="mori">もり</button>
-        <button class="theme-btn" type="button" data-t="umi">うみ</button>
-        <button class="theme-btn" type="button" data-t="sakura">さくら</button>
-      </div>
     </div>
 
     <p class="sky-footer">🌿 ことりたちも おかえりを まってるよ 🌼</p>
@@ -451,29 +406,9 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* はいけい テーマの えらびなおし（この端末の localStorage に保存） */
-(function(){
-  function cur(){ try { return localStorage.getItem("kidsdrills_theme_v1") || "sora"; } catch(e){ return "sora"; } }
-  function paint(){
-    var t = cur();
-    document.querySelectorAll(".theme-btn").forEach(function(b){ b.classList.toggle("sel", b.getAttribute("data-t") === t); });
-  }
-  document.querySelectorAll(".theme-btn").forEach(function(b){
-    b.addEventListener("click", function(){
-      var t = b.getAttribute("data-t");
-      try { localStorage.setItem("kidsdrills_theme_v1", t); } catch(e){}
-      document.documentElement.setAttribute("data-theme", t);
-      paint();
-    });
-  });
-  paint();
-})();
-</script>
-
-<script>
-/* ===== さいしん化（20261130-9）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-10）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-9";
+  var MY_VERSION = "20261130-10";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -531,35 +466,30 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261130-9）：月ごとに飾りと粒子を自動で切り替える =====
-   テーマ（そら／ゆうやけ等）の上書きはせず、装飾だけを重ねる。失敗しても本体に影響させない。 */
+/* ===== 季節レイヤー（20261130-10）：月ごとに粒子とラベルを自動で切り替える =====
+   写真背景の上に粒子と季節ラベルだけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
   try {
     var SEASONS = {
-      1:  { deco: ["🌅", "🎍", "⛄"],     label: "🎍 あけまして おめでとう！", particle: "snow",  count: 34 },
-      2:  { deco: ["☀️", "🌳", "🌸"],     label: "❄️ ゆきの きせつ",          particle: "snow",  count: 18 },
-      3:  { deco: ["☀️", "🌸", "🌿🌷🌿"], label: "🌸 さくらが さくよ",        particle: "petal", count: 26 },
-      4:  { deco: ["☀️", "🌸", "🌿🌷🌿"], label: "🌸 さくら まんかい",        particle: "petal", count: 42 },
-      5:  { deco: ["☀️", "🌳", "🌿🌼🌿"], label: "🍃 しんりょくの きせつ",    particle: "leaf",  count: 30, colors: ["#7ec850", "#a5dd7a"] },
-      6:  { deco: ["☔", "🌳", "🪻🪻"],   label: "☔ つゆの きせつ",          particle: "rain",  count: 70 },
-      7:  { deco: ["☀️", "🌴", "🌻🌻"],   label: "🌻 なつが きたよ",          particle: "none",  count: 0 },
-      8:  { deco: ["☀️", "🌴", "🌻🍉"],   label: "🍉 なつやすみ",            particle: "bubble", count: 30 },
-      9:  { deco: ["☀️", "🌳", "🌾🌾"],   label: "🌾 あきの きせつ",          particle: "leaf",  count: 30, colors: ["#b7c24a", "#d9a441"] },
-      10: { deco: ["☀️", "🍁", "🍂🍁🍂"], label: "🍁 こうようの きせつ",      particle: "leaf",  count: 36, colors: ["#e0643a", "#d94f30", "#e8a13c"] },
-      11: { deco: ["☀️", "🌳", "🍂🍂"],   label: "🍂 おちばの きせつ",        particle: "leaf",  count: 30, colors: ["#f2c230", "#eab543"] },
-      12: { deco: ["⭐", "🎄", "🎄"],     label: "🎄 メリークリスマス！",      particle: "snow",  count: 38 }
+      1:  { label: "🎍 あけまして おめでとう！", particle: "snow",   count: 34 },
+      2:  { label: "❄️ ゆきの きせつ",          particle: "snow",   count: 18 },
+      3:  { label: "🌸 さくらが さくよ",        particle: "petal",  count: 26 },
+      4:  { label: "🌸 さくら まんかい",        particle: "petal",  count: 42 },
+      5:  { label: "🍃 しんりょくの きせつ",    particle: "leaf",   count: 30, colors: ["#7ec850", "#a5dd7a"] },
+      6:  { label: "☔ つゆの きせつ",          particle: "rain",   count: 70 },
+      7:  { label: "🌻 なつが きたよ",          particle: "none",   count: 0 },
+      8:  { label: "🍉 なつやすみ",            particle: "bubble", count: 30 },
+      9:  { label: "🌾 あきの きせつ",          particle: "leaf",   count: 30, colors: ["#b7c24a", "#d9a441"] },
+      10: { label: "🍁 こうようの きせつ",      particle: "leaf",   count: 36, colors: ["#e0643a", "#d94f30", "#e8a13c"] },
+      11: { label: "🍂 おちばの きせつ",        particle: "leaf",   count: 30, colors: ["#f2c230", "#eab543"] },
+      12: { label: "🎄 メリークリスマス！",      particle: "snow",   count: 38 }
     };
     var month = new Date().getMonth() + 1;
     var conf = SEASONS[month];
     if (!conf) return;
 
-    /* --- 飾りとラベルの差し替え（粒子が none の月でも行う） --- */
-    var ids = ["deco-sun", "deco-tree", "deco-flowers"];
-    for (var i = 0; i < ids.length; i++) {
-      var el = document.getElementById(ids[i]);
-      if (el) el.textContent = conf.deco[i];
-    }
+    /* --- 季節ラベル（粒子が none の月でも行う） --- */
     var pill = document.getElementById("season-pill");
     if (pill) pill.textContent = conf.label;
 
@@ -679,9 +609,9 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261130-9）：月ごとの写真テーマをボタンで切り替える =====
-   初期表示は写真。グラデーションのボタンを押すと写真は消えてテーマ表示に戻る。
-   選んだ写真は月ごとに端末へ保存する。失敗しても本体に影響させない。 */
+/* ===== しゃしん はいけい（20261130-10）：月ごとの写真テーマをボタンで切り替える =====
+   背景は常に写真。選んだ写真は月ごとに端末へ保存する。
+   写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
   try {
@@ -689,7 +619,6 @@ function sendTadaima(pin) {
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var MODE_KEY = "kidsdrills_bgmode_v1";
 
     function loadChoices() {
       try {
@@ -699,10 +628,6 @@ function sendTadaima(pin) {
       return {};
     }
     function saveChoices(o) { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(o)); } catch (e) {} }
-    function loadMode() {
-      try { return localStorage.getItem(MODE_KEY) === "theme" ? "theme" : "photo"; } catch (e) { return "photo"; }
-    }
-    function saveMode(m) { try { localStorage.setItem(MODE_KEY, m); } catch (e) {} }
     function choice() {
       var n = loadChoices()[String(month)];
       return (typeof n === "number" && n >= 1 && n <= 5) ? n : 1;
@@ -714,22 +639,17 @@ function sendTadaima(pin) {
     if (label) label.textContent = month + "がつの しゃしん";
 
     function paintSel() {
-      var mode = loadMode();
       var cur = choice();
       if (row) {
         var btns = row.querySelectorAll(".photo-btn");
         for (var i = 0; i < btns.length; i++) {
-          btns[i].classList.toggle("sel", mode === "photo" && Number(btns[i].getAttribute("data-i")) === cur);
+          btns[i].classList.toggle("sel", Number(btns[i].getAttribute("data-i")) === cur);
         }
-      }
-      if (mode === "photo") {
-        document.querySelectorAll(".theme-btn").forEach(function (b) { b.classList.remove("sel"); });
       }
     }
 
     function applyPhoto() {
       if (!layer) return;
-      if (loadMode() === "theme") { layer.style.opacity = "0"; return; }
       var url = "season-assets/" + mon + choice() + ".jpg";
       var img = new Image();
       img.onload = function () {
@@ -754,7 +674,6 @@ function sendTadaima(pin) {
             var o = loadChoices();
             o[String(month)] = n;
             saveChoices(o);
-            saveMode("photo");
             applyPhoto();
             paintSel();
           });
@@ -762,15 +681,6 @@ function sendTadaima(pin) {
         row.appendChild(btn);
       }
     }
-
-    /* --- グラデーションボタン：既存処理はそのまま、追加で写真モードを解除する --- */
-    document.querySelectorAll(".theme-btn").forEach(function (b) {
-      b.addEventListener("click", function () {
-        saveMode("theme");
-        applyPhoto();
-        paintSel();
-      });
-    });
 
     paintSel();
     applyPhoto();
