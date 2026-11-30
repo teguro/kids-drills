@@ -17,6 +17,7 @@
   .sky-deco .bird { position: absolute; left: -12%; animation: fly linear infinite; }
   .sky-deco .cloud { position: absolute; animation: drift 9s ease-in-out infinite alternate; opacity: .9; }
   .sky-deco .perch { position: absolute; }
+  #season-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
   @keyframes fly { from { transform: translate(0, 0) } 25% { transform: translate(28vw, -14px) } 50% { transform: translate(56vw, 4px) } 75% { transform: translate(84vw, -10px) } to { transform: translate(118vw, 2px) } }
   @keyframes drift { from { transform: translateX(0) } to { transform: translateX(22px) } }
 
@@ -52,7 +53,7 @@
   a.menu-btn.m-recipe { background: linear-gradient(180deg, #e8873a, #c75b16); }              /* レシピ（フライパンの橙） */
   a.menu-btn.m-play { background: linear-gradient(180deg, #a55eea, #8e44ad); }                /* あそびコーナー（紫） */
   a.menu-btn.m-help { background: linear-gradient(180deg, #e05252, #c22e2e); border: 3px solid #f5d67b; }          /* アカショウビン＋金枠 */
-  /* ---- メニュー2段組み（20261130-5）：こまったときだけ全幅のまま ---- */
+  /* ---- メニュー2段組み（20261130-8）：こまったときだけ全幅のまま ---- */
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .menu-grid a.menu-btn { margin-top: 0; padding: 16px 6px; font-size: 20px; }
   .menu-grid a.menu-btn .small { font-size: 12px; }
@@ -85,7 +86,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-5";
+  var SITE_VERSION = "20261130-8";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -118,7 +119,7 @@
 </head>
 <body>
 <div class="sky-deco" aria-hidden="true">
-  <span class="perch" style="top:2%;right:4%;font-size:30px;">☀️</span>
+  <span class="perch" id="deco-sun" style="top:2%;right:4%;font-size:30px;">☀️</span>
   <span class="cloud" style="top:5%;left:8%;font-size:30px;">☁️</span>
   <span class="cloud" style="top:13%;right:16%;font-size:24px;animation-duration:11s;">☁️</span>
   <span class="cloud" style="top:26%;left:4%;font-size:22px;animation-duration:13s;">☁️</span>
@@ -128,11 +129,12 @@
   <span class="bird" style="top:33%;font-size:16px;animation-duration:35s;animation-delay:3s;">🐦</span>
   <span class="bird" style="top:45%;font-size:20px;animation-duration:30s;animation-delay:18s;">🦆</span>
   <span class="bird" style="top:58%;font-size:16px;animation-duration:34s;animation-delay:9s;">🐦</span>
-  <span class="perch" style="bottom:1.5%;left:2%;font-size:30px;">🌳</span>
+  <span class="perch" id="deco-tree" style="bottom:1.5%;left:2%;font-size:30px;">🌳</span>
   <span class="perch" style="bottom:6.5%;left:7%;font-size:19px;">🐦</span>
   <span class="perch" style="bottom:5.8%;left:13%;font-size:16px;">🐦</span>
-  <span class="perch" style="bottom:1%;right:3%;font-size:22px;">🌿🌼🌿</span>
+  <span class="perch" id="deco-flowers" style="bottom:1%;right:3%;font-size:22px;">🌿🌼🌿</span>
 </div>
+<canvas id="season-canvas" aria-hidden="true"></canvas>
 <div class="wrap">
 
   <!-- ============ PINゲート（未開錠のときだけ表示） ============ -->
@@ -167,6 +169,7 @@
     <div class="brand-badge">🐦</div>
     <h1>ただいま</h1>
     <span class="song-pill">♪ かえってきたら ただいま、ただいまに きめた ♪</span>
+    <span class="song-pill" id="season-pill"></span>
 
     <!-- ============ ただいま（帰宅したらまず押す） ============ -->
     <div class="home-card">
@@ -461,9 +464,9 @@ function sendTadaima(pin) {
 </script>
 
 <script>
-/* ===== さいしん化（20261130-5）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-8）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-5";
+  var MY_VERSION = "20261130-8";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -518,6 +521,154 @@ function sendTadaima(pin) {
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") checkVersion();
   });
+})();
+</script>
+<script>
+/* ===== 季節レイヤー（20261130-8）：月ごとに飾りと粒子を自動で切り替える =====
+   テーマ（そら／ゆうやけ等）の上書きはせず、装飾だけを重ねる。失敗しても本体に影響させない。 */
+(function () {
+  "use strict";
+  try {
+    var SEASONS = {
+      1:  { deco: ["🌅", "🎍", "⛄"],     label: "🎍 あけまして おめでとう！", particle: "snow",  count: 34 },
+      2:  { deco: ["☀️", "🌳", "🌸"],     label: "❄️ ゆきの きせつ",          particle: "snow",  count: 18 },
+      3:  { deco: ["☀️", "🌸", "🌿🌷🌿"], label: "🌸 さくらが さくよ",        particle: "petal", count: 26 },
+      4:  { deco: ["☀️", "🌸", "🌿🌷🌿"], label: "🌸 さくら まんかい",        particle: "petal", count: 42 },
+      5:  { deco: ["☀️", "🌳", "🌿🌼🌿"], label: "🍃 しんりょくの きせつ",    particle: "leaf",  count: 30, colors: ["#7ec850", "#a5dd7a"] },
+      6:  { deco: ["☔", "🌳", "🪻🪻"],   label: "☔ つゆの きせつ",          particle: "rain",  count: 70 },
+      7:  { deco: ["☀️", "🌴", "🌻🌻"],   label: "🌻 なつが きたよ",          particle: "none",  count: 0 },
+      8:  { deco: ["☀️", "🌴", "🌻🍉"],   label: "🍉 なつやすみ",            particle: "bubble", count: 30 },
+      9:  { deco: ["☀️", "🌳", "🌾🌾"],   label: "🌾 あきの きせつ",          particle: "leaf",  count: 30, colors: ["#b7c24a", "#d9a441"] },
+      10: { deco: ["☀️", "🍁", "🍂🍁🍂"], label: "🍁 こうようの きせつ",      particle: "leaf",  count: 36, colors: ["#e0643a", "#d94f30", "#e8a13c"] },
+      11: { deco: ["☀️", "🌳", "🍂🍂"],   label: "🍂 おちばの きせつ",        particle: "leaf",  count: 30, colors: ["#f2c230", "#eab543"] },
+      12: { deco: ["⭐", "🎄", "🎄"],     label: "🎄 メリークリスマス！",      particle: "snow",  count: 38 }
+    };
+    var month = new Date().getMonth() + 1;
+    var conf = SEASONS[month];
+    if (!conf) return;
+
+    /* --- 飾りとラベルの差し替え（粒子が none の月でも行う） --- */
+    var ids = ["deco-sun", "deco-tree", "deco-flowers"];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.textContent = conf.deco[i];
+    }
+    var pill = document.getElementById("season-pill");
+    if (pill) pill.textContent = conf.label;
+
+    /* --- 粒子エンジン（canvas 2D） --- */
+    if (conf.particle === "none" || conf.count <= 0) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var canvas = document.getElementById("season-canvas");
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var W = 0, H = 0;
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    var COLORS = conf.colors || ["#f7a8c4", "#fbc2d9"];
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    var parts = [];
+    function makePart(anywhere) {
+      var p = {
+        x: rnd(0, W),
+        y: anywhere ? rnd(0, H) : -20,
+        phase: rnd(0, Math.PI * 2),
+        sway: rnd(0.4, 1.4),
+        rot: rnd(0, Math.PI * 2),
+        vr: rnd(-0.02, 0.02)
+      };
+      if (conf.particle === "snow") {
+        p.r = rnd(1.5, 3.5); p.vy = rnd(0.4, 1.1); p.alpha = rnd(0.45, 0.95);
+      } else if (conf.particle === "petal" || conf.particle === "leaf") {
+        p.w = rnd(6, 11); p.h = p.w * 0.62; p.vy = rnd(0.5, 1.2); p.color = pick(COLORS); p.alpha = rnd(0.75, 1);
+      } else if (conf.particle === "rain") {
+        p.len = rnd(10, 18); p.vy = rnd(9, 14); p.vx = p.vy * 0.12;
+        p.y = anywhere ? rnd(0, H) : rnd(-H, 0);
+      } else if (conf.particle === "bubble") {
+        p.r = rnd(4, 11); p.vy = rnd(0.3, 0.8); p.alpha = rnd(0.4, 0.8);
+        p.y = anywhere ? rnd(0, H) : H + 20;
+      }
+      return p;
+    }
+    for (var n = 0; n < conf.count; n++) parts.push(makePart(true));
+
+    function drawEllipse(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.w / 2, p.h / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, W, H);
+      for (var k = 0; k < parts.length; k++) {
+        var p = parts[k];
+        p.phase += 0.02 * p.sway;
+        var dx = Math.sin(p.phase) * 0.6 * p.sway;
+        if (conf.particle === "snow") {
+          p.x += dx; p.y += p.vy;
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (p.y - p.r > H) { parts[k] = makePart(false); }
+          if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+        } else if (conf.particle === "petal" || conf.particle === "leaf") {
+          p.x += dx; p.y += p.vy; p.rot += p.vr;
+          drawEllipse(p);
+          if (p.y - 14 > H) { parts[k] = makePart(false); }
+          if (p.x < -14) p.x = W + 14; else if (p.x > W + 14) p.x = -14;
+        } else if (conf.particle === "rain") {
+          p.x += p.vx; p.y += p.vy;
+          ctx.strokeStyle = "rgba(90,140,200,.55)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.len * 0.12, p.y - p.len);
+          ctx.stroke();
+          if (p.y - p.len > H) { parts[k] = makePart(false); }
+        } else if (conf.particle === "bubble") {
+          p.x += dx; p.y -= p.vy;
+          ctx.globalAlpha = p.alpha;
+          ctx.strokeStyle = "rgba(255,255,255,.7)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,.85)";
+          ctx.beginPath();
+          ctx.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, Math.max(1, p.r * 0.18), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (p.y + p.r < 0) { parts[k] = makePart(false); }
+          if (p.x < -14) p.x = W + 14; else if (p.x > W + 14) p.x = -14;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  } catch (e) {}
 })();
 </script>
 </body>
