@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-20";
+  var SITE_VERSION = "20261130-23";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -81,6 +81,7 @@
   .book-btn .nm { font-size: 21px; font-weight: bold; line-height: 1.35; display: block; }
   .book-btn .mt { font-size: 13.5px; color: #888; margin-top: 3px; line-height: 1.55; display: block; }
   .book-btn .sz { font-size: 13.5px; color: #6b8f88; margin-top: 2px; display: block; }
+  .book-btn .lv { font-size: 16px; color: #eda93c; letter-spacing: 3px; margin-top: 1px; display: block; }
   .book-btn .st { font-size: 14px; font-weight: bold; color: #1f8a80; margin-top: 5px; display: block; }
   .book-btn .st.done { color: #2e7d32; }
 
@@ -402,9 +403,27 @@ function bookById(id) {
   for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
 }
-/* ---------- 文字数と 読む時間の めやす（20261130-20） ----------
+/* ---------- 文字数と 読む時間の めやす（20261130-23） ----------
    本文（タグと ふりがなを のぞいた 実際に読む文字）を 数えて、
-   子どもの 読む速さ 500字／分 で 時間に 換算する。 */
+   棚ごとに ちがう 読む速さで 時間に 換算する。
+   むかしばなし 150字／分（★）／ せかい 200字／分（★★）／
+   チャレンジ 300字／分（★★★）／ 超チャレンジ 500字／分（★★★★）／
+   伝記は 20パート以上が 500字／分（★★★★）、それ以外は 300字／分（★★★）。 */
+function bookLevel(book) {
+  if (book.shelf === "mukashi") return 1;
+  if (book.shelf === "sekai") return 2;
+  if (book.shelf === "challenge") return 3;
+  if (book.shelf === "super") return 4;
+  if (book.shelf === "denki") return book.parts.length >= 20 ? 4 : 3;
+  return 3;
+}
+var LEVEL_SPEED = { 1: 150, 2: 200, 3: 300, 4: 500 };
+function bookSpeed(book) { return LEVEL_SPEED[bookLevel(book)]; }
+function starStr(book) {
+  var s = "";
+  for (var i = 0; i < bookLevel(book); i++) s += "★";
+  return s;
+}
 function bookChars(book) {
   if (typeof book._chars === "number") return book._chars;
   var n = 0;
@@ -427,8 +446,8 @@ function fmtChars(n) {
   var r = Math.round(n / 100) * 100;
   return "約" + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "字";
 }
-function fmtReadTime(chars) {
-  var min = Math.round(chars / 500);
+function fmtReadTime(chars, speed) {
+  var min = Math.round(chars / speed);
   if (min >= 60) min = Math.round(min / 5) * 5;
   if (min < 60) return "約" + min + "分";
   var h = Math.floor(min / 60), m = min % 60;
@@ -436,7 +455,7 @@ function fmtReadTime(chars) {
 }
 function sizeLabel(book) {
   var n = bookChars(book);
-  return "ぜんぶで" + fmtChars(n) + " ・ よむのに" + fmtReadTime(n);
+  return "ぜんぶで" + fmtChars(n) + " ・ よむのに" + fmtReadTime(n, bookSpeed(book));
 }
 
 function renderShelf() {
@@ -454,7 +473,7 @@ function renderShelf() {
       btn.type = "button";
       btn.className = "book-btn" + (shelf === "challenge" ? " chal" : (shelf === "super" ? " super" : (shelf === "sekai" ? " sekai" : (shelf === "denki" ? " denki" : ""))));
       btn.innerHTML = (b.img ? '<img class="thumb" src="' + b.img + '" alt="">' : '<span class="em">' + b.emoji + '</span>') + '<span><span class="nm">' + esc(b.title) +
-        '</span><span class="mt">' + esc(b.author) + "／" + esc(b.note) + "</span>" + '<span class="sz">' + sizeLabel(b) + "</span>" + st + "</span>";
+        '</span><span class="lv">' + starStr(b) + '</span><span class="mt">' + esc(b.author) + "／" + esc(b.note) + "</span>" + '<span class="sz">' + sizeLabel(b) + "</span>" + st + "</span>";
       btn.addEventListener("click", function () { openBook(b.id); });
       box.appendChild(btn);
     });
@@ -517,7 +536,7 @@ function openBook(id) {
 }
 function showPart() {
   var b = curBook, part = b.parts[curPart];
-  $("r-title").textContent = b.emoji + " " + b.title;
+  $("r-title").textContent = b.emoji + " " + b.title + " " + starStr(b);
   $("r-meta").textContent = b.author + "／" + playerName(currentPlayer) + "が よんでいます" + "／" + sizeLabel(b);
   if (b.parts.length > 1) {
     $("r-part").textContent = "パート " + (curPart + 1) + "／" + b.parts.length + (part.title ? "：" + part.title : "");
@@ -622,9 +641,9 @@ renderAll();
 </script>
 
 <script>
-/* ===== さいしん化（20261130-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-23）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-20";
+  var MY_VERSION = "20261130-23";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
