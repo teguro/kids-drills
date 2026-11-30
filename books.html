@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-19";
+  var SITE_VERSION = "20261130-20";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -80,6 +80,7 @@
   .story .read-img { display: block; width: 100%; max-width: 520px; margin: 0 auto 18px; border-radius: 16px; }
   .book-btn .nm { font-size: 21px; font-weight: bold; line-height: 1.35; display: block; }
   .book-btn .mt { font-size: 13.5px; color: #888; margin-top: 3px; line-height: 1.55; display: block; }
+  .book-btn .sz { font-size: 13.5px; color: #6b8f88; margin-top: 2px; display: block; }
   .book-btn .st { font-size: 14px; font-weight: bold; color: #1f8a80; margin-top: 5px; display: block; }
   .book-btn .st.done { color: #2e7d32; }
 
@@ -401,6 +402,43 @@ function bookById(id) {
   for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
 }
+/* ---------- 文字数と 読む時間の めやす（20261130-20） ----------
+   本文（タグと ふりがなを のぞいた 実際に読む文字）を 数えて、
+   子どもの 読む速さ 500字／分 で 時間に 換算する。 */
+function bookChars(book) {
+  if (typeof book._chars === "number") return book._chars;
+  var n = 0;
+  book.parts.forEach(function (part) {
+    var t = String(part.html || "")
+      .replace(/<rt>[\s\S]*?<\/rt>/g, "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, "")
+      .replace(/&[a-zA-Z#0-9]+;/g, " ");
+    n += t.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ").length;
+  });
+  book._chars = n;
+  return n;
+}
+function fmtChars(n) {
+  if (n >= 10000) {
+    var man = Math.round(n / 1000) / 10;
+    return "約" + (man % 1 === 0 ? String(man) : man.toFixed(1)) + "まん字";
+  }
+  var r = Math.round(n / 100) * 100;
+  return "約" + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "字";
+}
+function fmtReadTime(chars) {
+  var min = Math.round(chars / 500);
+  if (min >= 60) min = Math.round(min / 5) * 5;
+  if (min < 60) return "約" + min + "分";
+  var h = Math.floor(min / 60), m = min % 60;
+  return m === 0 ? "約" + h + "時間" : "約" + h + "時間" + m + "分";
+}
+function sizeLabel(book) {
+  var n = bookChars(book);
+  return "ぜんぶで" + fmtChars(n) + " ・ よむのに" + fmtReadTime(n);
+}
+
 function renderShelf() {
   ["mukashi", "sekai", "challenge", "super", "denki"].forEach(function (shelf) {
     var box = $("shelf-" + shelf);
@@ -416,7 +454,7 @@ function renderShelf() {
       btn.type = "button";
       btn.className = "book-btn" + (shelf === "challenge" ? " chal" : (shelf === "super" ? " super" : (shelf === "sekai" ? " sekai" : (shelf === "denki" ? " denki" : ""))));
       btn.innerHTML = (b.img ? '<img class="thumb" src="' + b.img + '" alt="">' : '<span class="em">' + b.emoji + '</span>') + '<span><span class="nm">' + esc(b.title) +
-        '</span><span class="mt">' + esc(b.author) + "／" + esc(b.note) + "</span>" + st + "</span>";
+        '</span><span class="mt">' + esc(b.author) + "／" + esc(b.note) + "</span>" + '<span class="sz">' + sizeLabel(b) + "</span>" + st + "</span>";
       btn.addEventListener("click", function () { openBook(b.id); });
       box.appendChild(btn);
     });
@@ -480,7 +518,7 @@ function openBook(id) {
 function showPart() {
   var b = curBook, part = b.parts[curPart];
   $("r-title").textContent = b.emoji + " " + b.title;
-  $("r-meta").textContent = b.author + "／" + playerName(currentPlayer) + "が よんでいます";
+  $("r-meta").textContent = b.author + "／" + playerName(currentPlayer) + "が よんでいます" + "／" + sizeLabel(b);
   if (b.parts.length > 1) {
     $("r-part").textContent = "パート " + (curPart + 1) + "／" + b.parts.length + (part.title ? "：" + part.title : "");
   } else {
@@ -584,9 +622,9 @@ renderAll();
 </script>
 
 <script>
-/* ===== さいしん化（20261130-19）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-20）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-19";
+  var MY_VERSION = "20261130-20";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
