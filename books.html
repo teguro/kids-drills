@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-24";
+  var SITE_VERSION = "20261130-25";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -104,12 +104,6 @@
   .nav-btn:disabled { opacity: .35; box-shadow: none; }
   .finish-btn { display: block; width: 100%; margin-top: 14px; font-family: inherit; font-size: 23px; font-weight: bold; padding: 18px 10px; border: none; border-radius: 16px; background: linear-gradient(180deg, #38b2a6, #1f8a80); color: #fff; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.18); touch-action: manipulation; }
   .finish-btn:active { transform: translateY(3px); box-shadow: none; }
-  .tts-row { display: flex; gap: 12px; margin-top: 14px; }
-  .tts-btn { flex: 1; font-family: inherit; font-size: 22px; font-weight: bold; padding: 16px 8px; border-radius: 16px; border: none; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.18); touch-action: manipulation; }
-  .tts-btn:active { transform: translateY(3px); box-shadow: none; }
-  .tts-btn.play { background: linear-gradient(180deg, #f2a541, #e07f13); color: #fff; }
-  .tts-btn.stop { background: linear-gradient(180deg, #e05a4e, #c23a30); color: #fff; }
-  .tts-btn:disabled { opacity: .45; box-shadow: none; }
   .read-msg { min-height: 28px; text-align: center; font-size: 19px; font-weight: bold; color: #2e7d32; margin: 14px 0 0; line-height: 1.5; }
 
   /* ---- 読書のきろく ---- */
@@ -196,10 +190,6 @@
     <div class="r-meta" id="r-meta"></div>
     <div class="r-part" id="r-part"></div>
     <span class="wake-pill" id="wake-pill">📖 読書中は 画面が 消えないよ</span>
-    <div class="tts-row" id="tts-row">
-      <button class="tts-btn play" id="btn-tts-play" type="button">🔊 よみあげる</button>
-      <button class="tts-btn stop hidden" id="btn-tts-stop" type="button">⏹ とめる</button>
-    </div>
     <div class="story" id="r-body"></div>
     <div class="nav-row">
       <button class="nav-btn" id="btn-prev" type="button">← まえの パート</button>
@@ -413,7 +403,7 @@ function bookById(id) {
   for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
 }
-/* ---------- 文字数と 読む時間の めやす（20261130-24） ----------
+/* ---------- 文字数と 読む時間の めやす（20261130-25） ----------
    本文（タグと ふりがなを のぞいた 実際に読む文字）を 数えて、
    棚ごとに ちがう 読む速さで 時間に 換算する。
    むかしばなし 150字／分（★）／ せかい 200字／分（★★）／
@@ -545,7 +535,6 @@ function openBook(id) {
   keepAwake();
 }
 function showPart() {
-  ttsStop(); /* パートが かわったら 読み上げは 止める */
   var b = curBook, part = b.parts[curPart];
   $("r-title").textContent = b.emoji + " " + b.title + " " + starStr(b);
   $("r-meta").textContent = b.author + "／" + playerName(currentPlayer) + "が よんでいます" + "／" + sizeLabel(b);
@@ -587,7 +576,6 @@ function finishPart() {
   }
 }
 function backToShelf() {
-  ttsStop(); /* 読書画面を 閉じたら 読み上げは 止める */
   $("view-read").classList.add("hidden");
   $("view-shelf").classList.remove("hidden");
   curBook = null;
@@ -595,115 +583,6 @@ function backToShelf() {
   releaseAwake();
   renderShelf();
 }
-
-/* ---- 音声読み上げ（Web Speech API、端末の音声で読む） ----
-   ルビは 読み（rt）で 置き換えてから 読ませる（漢字のまま だと 読み間違えるため）。
-   文ごとに 区切って キューに 入れるので、長い パートでも 安定して 読める。 */
-var ttsSupported = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
-var ttsPlaying = false;
-var ttsGen = 0; /* 止めるたびに 増やす。古い 終了コールバックを 無効化するため */
-var ttsVoice = null;
-function ttsPickVoice() {
-  if (!ttsSupported) return;
-  var vs = [];
-  try { vs = window.speechSynthesis.getVoices() || []; } catch (e) {}
-  for (var i = 0; i < vs.length; i++) {
-    var lang = (vs[i].lang || "").replace(/_/g, "-");
-    if (lang.indexOf("ja") === 0) { ttsVoice = vs[i]; return; }
-  }
-}
-function ttsUi() {
-  var play = $("btn-tts-play"), stop = $("btn-tts-stop");
-  if (!play || !stop) return;
-  play.disabled = ttsPlaying;
-  play.textContent = ttsPlaying ? "🔊 よみあげ中…" : "🔊 よみあげる";
-  stop.classList.toggle("hidden", !ttsPlaying);
-}
-function ttsStop() {
-  ttsGen += 1;
-  if (ttsSupported) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-  if (ttsPlaying) { ttsPlaying = false; ttsUi(); }
-}
-function ttsTextFromHtml(html) {
-  var box = document.createElement("div");
-  box.innerHTML = html;
-  var rps = box.querySelectorAll("rp");
-  for (var i = rps.length - 1; i >= 0; i--) { rps[i].parentNode.removeChild(rps[i]); }
-  var rubys = box.querySelectorAll("ruby");
-  for (var j = rubys.length - 1; j >= 0; j--) {
-    var rt = rubys[j].querySelector("rt");
-    var node = document.createTextNode(rt ? rt.textContent : rubys[j].textContent);
-    rubys[j].parentNode.replaceChild(node, rubys[j]);
-  }
-  var paras = box.querySelectorAll("p");
-  var out = [];
-  if (paras.length) {
-    for (var k = 0; k < paras.length; k++) { out.push(paras[k].textContent); }
-  } else {
-    out.push(box.textContent);
-  }
-  return out.join("\n").replace(/[ \t　]+/g, " ").replace(/\n{2,}/g, "\n");
-}
-function ttsSentences(text) {
-  var list = [], buf = "";
-  function flush() { var s = buf.replace(/^\s+|\s+$/g, ""); if (s) list.push(s); buf = ""; }
-  for (var i = 0; i < text.length; i++) {
-    var c = text.charAt(i);
-    if (c === "\n") { flush(); continue; }
-    buf += c;
-    if ("。！？!?".indexOf(c) >= 0) {
-      while (i + 1 < text.length && "」』）)】〕".indexOf(text.charAt(i + 1)) >= 0) { buf += text.charAt(i + 1); i++; }
-      flush();
-    }
-  }
-  flush();
-  return list;
-}
-var TTS_MAX = 100; /* 1つの 発話の 最大文字数（長すぎる 文は 読点で 分ける） */
-function ttsChunks(text) {
-  var chunks = [];
-  ttsSentences(text).forEach(function (s) {
-    while (s.length > TTS_MAX) {
-      var cut = s.lastIndexOf("、", TTS_MAX);
-      if (cut < 20) { cut = TTS_MAX; } else { cut += 1; }
-      chunks.push(s.slice(0, cut));
-      s = s.slice(cut);
-    }
-    if (s) chunks.push(s);
-  });
-  return chunks.filter(function (c) { return c.replace(/\s/g, "").length > 0; });
-}
-function ttsPlay() {
-  if (!ttsSupported || !curBook) return;
-  ttsStop();
-  var chunks = ttsChunks(ttsTextFromHtml(curBook.parts[curPart].html));
-  if (!chunks.length) return;
-  var gen = ttsGen;
-  ttsPlaying = true;
-  ttsUi();
-  try { window.speechSynthesis.resume(); } catch (e) {}
-  chunks.forEach(function (c, idx) {
-    var u = new SpeechSynthesisUtterance(c);
-    u.lang = "ja-JP";
-    if (ttsVoice) u.voice = ttsVoice;
-    u.rate = 1.0;
-    if (idx === chunks.length - 1) {
-      var done = function () { if (gen === ttsGen) { ttsPlaying = false; ttsUi(); } };
-      u.onend = done;
-      u.onerror = done;
-    }
-    window.speechSynthesis.speak(u);
-  });
-}
-if (ttsSupported) {
-  ttsPickVoice();
-  try { window.speechSynthesis.onvoiceschanged = ttsPickVoice; } catch (e) {}
-} else {
-  $("tts-row").classList.add("hidden"); /* 読み上げが 使えない 端末では ボタンを 出さない */
-}
-document.addEventListener("visibilitychange", function () {
-  if (document.visibilityState === "hidden") ttsStop();
-});
 
 /* ---- 画面を 消さない仕掛け（Wake Lock、recipe.html と同じ流儀） ---- */
 var wakeLock = null;
@@ -746,8 +625,6 @@ $("btn-next").addEventListener("click", function () {
   if (curBook && curPart < curBook.parts.length - 1) { curPart += 1; showPart(); }
 });
 $("btn-finish").addEventListener("click", finishPart);
-$("btn-tts-play").addEventListener("click", ttsPlay);
-$("btn-tts-stop").addEventListener("click", ttsStop);
 $("btn-back-top").addEventListener("click", backToShelf);
 $("btn-back-bottom").addEventListener("click", backToShelf);
 $("log-add").addEventListener("click", function () {
@@ -764,9 +641,9 @@ renderAll();
 </script>
 
 <script>
-/* ===== さいしん化（20261130-24）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-25）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-24";
+  var MY_VERSION = "20261130-25";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
