@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-7";
+  var SITE_VERSION = "20261130-13";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -68,6 +68,12 @@
   a.play-btn .p-emoji { font-size: 34px; }
   a.play-btn .p-name { font-size: 20px; font-weight: bold; }
   a.play-btn .p-desc { font-size: 13px; color: #888; }
+  /* あそび一覧：広い画面（iPad想定）では2列グリッド、狭い画面（スマホ）では1列のまま */
+  @media (min-width: 600px) {
+    .play-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .play-grid a.play-btn { margin-bottom: 0; }
+    .play-grid a.play-btn .p-name { font-size: 19px; }
+  }
   a.back { display: block; margin: 30px auto 0; max-width: 320px; text-align: center; padding: 16px; border-radius: 16px; background: #555; color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kidsdrills_theme_v1")||"sora");}catch(e){}</script>
@@ -114,6 +120,7 @@
   </div>
 
   <h2>🕹️ ゲーム</h2>
+  <div class="play-grid">
   <a class="play-btn" href="game.html?g=touch"><span class="p-emoji">🐥</span><span><span class="p-name">ことりタッチ</span><br><span class="p-desc">出てきた 鳥を すばやく タッチ！</span></span></a>
   <a class="play-btn" href="game.html?g=memory"><span class="p-emoji">🃏</span><span><span class="p-name">しんけいすいじゃく</span><br><span class="p-desc">鳥カードの ペアを あてよう</span></span></a>
   <a class="play-btn" href="game.html?g=puzzle"><span class="p-emoji">🧩</span><span><span class="p-name">しゃしんパズル</span><br><span class="p-desc">鳥の しゃしんを かんせいさせよう</span></span></a>
@@ -135,12 +142,15 @@
   <a class="play-btn" href="game.html?g=baseball"><span class="p-emoji">⚾</span><span><span class="p-name">バッティング</span><br><span class="p-desc">球種を みきわけて ホームラン！</span></span></a>
   <a class="play-btn" href="game.html?g=sumo"><span class="p-emoji">🤼</span><span><span class="p-name">すもう</span><br><span class="p-desc">のこった！で おしだせ！</span></span></a>
   <a class="play-btn" href="game.html?g=prefpuzzle"><span class="p-emoji">🗾</span><span><span class="p-name">都道府県パズル</span><br><span class="p-desc">県の 形を はめる ジグソーパズル</span></span></a>
+  </div>
 
   <h2>📝 クイズ</h2>
+  <div class="play-grid">
   <a class="play-btn" href="quiz.html?g=bird"><span class="p-emoji">🐦</span><span><span class="p-name">鳥クイズ</span><br><span class="p-desc">しゃしん問題も あるよ（102もん）</span></span></a>
   <a class="play-btn" href="quiz.html?g=keirin"><span class="p-emoji">🚴</span><span><span class="p-name">競輪クイズ</span><br><span class="p-desc">グランプリから ルールまで（57もん）</span></span></a>
   <a class="play-btn" href="quiz.html?g=nfl"><span class="p-emoji">🏈</span><span><span class="p-name">NFLクイズ</span><br><span class="p-desc">アメフトの クイズ（72もん）</span></span></a>
   <a class="play-btn" href="quiz.html?g=sumo"><span class="p-emoji">🏯</span><span><span class="p-name">大相撲クイズ</span><br><span class="p-desc">力士と 相撲の クイズ（88もん）</span></span></a>
+  </div>
 
 </div>
 
@@ -209,9 +219,9 @@
 <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261130-7）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-13）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-7";
+  var MY_VERSION = "20261130-13";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -270,7 +280,7 @@
 </script>
 
 <script>
-/* ===== 1日の あそび時間 上限（20261130-7）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+/* ===== 1日の あそび時間 上限（20261130-13）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
    累積は「実際にプレイした時間」：遊びタイマー（kidsdrills_playtimer_v1）が作動している間の経過時間だけを加算する。
    PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
 var PT_KEY = "kidsdrills_playtime_v1";
