@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-5";
+  var SITE_VERSION = "20261130-21";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -868,6 +868,7 @@
       /* ---------- child view ---------- */
       function openChild(kidId) {
         currentKid = kidId;
+        bedtimeTouched = false; /* 子どもを開き直したら手動変更フラグをリセット */
         renderChild();
         show('view-child');
       }
@@ -916,8 +917,9 @@
         manualBuf = '';
         updateManualDisplay();
 
-        /* bedtime */
+        /* bedtime（手動変更がなければ いまの時刻に合わせてプレビューも再計算） */
         $('bedtime-target').textContent = 'もくひょうは ' + k.bedtimeLabel + '。はやく ねるほど バードが ふえて、おそいと へっちゃうよ（1分で 1バード）。';
+        refreshBedtimeNow();
         updateBedtimePreview();
 
         /* pending list */
@@ -1010,6 +1012,23 @@
       }
 
       /* ---------- bedtime ---------- */
+      var bedtimeTouched = false; /* 利用者が手動で時刻を変えたら true（自動の現在時刻更新で上書きしない） */
+      function nowHHMM() {
+        var d = new Date();
+        var p = function (n) { return (n < 10 ? '0' : '') + n; };
+        return p(d.getHours()) + ':' + p(d.getMinutes());
+      }
+      /* 手動変更がなければ、入力欄を いまの時刻に合わせてプレビューも再計算する
+         （プログラムによる value セットでは input/change は発火しないのでフラグは立たない） */
+      function refreshBedtimeNow() {
+        if (bedtimeTouched) return;
+        $('bedtime-input').value = nowHHMM();
+        updateBedtimePreview();
+      }
+      function onBedtimeManualInput() {
+        bedtimeTouched = true;
+        updateBedtimePreview();
+      }
       function toMinutes(hhmm) {
         var p = String(hhmm || '').split(':');
         if (p.length !== 2) return null;
@@ -1044,6 +1063,7 @@
         $('bedtime-target').textContent = 'もくひょうは ' + k.bedtimeLabel + '。はやく ねるほど バードが ふえて、おそいと へっちゃうよ（1分で 1バード）。';
       }
       function applyBedtime() {
+        refreshBedtimeNow(); /* 申請直前：手動変更がなければ いまの時刻に更新してから計算する */
         var r = bedtimePoints();
         if (!r) { toast('じかんを えらんでね'); return; }
         var k = KIDS[currentKid];
@@ -1055,6 +1075,7 @@
           id: uid(), child: currentKid, type: 'bedtime', taskId: null,
           title: title, points: r.diff, at: Date.now(), status: 'pending'
         });
+        bedtimeTouched = false; /* 申請が終わったら手動変更フラグをリセット */
         save();
         renderChild();
         toast('しんせいしたよ！おうちの人の OKを まってね');
@@ -1503,9 +1524,15 @@
       Array.prototype.forEach.call($('pin-pad').querySelectorAll('[data-k]'), function (b) {
         b.addEventListener('click', function () { pinKey(b.getAttribute('data-k')); });
       });
-      $('bedtime-input').addEventListener('change', updateBedtimePreview);
-      $('bedtime-input').addEventListener('input', updateBedtimePreview);
+      $('bedtime-input').addEventListener('change', onBedtimeManualInput);
+      $('bedtime-input').addEventListener('input', onBedtimeManualInput);
       $('bedtime-apply').addEventListener('click', applyBedtime);
+      /* 画面が再び見える状態になったら、手動変更がなければ いまの時刻に合わせる */
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        if ($('view-child').classList.contains('hidden')) return;
+        refreshBedtimeNow();
+      });
       $('manual-apply').addEventListener('click', applyManual);
       Array.prototype.forEach.call($('manual-pad').querySelectorAll('[data-mk]'), function (b) {
         b.addEventListener('click', function () { manualKey(b.getAttribute('data-mk')); });
@@ -1524,9 +1551,7 @@
 
       /* bedtime default = now */
       (function () {
-        var d = new Date();
-        var p = function (n) { return (n < 10 ? '0' : '') + n; };
-        $('bedtime-input').value = p(d.getHours()) + ':' + p(d.getMinutes());
+        $('bedtime-input').value = nowHHMM();
       })();
 
       renderHome();
@@ -1536,9 +1561,9 @@
   <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261130-5）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-21）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-5";
+  var MY_VERSION = "20261130-21";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
