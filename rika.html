@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261130-12";
+  var SITE_VERSION = "20261130-15";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -875,12 +875,12 @@ function ticketOk(){
   if (!mine) return false;
   return gradeOfLevel(state.level) >= mine;
 }
-/* チケット対象の条件（20261130-12）：学年ルール（ticketOk）に加えて、
+/* チケット対象の条件（20261130-15）：学年ルール（ticketOk）に加えて、
    正解率60%以上 の回だけ数える（回答時間は見ない）。全問正解（まんてん）は2回分。
    時間は1回300秒まで。旧レコードの tplays/tseconds はそのまま引き継ぐ（ここでは触らない）。 */
 function ticketInfo(elapsedMs, correct, qcount){
   var sec = Math.round((elapsedMs || 0) / 1000);
-  var info = { counted: false, perfect: false, gradeOk: ticketOk(), qualityOk: false, plays: 0, seconds: 0 };
+  var info = { counted: false, perfect: false, gradeOk: ticketOk(), qualityOk: false, plays: 0, seconds: 0, capped: false };
   if (!qcount || qcount <= 0) return info;
   info.perfect = (correct >= qcount);
   info.qualityOk = (correct / qcount) >= 0.6;
@@ -891,6 +891,31 @@ function ticketInfo(elapsedMs, correct, qcount){
   }
   return info;
 }
+/* 日次キャップ：同じ教科×同じレベルで チケットをもらえるのは 1日1回まで（毎日リセット）。
+   付与したプレイの回数を レコードの tcap（{d:日付, lv:{レベル:回数}}）で数える。
+   まんてん（チケット2枚）のプレイも 1回と数える。ふくしゅうは "review" の枠で数える。
+   旧レコード（tcapなし）は 未付与として扱い、そのまま引き継ぐ（過去分は取り消さない）。 */
+function ticketLevelKey(){
+  return state.mode === "review" ? "review" : String(state.level);
+}
+function applyDailyCap(rec, tk){
+  if (!tk.counted || !rec) return tk;
+  var d = new Date();
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var today = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  var cap = (rec.tcap && rec.tcap.d === today && rec.tcap.lv && typeof rec.tcap.lv === "object") ? rec.tcap : { d: today, lv: {} };
+  var key = ticketLevelKey();
+  if ((cap.lv[key] || 0) >= 1){
+    tk.counted = false;
+    tk.capped = true;
+    tk.plays = 0;
+    tk.seconds = 0;
+  } else {
+    cap.lv[key] = (cap.lv[key] || 0) + 1;
+  }
+  rec.tcap = cap;
+  return tk;
+}
 function renderTicketNote(info){
   var el = document.getElementById("ticket-note");
   if (!el) return;
@@ -898,6 +923,7 @@ function renderTicketNote(info){
   if (currentPlayer){
     if (info.counted && info.perfect) msg = "🎫 まんてん！ チケット 2回分 たまったよ";
     else if (info.counted) msg = "🎫 チケットの 回に かぞえたよ";
+    else if (info.capped) msg = "この レベルの チケットは きょうは もう いっぱいだよ（おなじ レベルは 1日 1回まで）";
     else if (!info.gradeOk) msg = "チケットは じぶんの 学年以上の レベルの 回だけ たまるよ（今回は かぞえなかったよ）";
     else msg = "チケットは せいかいりつ60%以上の 回だけ たまるよ（今回は かぞえなかったよ）";
   }
@@ -918,6 +944,7 @@ function recordResult(rankName, elapsedMs){
     rec.seconds = (rec.seconds || 0) + Math.round((elapsedMs || 0) / 1000);
     if (rec.tplays == null) { rec.tplays = rec.plays - 1; rec.tseconds = (rec.seconds || 0) - Math.round((elapsedMs || 0) / 1000); }
     var tk = ticketInfo(elapsedMs, state.score, state.history.length);
+    tk = applyDailyCap(rec, tk);
     if (tk.counted) { rec.tplays += tk.plays; rec.tseconds += tk.seconds; }
     renderTicketNote(tk);
     if(rec.bestRank===null || BIRD_ORDER.indexOf(rankName) > BIRD_ORDER.indexOf(rec.bestRank)) rec.bestRank = rankName;
@@ -1216,9 +1243,9 @@ updateBestLabels();
 <a id="float-back" href="drills.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261130-12）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261130-15）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261130-12";
+  var MY_VERSION = "20261130-15";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
