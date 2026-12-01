@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-1";
+  var SITE_VERSION = "20261201-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -73,6 +73,31 @@
   .wx-temp .lo { color: #2b6cb0; font-weight: bold; }
   .wx-pop { font-size: 15px; color: #4a6b8a; margin-top: 2px; }
   .wx-err { text-align: center; font-size: 16px; color: #999; padding: 10px 0; }
+  /* 上メニュー */
+  .top-nav { display: flex; gap: 8px; margin-bottom: 14px; }
+  .nav-btn { flex: 1; text-align: center; background: rgba(255,255,255,.94); border-radius: 999px; padding: 13px 4px; font-size: 18px; font-weight: bold; color: #2b6cb0; text-decoration: none; box-shadow: 0 3px 0 rgba(0,0,0,.14); white-space: nowrap; }
+  .nav-btn.nav-home { color: #22703f; }
+  /* 天気（Yahoo!天気風） */
+  .wx-place { font-size: 24px; font-weight: bold; color: #2b6cb0; margin: 0 0 10px; }
+  .wx-search { display: flex; gap: 8px; margin-bottom: 8px; }
+  .wx-search input { flex: 1; min-width: 0; font-family: inherit; font-size: 17px; padding: 11px; border: 2px solid #bcd8f0; border-radius: 12px; background: #fff; }
+  .wx-search button { border: none; border-radius: 12px; background: #2b6cb0; color: #fff; font-family: inherit; font-size: 18px; font-weight: bold; padding: 11px 18px; cursor: pointer; white-space: nowrap; }
+  .wx-cand { display: block; width: 100%; text-align: left; background: #eef7ff; border: 2px solid #bcd8f0; border-radius: 12px; font-family: inherit; font-size: 18px; font-weight: bold; color: #2b6cb0; padding: 11px 12px; margin-bottom: 6px; cursor: pointer; }
+  .wx-cand-none { font-size: 15px; color: #999; margin: 4px 0 8px; }
+  .wx-reset { display: block; width: 100%; border: 2px solid #2e9e5b; background: #eafaf0; color: #22703f; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: bold; padding: 10px; margin-bottom: 12px; cursor: pointer; }
+  .wx-sub-title { font-size: 17px; font-weight: bold; color: #5a4632; margin: 16px 0 8px; }
+  .wx-hbands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .wx-hb { background: #eef7ff; border-radius: 12px; padding: 8px 2px; text-align: center; }
+  .wx-hb-t { font-size: 13px; font-weight: bold; color: #4a6b8a; }
+  .wx-hb-p { font-size: 19px; font-weight: bold; color: #2b6cb0; }
+  .wx-week { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .wx-wd { flex: 0 0 auto; width: 70px; background: #f2f9ff; border-radius: 12px; padding: 8px 2px; text-align: center; }
+  .wx-wd-d { font-size: 12px; font-weight: bold; color: #4a6b8a; }
+  .wx-wd-i { font-size: 30px; line-height: 1.3; }
+  .wx-wd-t { font-size: 14px; font-weight: bold; }
+  .wx-wd-t .hi { color: #d64545; }
+  .wx-wd-t .lo { color: #2b6cb0; }
+  .wx-wd-p { font-size: 13px; color: #4a6b8a; }
   /* 予定 */
   .ev-day { font-size: 19px; font-weight: bold; color: #5a4632; margin: 14px 0 8px; }
   .ev-day:first-of-type { margin-top: 0; }
@@ -90,6 +115,11 @@
 <div id="season-photo" aria-hidden="true"></div>
 <canvas id="season-canvas" aria-hidden="true"></canvas>
 <div class="wrap">
+  <nav class="top-nav">
+    <a class="nav-btn nav-home" href="index.html">🏠 トップへ もどる</a>
+    <a class="nav-btn" href="#wx-card">☀️ おてんき</a>
+    <a class="nav-btn" href="#ev-card">🗓️ よてい</a>
+  </nav>
   <h1>📅 きょうの よてい</h1>
   <p class="today-line" id="today-line"></p>
 
@@ -102,16 +132,25 @@
   </div>
 
   <!-- おてんき -->
-  <div class="card">
-    <p class="card-title">☀️ おてんき（しずおか）</p>
+  <div class="card" id="wx-card">
+    <p class="card-title">☀️ おてんき</p>
+    <p class="wx-place" id="wx-place">📍 静岡市葵区</p>
+    <div class="wx-search">
+      <input id="wx-q" type="text" placeholder="ちめい（れい：藤枝市）" autocomplete="off">
+      <button id="wx-search-btn" type="button">さがす</button>
+    </div>
+    <div id="wx-cands"></div>
+    <button id="wx-reset" type="button" class="wx-reset hidden">🏠 静岡市葵区に もどす</button>
     <div class="wx-row" id="wx-row">
       <div class="wx-box"><div class="wx-day">きょう</div><div class="wx-err">よみこみちゅう…</div></div>
       <div class="wx-box"><div class="wx-day">あした</div><div class="wx-err">よみこみちゅう…</div></div>
     </div>
+    <div id="wx-hourly"></div>
+    <div id="wx-week"></div>
   </div>
 
   <!-- よてい -->
-  <div class="card">
+  <div class="card" id="ev-card">
     <p class="card-title">🗓️ かぞくの よてい</p>
     <div id="ev-area">
       <p class="ev-none">よみこみちゅう…</p>
@@ -124,8 +163,9 @@
 <script>
 'use strict';
 /* ============================================================
-   きょうのよてい（20261201-1 新規）
-   - 天気：Open-Meteo（キー不要・クライアント完結）静岡市
+   きょうのよてい（20261201-2 新規）
+   - 天気：Open-Meteo（キー不要・クライアント完結）既定は静岡市葵区、
+     フリーワード検索で地点の切り替え可（選択は端末保存）
    - 予定：Apps Script の action=yotei（サーバー側は別途デプロイ。
      未デプロイ／取得失敗のときは予定欄だけ「じゅんびちゅう」表示にし、
      としくん判定は曜日・祝日ルールだけで暫定表示する）
@@ -219,7 +259,9 @@ function judgeToshi(events, loaded) {
   if (!loaded) $('toshi-note').classList.remove('hidden');
 }
 
-/* ---------- 天気（Open-Meteo・静岡市） ---------- */
+/* ---------- 天気（Open-Meteo・Yahoo!天気風レイアウト） ----------
+   既定の地点は静岡市葵区。フリーワード検索（Geocoding API）で
+   ほかの地点にも切り替えでき、選んだ地点は端末に保存する。 */
 var WXMAP = {
   0: ['☀️', 'はれ'], 1: ['🌤️', 'はれ'], 2: ['⛅', 'はれ ときどき くもり'], 3: ['☁️', 'くもり'],
   45: ['🌫️', 'きり'], 48: ['🌫️', 'きり'],
@@ -232,38 +274,141 @@ var WXMAP = {
   85: ['❄️', 'ゆき'], 86: ['❄️', 'ゆき'],
   95: ['⛈️', 'あめと かみなり'], 96: ['⛈️', 'あめと かみなり'], 99: ['⛈️', 'あめと かみなり']
 };
-function wxBox(label, dstr, daily, idx) {
+var WX_DEFAULT_PLACE = { name: '静岡市葵区', lat: 34.9756, lon: 138.3828 };
+var WX_PLACE_KEY = 'kidsdrills_wxplace_v1';
+function wxSavedPlace() {
+  try {
+    var o = JSON.parse(localStorage.getItem(WX_PLACE_KEY) || 'null');
+    if (o && o.name && isFinite(Number(o.lat)) && isFinite(Number(o.lon))) {
+      return { name: String(o.name), lat: Number(o.lat), lon: Number(o.lon) };
+    }
+  } catch (e) {}
+  return { name: WX_DEFAULT_PLACE.name, lat: WX_DEFAULT_PLACE.lat, lon: WX_DEFAULT_PLACE.lon };
+}
+function wxDayLabel(dstr, idx) {
+  var md = Number(dstr.slice(5, 7)) + '/' + Number(dstr.slice(8, 10));
+  if (idx === 0) return 'きょう（' + md + '）';
+  if (idx === 1) return 'あした（' + md + '）';
+  var p = dstr.split('-');
+  var wd = DOW[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()];
+  return md + '（' + wd + '）';
+}
+function wxBigBox(dstr, daily, idx) {
   var code = daily.weather_code[idx];
   var w = WXMAP[code] || ['🌈', 'おてんき'];
   var hi = Math.round(daily.temperature_2m_max[idx]);
   var lo = Math.round(daily.temperature_2m_min[idx]);
   var pop = daily.precipitation_probability_max ? daily.precipitation_probability_max[idx] : null;
-  var md = (Number(dstr.slice(5, 7))) + '/' + (Number(dstr.slice(8, 10)));
-  var html = '<div class="wx-box"><div class="wx-day">' + label + '（' + md + '）</div>' +
+  var html = '<div class="wx-box"><div class="wx-day">' + wxDayLabel(dstr, idx) + '</div>' +
     '<div class="wx-icon">' + w[0] + '</div><div class="wx-word">' + w[1] + '</div>' +
     '<div class="wx-temp"><span class="hi">' + hi + '℃</span> / <span class="lo">' + lo + '℃</span></div>';
   if (pop !== null && pop !== undefined) html += '<div class="wx-pop">あめの かくりつ ' + Math.round(pop) + '%</div>';
   return html + '</div>';
 }
-(function loadWeather() {
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=34.9756&longitude=138.3828' +
+/* きょうの降水確率を時間帯別（0-6／6-12／12-18／18-24時）に集計。
+   hourly は地点の現地時間で先頭が きょう 0時（timezone=auto）。帯ごとの最大値を出す。 */
+function wxHourlyBands(hourly) {
+  if (!hourly || !hourly.precipitation_probability) return '';
+  var probs = hourly.precipitation_probability;
+  var bands = [[0, 6, '0〜6じ'], [6, 12, '6〜12じ'], [12, 18, '12〜18じ'], [18, 24, '18〜24じ']];
+  var cells = '', any = false;
+  for (var b = 0; b < bands.length; b++) {
+    var mx = null;
+    for (var h = bands[b][0]; h < bands[b][1]; h++) {
+      var v = probs[h];
+      if (v === null || v === undefined) continue;
+      any = true;
+      if (mx === null || v > mx) mx = v;
+    }
+    cells += '<div class="wx-hb"><div class="wx-hb-t">' + bands[b][2] + '</div>' +
+      '<div class="wx-hb-p">' + (mx === null ? '—' : Math.round(mx) + '%') + '</div></div>';
+  }
+  if (!any) return '';
+  return '<p class="wx-sub-title">💧 きょうの あめの かくりつ</p><div class="wx-hbands">' + cells + '</div>';
+}
+function wxWeek(daily) {
+  var html = '<p class="wx-sub-title">📅 しゅうかん よほう</p><div class="wx-week">';
+  for (var i = 0; i < daily.time.length; i++) {
+    var w = WXMAP[daily.weather_code[i]] || ['🌈', ''];
+    var pop = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
+    html += '<div class="wx-wd"><div class="wx-wd-d">' + wxDayLabel(daily.time[i], i) + '</div>' +
+      '<div class="wx-wd-i">' + w[0] + '</div>' +
+      '<div class="wx-wd-t"><span class="hi">' + Math.round(daily.temperature_2m_max[i]) + '°</span> ' +
+      '<span class="lo">' + Math.round(daily.temperature_2m_min[i]) + '°</span></div>' +
+      '<div class="wx-wd-p">' + (pop === null || pop === undefined ? '—' : '💧' + Math.round(pop) + '%') + '</div></div>';
+  }
+  return html + '</div>';
+}
+function loadWeather(place) {
+  $('wx-place').textContent = '📍 ' + place.name;
+  var isDefault = place.lat === WX_DEFAULT_PLACE.lat && place.lon === WX_DEFAULT_PLACE.lon;
+  $('wx-reset').classList.toggle('hidden', isDefault);
+  $('wx-row').innerHTML = '<div class="wx-box"><div class="wx-day">きょう</div><div class="wx-err">よみこみちゅう…</div></div>' +
+    '<div class="wx-box"><div class="wx-day">あした</div><div class="wx-err">よみこみちゅう…</div></div>';
+  $('wx-hourly').innerHTML = '';
+  $('wx-week').innerHTML = '';
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat + '&longitude=' + place.lon +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-    '&timezone=Asia%2FTokyo&forecast_days=3';
+    '&hourly=precipitation_probability&timezone=auto&forecast_days=7';
   fetch(url)
     .then(function (r) { return r.json(); })
     .then(function (j) {
       var daily = j && j.daily;
-      if (!daily || !daily.time) throw new Error('no daily');
-      var iT = daily.time.indexOf(TODAY);
-      var iA = daily.time.indexOf(TOMORROW);
-      if (iT < 0 || iA < 0) throw new Error('date mismatch');
-      $('wx-row').innerHTML = wxBox('きょう', TODAY, daily, iT) + wxBox('あした', TOMORROW, daily, iA);
+      if (!daily || !daily.time || daily.time.length < 2) throw new Error('no daily');
+      $('wx-row').innerHTML = wxBigBox(daily.time[0], daily, 0) + wxBigBox(daily.time[1], daily, 1);
+      $('wx-hourly').innerHTML = wxHourlyBands(j.hourly);
+      $('wx-week').innerHTML = wxWeek(daily);
     })
     .catch(function () {
       $('wx-row').innerHTML = '<div class="wx-box"><div class="wx-err">おてんきが よめなかったよ</div></div>' +
         '<div class="wx-box"><div class="wx-err">おてんきが よめなかったよ</div></div>';
+      $('wx-hourly').innerHTML = '';
+      $('wx-week').innerHTML = '';
     });
-})();
+}
+/* フリーワードで地点をさがす（Open-Meteo Geocoding API） */
+function wxSearch() {
+  var q = $('wx-q').value.replace(/^\s+|\s+$/g, '');
+  var box = $('wx-cands');
+  if (!q) { box.innerHTML = ''; return; }
+  box.innerHTML = '<p class="wx-cand-none">さがしちゅう…</p>';
+  fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=5&language=ja&format=json')
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var res = (j && j.results) || [];
+      if (!res.length) {
+        box.innerHTML = '<p class="wx-cand-none">みつからなかったよ。「藤枝市」みたいに いれてみてね</p>';
+        return;
+      }
+      box.innerHTML = '';
+      res.forEach(function (r) {
+        var label = String(r.name || '') + (r.admin1 ? '（' + r.admin1 + '）' : '');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wx-cand';
+        btn.textContent = '📍 ' + label;
+        btn.addEventListener('click', function () {
+          var place = { name: label, lat: r.latitude, lon: r.longitude };
+          try { localStorage.setItem(WX_PLACE_KEY, JSON.stringify(place)); } catch (e) {}
+          box.innerHTML = '';
+          $('wx-q').value = '';
+          loadWeather(place);
+        });
+        box.appendChild(btn);
+      });
+    })
+    .catch(function () {
+      box.innerHTML = '<p class="wx-cand-none">さがせなかったよ</p>';
+    });
+}
+$('wx-search-btn').addEventListener('click', wxSearch);
+$('wx-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') wxSearch(); });
+$('wx-reset').addEventListener('click', function () {
+  try { localStorage.removeItem(WX_PLACE_KEY); } catch (e) {}
+  $('wx-cands').innerHTML = '';
+  loadWeather({ name: WX_DEFAULT_PLACE.name, lat: WX_DEFAULT_PLACE.lat, lon: WX_DEFAULT_PLACE.lon });
+});
+loadWeather(wxSavedPlace());
 
 /* ---------- 予定（Apps Script action=yotei） ---------- */
 function fmtTime(v) {
@@ -332,9 +477,9 @@ function renderEvents(events) {
 })();
 </script>
 <script>
-/* ===== さいしん化（20261201-1）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-2）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-1";
+  var MY_VERSION = "20261201-2";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -392,7 +537,7 @@ function renderEvents(events) {
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-1）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261201-2）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -529,7 +674,7 @@ function renderEvents(events) {
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-1）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261201-2）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -539,7 +684,7 @@ function renderEvents(events) {
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-1";
+    var PV = "20261201-2";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {

@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-1";
+  var SITE_VERSION = "20261201-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -119,14 +119,19 @@
 <script>
 'use strict';
 /* ============================================================
-   トレランきろく（20261201-1 新規）
+   トレランきろく（20261201-2 新規／20261201-2 種データ差し替え）
    記録は端末保存（localStorage）のみ。サーバー同期はなし。
-   ストア：kidsdrills_trailrun_v1 = { soichiro: [rec...], tsuzumi: [rec...] }
+   ストア：kidsdrills_trailrun_v2 = { soichiro: [rec...], tsuzumi: [rec...] }
    rec = { id, taikai, date(YYYY-MM-DD または YYYY-MM), kyori, time, junni, memo }
-   初回だけ、つづみに富士見高原の優勝記録を種データとして入れる
-   （日付は 2026年9月まで判明・タイム等は不明のため空欄。捏造しない）。
+   初回だけ、調査結果（2026-12-01・Gmail＋Strava、21大会行ぶん）を
+   種データとして入れる。公式タイムは不明のためタイムは全て空欄。
+   v2 でキーを上げたので、旧版で初期化済みの端末でも新しい初期データが
+   読み込まれる。v1 に手で追加した記録があれば引き継ぐ（旧種データ
+   1件だけは新データ側と重複するので除く）。
    ============================================================ */
-var STORE_KEY = 'kidsdrills_trailrun_v1';
+var STORE_KEY = 'kidsdrills_trailrun_v2';
+var OLD_STORE_KEY = 'kidsdrills_trailrun_v1';
+var OLD_SEED_ID = 'seed-tsuzumi-202609';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -136,28 +141,64 @@ function esc(s) {
 
 function seedData() {
   return {
-    soichiro: [],
+    soichiro: [
+      { id: 'seed2-s01', taikai: '第8回 NAGANO Jr TRAIL RUN in 富士見高原', date: '2023-09-24', kyori: '約5km', time: '', junni: '', memo: '小学1年生の部' },
+      { id: 'seed2-s02', taikai: 'トレイルランナーズカップ藤枝2023', date: '2023-12-17', kyori: '4km', time: '', junni: '', memo: '小学生以下' },
+      { id: 'seed2-s03', taikai: '丸子アルプストレイルラン', date: '2024-02-04', kyori: '2km', time: '', junni: '2位', memo: 'キッズ（小学1年の部）' },
+      { id: 'seed2-s04', taikai: '第10回 YAMANASHI Jr TRAIL RUN in 武田の杜', date: '2024-04-21', kyori: '', time: '', junni: '', memo: '小学1〜3年生ペアの部（としくんとペア）' },
+      { id: 'seed2-s05', taikai: 'Mt.FUJI100 Mini（2024）', date: '2024-04-27', kyori: '3km', time: '', junni: '3位', memo: '小学2年・伴走あり' },
+      { id: 'seed2-s06', taikai: '第9回 富士見高原', date: '2024-09-22', kyori: '', time: '', junni: '', memo: '小学2年生の部（推定）' },
+      { id: 'seed2-s07', taikai: 'トレイルランナーズカップアルプスあづみの公園2024', date: '2024-11-17', kyori: '4km', time: '', junni: '', memo: '小学2年・伴走あり' },
+      { id: 'seed2-s08', taikai: 'トレイルランナーズカップ藤枝2024', date: '2024-12-15', kyori: '4km', time: '', junni: '', memo: '小学2年・伴走あり' },
+      { id: 'seed2-s09', taikai: '丸子アルプストレイルラン', date: '2025-02-09', kyori: '2km', time: '', junni: '優勝', memo: 'キッズ' },
+      { id: 'seed2-s10', taikai: 'Mt.FUJI100 Mini 2025', date: '2025-04-27', kyori: '3km', time: '', junni: '', memo: '小学3年〜6年' },
+      { id: 'seed2-s11', taikai: '第10回 富士見高原', date: '2025-09-07', kyori: '', time: '', junni: '', memo: '小学3年生の部' },
+      { id: 'seed2-s12', taikai: 'トレイルランナーズカップ藤枝2025', date: '2025-12-21', kyori: '4km', time: '', junni: '', memo: '小学3年〜6年' },
+      { id: 'seed2-s13', taikai: '丸子アルプストレイルラン', date: '2026-02-08', kyori: '2km', time: '', junni: '', memo: 'キッズ' },
+      { id: 'seed2-s14', taikai: '第11回 富士見高原', date: '2026-09-06', kyori: '', time: '', junni: '', memo: '小学4年生の部' },
+      { id: 'seed2-s15', taikai: 'トレイルランナーズカップ藤枝2026', date: '2026-12-20', kyori: '4km', time: '', junni: '', memo: '小学3年〜6年／エントリー済み（これから）' },
+      { id: 'seed2-s16', taikai: '丸子アルプストレイルラン', date: '2027-02-14', kyori: '2.4km', time: '', junni: '', memo: 'キッズ／エントリー済み（これから）' }
+    ],
     tsuzumi: [
-      { id: 'seed-tsuzumi-202609', taikai: '富士見高原ジュニアトレイルラン', date: '2026-09', kyori: '', time: '', junni: 'ゆうしょう', memo: '小1女子の部' }
+      { id: 'seed2-t01', taikai: '第8回 NAGANO Jr TRAIL RUN in 富士見高原', date: '2023-09-24', kyori: '', time: '', junni: '', memo: '未就学の部' },
+      { id: 'seed2-t02', taikai: '第9回 富士見高原', date: '2024-09-22', kyori: '', time: '', junni: '', memo: '未就学ペアの部（推定）' },
+      { id: 'seed2-t03', taikai: '第10回 富士見高原', date: '2025-09-07', kyori: '', time: '', junni: '', memo: '未就学の部（保護者ペア）' },
+      { id: 'seed2-t04', taikai: '第11回 富士見高原', date: '2026-09-06', kyori: '', time: '', junni: '優勝', memo: '小学1年生ペアの部（小1女子の部）' },
+      { id: 'seed2-t05', taikai: 'トレイルランナーズカップ藤枝2026', date: '2026-12-20', kyori: '4km', time: '', junni: '', memo: '小学1年・伴走あり／エントリー済み（これから）' },
+      { id: 'seed2-t06', taikai: '丸子アルプストレイルラン', date: '2027-02-14', kyori: '2.4km', time: '', junni: '', memo: 'キッズ／エントリー済み（これから）' }
     ]
   };
 }
 function loadStore() {
   try {
     var raw = localStorage.getItem(STORE_KEY);
-    if (raw === null) {
-      var seed = seedData();
-      saveStore(seed);
-      return seed;
-    }
-    var o = JSON.parse(raw);
-    if (o && typeof o === 'object') {
-      if (!Array.isArray(o.soichiro)) o.soichiro = [];
-      if (!Array.isArray(o.tsuzumi)) o.tsuzumi = [];
-      return o;
+    if (raw !== null) {
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        if (!Array.isArray(o.soichiro)) o.soichiro = [];
+        if (!Array.isArray(o.tsuzumi)) o.tsuzumi = [];
+        return o;
+      }
     }
   } catch (e) {}
-  return { soichiro: [], tsuzumi: [] };
+  /* v2 が無ければ初期データを投入する（初回のみ。削除すれば復活しない）。
+     v1 に手で追加した記録があれば引き継ぎ、旧種データ1件だけは除く。 */
+  var seed = seedData();
+  try {
+    var oldRaw = localStorage.getItem(OLD_STORE_KEY);
+    if (oldRaw) {
+      var old = JSON.parse(oldRaw);
+      ['soichiro', 'tsuzumi'].forEach(function (p) {
+        if (old && Array.isArray(old[p])) {
+          old[p].forEach(function (r) {
+            if (r && r.id !== OLD_SEED_ID) seed[p].push(r);
+          });
+        }
+      });
+    }
+  } catch (e) {}
+  saveStore(seed);
+  return seed;
 }
 function saveStore(o) {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {}
@@ -249,9 +290,9 @@ $('add-btn').addEventListener('click', function () {
 render();
 </script>
 <script>
-/* ===== さいしん化（20261201-1）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-2）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-1";
+  var MY_VERSION = "20261201-2";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -309,7 +350,7 @@ render();
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-1）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261201-2）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -446,7 +487,7 @@ render();
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-1）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261201-2）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -456,7 +497,7 @@ render();
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-1";
+    var PV = "20261201-2";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {
