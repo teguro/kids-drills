@@ -1,0 +1,64 @@
+# 季節の背景写真クレジット
+
+出典はすべて Wikimedia Commons。ライセンスは各行に記載。
+
+- jan1.jpg ／ 雪だるまと子どもたち ／ https://commons.wikimedia.org/wiki/File:Huanglong_China_Children-with-almond-eye-snowman-01.jpg ／ CC BY-SA 3.0
+- jan2.jpg ／ 雪の富士山と湖（夕景） ／ https://commons.wikimedia.org/wiki/File:Mount_Fuji_at_sunset,_March_2025.jpg ／ CC0
+- jan3.jpg ／ 雪の中のニホンザル（地獄谷野猿公苑） ／ https://commons.wikimedia.org/wiki/File:Two_snow_monkeys_at_Jigokudani_Monkey_Park.jpg ／ CC BY 4.0
+- jan4.jpg ／ 雪の白川郷（合掌造りの里） ／ https://commons.wikimedia.org/wiki/File:Shirakawa-go_20170202-3.jpg ／ CC BY-SA 4.0
+- jan5.jpg ／ 雪の城と街並み ／ https://commons.wikimedia.org/wiki/File:Schloss_Wernigerode_20211225_4.jpg ／ CC BY-SA 4.0
+- feb1.jpg ／ 白梅のアップと青空 ／ https://commons.wikimedia.org/wiki/File%3AUme_Blossom_%2831135055%29.jpeg ／ CC BY-SA 3.0
+- feb2.jpg ／ 椿の花 ／ https://commons.wikimedia.org/wiki/File:Bloem_van_een_Camellia_%C3%97_williamsii_%27Roger_Hall%27._20-04-2021_(actm.)_01.jpg ／ CC BY-SA 4.0
+- feb3.jpg ／ ふきのとう ／ https://commons.wikimedia.org/wiki/File:Japans_hoefblad_(Petasites_japonicus)_02.JPG ／ CC BY-SA 3.0
+- feb4.jpg ／ ピンクの梅のアップ ／ https://commons.wikimedia.org/wiki/File:Pink_Plum_Blossoms.jpg ／ CC0
+- feb5.jpg ／ 河津桜と電車 ／ https://commons.wikimedia.org/wiki/File:Keikyu-Kurihama-Line_Kawazu-cherry-blossoms.jpg ／ CC BY-SA 4.0
+- mar1.jpg ／ 菜の花畑の棚田 ／ https://commons.wikimedia.org/wiki/File:Canola_field_in_Luoping.JPG ／ CC BY-SA 3.0
+- mar2.jpg ／ 桜のアップ（目黒川） ／ https://commons.wikimedia.org/wiki/File:Meguro_River_Cherry_Blossom_Festival_@_Meguro_River_(13592615585).jpg ／ CC BY 2.0
+- mar3.jpg ／ 桜と川 ／ https://commons.wikimedia.org/wiki/File:Cherry_blossoms,_Japan;_April_2009_(09).jpg ／ CC BY 2.0
+- mar4.jpg ／ たんぽぽの野原 ／ https://commons.wikimedia.org/wiki/File:Dandelion_field_-_geograph.org.uk_-_6852733.jpg ／ CC BY-SA 2.0
+- mar5.jpg ／ ミモザの花 ／ https://commons.wikimedia.org/wiki/File:Acacia_dealbata_(37540484220).jpg ／ CC BY 2.0
+- apr1.jpg ／ 満開の桜並木 ／ https://commons.wikimedia.org/wiki/File%3ACherry_blossoms_in_full_bloom_in_Ochiai_Park_-_15.jpg ／ CC BY-SA 4.0
+- apr2.jpg ／ レンゲ畑と山 ／ https://commons.wikimedia.org/wiki/File:Astragalus_sinicus_field_and_Mount_Kyoshuho.jpg ／ CC BY-SA 4.0
+- apr3.jpg ／ チューリップ畑 ／ https://commons.wikimedia.org/wiki/File:Tulip_field_in_Holland4.jpg ／ CC BY 2.0
+- apr4.jpg ／ 藤の花（あしかがフラワーパーク） ／ https://commons.wikimedia.org/wiki/File:Japanese_wisteria,_Ashikaga_Flower_Park_10.jpg ／ CC BY-SA 4.0
+- apr5.jpg ／ 新緑の渓流（奥入瀬渓流） ／ https://commons.wikimedia.org/wiki/File:Oirase-keiryu.jpg ／ CC BY-SA 4.0
+- may1.jpg ／ 青麦畑と空 ／ https://commons.wikimedia.org/wiki/File:Wheat_fields_and_house.jpg ／ CC BY-SA 4.0
+- may2.jpg ／ 新緑の滝 ／ https://commons.wikimedia.org/wiki/File:Waterfall_(3760158421).jpg ／ Public domain
+- may3.jpg ／ 茶畑の丘 ／ https://commons.wikimedia.org/wiki/File:Korea-Boseong-Green.tea-08.jpg ／ CC BY-SA 2.0
+- may4.jpg ／ こいのぼりと灯台 ／ https://commons.wikimedia.org/wiki/File%3ACarp-shaped_streamer_%2834144661270%29.jpg ／ CC BY-SA 2.0
+- may5.jpg ／ つつじの花 ／ https://commons.wikimedia.org/wiki/File:Yunomaru%27s_Japanese_azalea_plant_community._Tsutsuji_Daira_district._A.jpg ／ CC BY-SA 4.0
+- jun1.jpg ／ 青いあじさい ／ https://commons.wikimedia.org/wiki/File:Blue_hydrangea_0705.jpg ／ CC BY-SA 4.0
+- jun2.jpg ／ 森の蛍 ／ https://commons.wikimedia.org/wiki/File:The_fairytale_forest_-_Eastern_fireflies_(Luciola_mingrelica)_dance_in_the_night_in_the_forests_of_Mount_Paggaio,_Greece.jpg ／ CC BY-SA 4.0
+- jun3.jpg ／ 水滴のついた蓮の葉 ／ https://commons.wikimedia.org/wiki/File:Water_droplets_in_a_lotus_leaf.JPG ／ CC BY-SA 3.0
+- jun4.jpg ／ あじさいとお寺の鐘楼 ／ https://commons.wikimedia.org/wiki/File:Kumagaya_Nougo_Temple_Bell_Tower_And_Hydrangea.jpg ／ CC BY-SA 3.0
+- jun5.jpg ／ 田植えした田んぼの夕景 ／ https://commons.wikimedia.org/wiki/File:Water_reflection_of_a_dirt_road_in_green_paddy_fields,_karst_mountains_and_clouds_at_sunset_in_Vang_Vieng_Laos.jpg ／ CC BY-SA 4.0
+- jul1.jpg ／ ひまわり畑と青空 ／ https://commons.wikimedia.org/wiki/File:Maria_Sunflower_Field_of_Hope_-_Avon,_Ohio_-_US_-_2024_40.jpg ／ CC BY 2.0
+- jul2.jpg ／ 夏の海と入道雲 ／ https://commons.wikimedia.org/wiki/File:Cumulonimbus_calvus_Palm_Beach_Queensland_P1050921.jpg ／ CC0
+- jul3.jpg ／ 夏祭りの提灯（祇園祭） ／ https://commons.wikimedia.org/wiki/File:Gion_Matsuri_lanterns_-_Takeshi_DSCF2984_(4833011661).jpg ／ CC BY 2.0
+- jul4.jpg ／ 朝顔 ／ https://commons.wikimedia.org/wiki/File:Ipomoea_nil_Gorlitsa20230613_20305.jpg ／ CC BY-SA 4.0
+- jul5.jpg ／ 入道雲 ／ https://commons.wikimedia.org/wiki/File:Cumulonimbus_-_visualization.jpg ／ CC BY-SA 4.0
+- aug1.jpg ／ 南の島の海 ／ https://commons.wikimedia.org/wiki/File%3AMalapascua_%28island%29%2C_Tropical_beach%2C_Turquoise_water%2C_Philippines.jpg ／ CC BY 4.0
+- aug2.jpg ／ 天の川と星空 ／ https://commons.wikimedia.org/wiki/File:Night-sky-milky-way-stars-hills_-_West_Virginia_-_ForestWander.jpg ／ CC BY-SA 3.0 us
+- aug3.jpg ／ 夏の山の滝 ／ https://commons.wikimedia.org/wiki/File:Waterfall_near_Braunwald.jpg ／ CC BY-SA 2.0
+- aug4.jpg ／ ビーチの砂遊び道具 ／ https://commons.wikimedia.org/wiki/File:Toy_shovels_beach.jpg ／ CC BY 3.0
+- aug5.jpg ／ 海辺の花火 ／ https://commons.wikimedia.org/wiki/File:Boka_Night_Festival,_Fireworks_01.jpg ／ CC BY-SA 4.0
+- sep1.jpg ／ ススキ野原（箱根・仙石原） ／ https://commons.wikimedia.org/wiki/File%3AHakone_sengokuhara_susuki1.jpg ／ CC BY-SA 3.0
+- sep2.jpg ／ 満月（お月見） ／ https://commons.wikimedia.org/wiki/File:Harvest_Moon_rises_over_Washington.jpg ／ Public domain
+- sep3.jpg ／ 栗の実（イガグリ） ／ https://commons.wikimedia.org/wiki/File:Sweet_chestnuts_in_husk,_Churchland_Wood_-_geograph.org.uk_-_5390728.jpg ／ CC BY-SA 2.0
+- sep4.jpg ／ 棚田 ／ https://commons.wikimedia.org/wiki/File:Golden_Light_Before_Harvest,_Kinari_rice_field,_West_Sumatra.jpg ／ CC BY-SA 4.0
+- sep5.jpg ／ 彼岸花 ／ https://commons.wikimedia.org/wiki/File:Lycoris_radiata-IMG_20170910_091204.jpg ／ CC BY 4.0
+- oct1.jpg ／ 紅葉のお寺（三瀧寺） ／ https://commons.wikimedia.org/wiki/File%3ABright_red_autumn_maple_in_Mitaki-dera_-_panoramio.jpg ／ CC BY-SA 3.0
+- oct2.jpg ／ ハロウィンのかぼちゃ ／ https://commons.wikimedia.org/wiki/File:Halloween_pumpkin.jpg ／ CC BY-SA 4.0
+- oct3.jpg ／ 紅葉の山 ／ https://commons.wikimedia.org/wiki/File:Autumn_Colors_Overlook_View_Graveyard_Fields_Blue_Ridge_Pkwy.jpg ／ CC BY 2.0
+- oct4.jpg ／ コスモス畑 ／ https://commons.wikimedia.org/wiki/File:Cosmos_of_refreshment_park_Toyoura.JPG ／ CC BY-SA 3.0
+- oct5.jpg ／ 銀杏並木 ／ https://commons.wikimedia.org/wiki/File:Yokote_City_Kurokawa_Ginkgo_Tree_Line_2024-A.jpg ／ CC0
+- nov1.jpg ／ 真っ赤なもみじの紅葉 ／ https://commons.wikimedia.org/wiki/File:%E3%82%82%E3%81%BF%E3%81%98%E3%81%AE%E7%B4%85%E8%91%89_Autumn_Maple_Leaves_(8316665157).jpg ／ CC BY 2.0
+- nov2.jpg ／ 落ち葉の小道 ／ https://commons.wikimedia.org/wiki/File:Forest_path_through_yellow_autumn_leaves_in_Tuntorp_1.jpg ／ CC BY-SA 4.0
+- nov3.jpg ／ 実のついた柿の木 ／ https://commons.wikimedia.org/wiki/File:Diospyros_kaki_-_Japanese_persimmon_01-1.jpg ／ CC BY-SA 4.0
+- nov4.jpg ／ 霧の湖（朝もやの湖） ／ https://commons.wikimedia.org/wiki/File:Mystic_sunrise_at_Lake_%C5%A0obec.jpg ／ CC BY 4.0
+- nov5.jpg ／ どんぐりのマクロ ／ https://commons.wikimedia.org/wiki/File:Acorns_on_the_granite_bench,_October_2015_-_Stacking.jpg ／ CC BY-SA 4.0
+- dec1.jpg ／ 雪の街のクリスマスツリー ／ https://commons.wikimedia.org/wiki/File%3AMichalovce_-_N%C3%A1mestie_oslobodite%C4%BEov_-_The_central_square%2C_with_Christmas_tree%2C_Christmas_stalls_and_Christmas_light_decorations%2C_winter_%28December_2012%29_01.jpg ／ CC BY-SA 4.0
+- dec2.jpg ／ 雪だるま ／ https://commons.wikimedia.org/wiki/File:Snowman(1).jpg ／ CC BY-SA 4.0
+- dec3.jpg ／ 雪の富士山と電車 ／ https://commons.wikimedia.org/wiki/File:Fujikyuko-Line_Series6000-6551_Mt.Fuji.jpg ／ CC0
+- dec4.jpg ／ 雪の海岸（冬の海） ／ https://commons.wikimedia.org/wiki/File:Frozen_coast_of_the_Gulf_of_Finland_in_Uutela,_Vuosaari,_Helsinki,_Finland,_2018_February.jpg ／ CC BY-SA 4.0
+- dec5.jpg ／ 冬のイルミネーション（名古屋駅） ／ https://commons.wikimedia.org/wiki/File:Nagoya_Station_Christmas_Illumination_2009_Winter_(4159254736).jpg ／ CC BY 2.0
