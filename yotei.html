@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-11";
+  var SITE_VERSION = "20261202-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -150,7 +150,7 @@
 <script>
 'use strict';
 /* ============================================================
-   きょうのよてい（20261201-11 で天気を tenki.html に分離し、月ビューを追加）
+   きょうのよてい（20261202-1 で天気を tenki.html に分離し、月ビューを追加）
    - 予定：Apps Script の action=yotei（今日・明日）と
      action=yotei_month&ym=YYYY-MM（月カレンダー）。
      取得失敗のときは対象ビューだけ「じゅんびちゅう」表示にし、
@@ -419,9 +419,9 @@ $('mon-next').addEventListener('click', function () {
 
 </script>
 <script>
-/* ===== さいしん化（20261201-11）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261202-1）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-11";
+  var MY_VERSION = "20261202-1";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -479,7 +479,7 @@ $('mon-next').addEventListener('click', function () {
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-11）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261202-1）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -616,7 +616,7 @@ $('mon-next').addEventListener('click', function () {
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-11）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261202-1）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -626,7 +626,7 @@ $('mon-next').addEventListener('click', function () {
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-11";
+    var PV = "20261202-1";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {

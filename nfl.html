@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>
+/* ===== ドリルランド PINゲート（そとがわチェック） =====
+   きょう開錠していなければ入口（index.html）へもどす。くわしくは GATE.md。 */
+(function () {
+  function todayStr() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  var ok = false;
+  try { ok = localStorage.getItem("land_unlock_v1") === todayStr(); } catch (e) { ok = false; }
+  if (!ok) location.replace("index.html?next=nfl.html");
+})();
+</script>
+<script>
+/* ===== バージョンチェック：新しい版が出ていたら自動で最新を取り直す =====
+   version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
+   公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
+(function () {
+  var SITE_VERSION = "20261202-1";
+  function alreadyTried() {
+    try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
+    catch (e) { return false; }
+  }
+  if (alreadyTried()) return;
+  fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.version || j.version === SITE_VERSION) return;
+      var key = "sitever_try_" + j.version;
+      var n = 0;
+      try {
+        n = parseInt(sessionStorage.getItem(key) || "0", 10) || 0;
+        if (n >= 2) return;
+        sessionStorage.setItem(key, String(n + 1));
+      } catch (e) {}
+      location.replace(location.pathname + "?_v=" + encodeURIComponent(j.version));
+    })
+    .catch(function () {});
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFLまとめ | ただいま</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: linear-gradient(180deg, #8ec9e8 0%, #cdeffd 34%, #fdf6d8 72%, #e9f6d8 100%); background-attachment: fixed; color: #333; min-height: 100vh; }
+  #season-photo { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; }
+  #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
+  .wrap { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 32px; text-align: center; margin: 8px 0 2px; color: #1d5c2e; text-shadow: 0 2px 0 #fff8e7; }
+  .sub { text-align: center; font-size: 15px; color: #4a6b4a; margin: 0 0 18px; }
+  h2 { font-size: 22px; color: #1d5c2e; margin: 26px 0 10px; text-shadow: 0 1px 0 #fff8e7; }
+  .card { background: rgba(255,255,255,.94); border-radius: 20px; box-shadow: 0 4px 0 rgba(0,0,0,.14); padding: 18px 16px; margin-bottom: 18px; }
+  .card-title { font-size: 20px; font-weight: bold; margin: 0 0 10px; color: #5a4632; }
+  .team { border-top: 2px dashed #e8dcc2; padding: 10px 0 8px; }
+  .team:first-of-type { border-top: none; }
+  .team-name { font-size: 18px; font-weight: bold; color: #1d5c2e; }
+  .team-rec { font-size: 13px; color: #888; font-weight: normal; }
+  .pl { font-size: 15px; margin-top: 4px; }
+  .pos { display: inline-block; font-size: 12px; font-weight: bold; color: #fff; background: #7a9a7e; border-radius: 999px; padding: 2px 8px; margin-right: 6px; vertical-align: 2px; }
+  .pos.qb { background: #2e7de4; }
+  .prob-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px dashed #eee; }
+  .prob-row:first-of-type { border-top: none; }
+  .prob-team { flex: 0 0 118px; font-size: 15px; font-weight: bold; }
+  .prob-rec { flex: 0 0 74px; font-size: 12px; color: #888; }
+  .prob-bar-bg { flex: 1; background: #eef3ee; border-radius: 6px; height: 12px; overflow: hidden; }
+  .prob-bar { height: 12px; background: linear-gradient(90deg, #43a35f, #2e7d4f); border-radius: 6px; }
+  .prob-bar.low { background: linear-gradient(90deg, #d8b25c, #c79a2e); }
+  .prob-num { flex: 0 0 44px; text-align: right; font-size: 15px; font-weight: bold; }
+  table.lead { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.lead td { padding: 5px 4px; border-top: 1px dashed #eee; }
+  table.lead tr:first-child td { border-top: none; }
+  .lead-cat { font-size: 17px; font-weight: bold; color: #1d5c2e; margin: 14px 0 4px; }
+  .lead-cat:first-of-type { margin-top: 0; }
+  .rank { color: #c79a2e; font-weight: bold; width: 24px; }
+  .val { text-align: right; font-weight: bold; white-space: nowrap; }
+  .tm { color: #888; font-size: 13px; white-space: nowrap; }
+  .week-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .week-btn { border: 3px solid rgba(255,255,255,.9); background: rgba(255,255,255,.85); border-radius: 14px; font-family: inherit; font-size: 15px; font-weight: bold; padding: 8px 12px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .week-btn.sel { border-color: #2e7d4f; background: #eef7e0; }
+  .game { font-size: 15px; padding: 6px 2px; border-top: 1px dashed #eee; }
+  .game:first-of-type { border-top: none; }
+  .src { font-size: 12px; color: #999; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div id="season-photo" aria-hidden="true"></div>
+<div class="wrap">
+  <h1>🏈 NFLまとめ</h1>
+  <p class="sub">2026シーズンの まとめ。<br>チーム紹介・プレーオフ進出確率・個人成績・試合結果。<br>Week 12 終了時点（2026年12月2日 しらべ）</p>
+  <h2>👥 チーム紹介</h2>
+  <div class="card">
+    <p class="card-title">AFC東</p>
+    <div class="team">
+      <span class="team-name">ビルズ</span> <span class="team-rec">10勝1敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジョシュ・アレン</div>
+      <div class="pl"><span class="pos">RB</span>ジェームズ・クック／<span class="pos">DE</span>グレッグ・ルソー</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ドルフィンズ</span> <span class="team-rec">1勝10敗</span>
+      <div class="pl"><span class="pos qb">QB</span>マリク・ウィリス</div>
+      <div class="pl"><span class="pos">RB</span>オリー・ゴードンII／<span class="pos">LB</span>チャップ・ロビンソン</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ペイトリオッツ</span> <span class="team-rec">6勝5敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ドレイク・メイ</div>
+      <div class="pl"><span class="pos">RB</span>ラモンドレ・スティーブンソン／<span class="pos">LB</span>イライジャ・ポンダー</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ジェッツ</span> <span class="team-rec">4勝8敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジーノ・スミス</div>
+      <div class="pl"><span class="pos">RB</span>ブレイロン・アレン／<span class="pos">LB</span>デビッド・ベイリー</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">AFC北</p>
+    <div class="team">
+      <span class="team-name">レイブンズ</span> <span class="team-rec">4勝8敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジャコビー・ブリセット</div>
+      <div class="pl"><span class="pos">RB</span>デリック・ヘンリー／<span class="pos">LB</span>マイク・グリーン</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ベンガルズ</span> <span class="team-rec">8勝3敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジョー・バロウ</div>
+      <div class="pl"><span class="pos">WR</span>ジャマール・チェイス／<span class="pos">DE</span>ボイエ・マフェ</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ブラウンズ</span> <span class="team-rec">6勝5敗</span>
+      <div class="pl"><span class="pos qb">QB</span>デショーン・ワトソン</div>
+      <div class="pl"><span class="pos">RB</span>クインション・ジャドキンス／<span class="pos">DT</span>マリーク・コリンズ</div>
+    </div>
+    <div class="team">
+      <span class="team-name">スティーラーズ</span> <span class="team-rec">7勝4敗</span>
+      <div class="pl"><span class="pos qb">QB</span>アーロン・ロジャース</div>
+      <div class="pl"><span class="pos">RB</span>ジェイレン・ウォーレン／<span class="pos">LB</span>T.J.ワット</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">AFC南</p>
+    <div class="team">
+      <span class="team-name">テキサンズ</span> <span class="team-rec">5勝6敗</span>
+      <div class="pl"><span class="pos qb">QB</span>C.J.ストラウド</div>
+      <div class="pl"><span class="pos">WR</span>ニコ・コリンズ／<span class="pos">DE</span>ウィル・アンダーソンJr.</div>
+    </div>
+    <div class="team">
+      <span class="team-name">コルツ</span> <span class="team-rec">3勝9敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ダニエル・ジョーンズ</div>
+      <div class="pl"><span class="pos">RB</span>ジョナサン・テイラー／<span class="pos">DT</span>アデトミワ・アデバウォレ</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ジャガーズ</span> <span class="team-rec">8勝3敗</span>
+      <div class="pl"><span class="pos qb">QB</span>トレバー・ローレンス</div>
+      <div class="pl"><span class="pos">RB</span>ベイシュル・トゥーテン／<span class="pos">DE</span>ジョシュ・ハインズ＝アレン</div>
+    </div>
+    <div class="team">
+      <span class="team-name">タイタンズ</span> <span class="team-rec">1勝10敗</span>
+      <div class="pl"><span class="pos qb">QB</span>キャム・ウォード</div>
+      <div class="pl"><span class="pos">RB</span>トニー・ポラード／<span class="pos">DE</span>ジェイコブ・マーティン</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">AFC西</p>
+    <div class="team">
+      <span class="team-name">ブロンコス</span> <span class="team-rec">8勝3敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ボー・ニックス</div>
+      <div class="pl"><span class="pos">RB</span>ジョナ・コールマン／<span class="pos">LB</span>ニック・ボニット</div>
+    </div>
+    <div class="team">
+      <span class="team-name">チーフス</span> <span class="team-rec">8勝3敗</span>
+      <div class="pl"><span class="pos qb">QB</span>パトリック・マホームズ</div>
+      <div class="pl"><span class="pos">RB</span>ケネス・ウォーカーIII／<span class="pos">DE</span>ジョージ・カーラフティス</div>
+    </div>
+    <div class="team">
+      <span class="team-name">チャージャーズ</span> <span class="team-rec">1勝10敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジャスティン・ハーバート</div>
+      <div class="pl"><span class="pos">RB</span>オマリオン・ハンプトン／<span class="pos">LB</span>トゥリ・トゥイプルオトゥ</div>
+    </div>
+    <div class="team">
+      <span class="team-name">レイダース</span> <span class="team-rec">5勝7敗</span>
+      <div class="pl"><span class="pos qb">QB</span>フェルナンド・メンドーサ</div>
+      <div class="pl"><span class="pos">RB</span>アシュトン・ジェンティ／<span class="pos">DE</span>マックス・クロスビー</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">NFC東</p>
+    <div class="team">
+      <span class="team-name">カウボーイズ</span> <span class="team-rec">5勝7敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ダック・プレスコット</div>
+      <div class="pl"><span class="pos">WR</span>シーディー・ラム／<span class="pos">DT</span>クイネン・ウィリアムズ</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ジャイアンツ</span> <span class="team-rec">7勝3敗1分</span>
+      <div class="pl"><span class="pos qb">QB</span>ジェイミス・ウィンストン</div>
+      <div class="pl"><span class="pos">WR</span>マリク・ネイバーズ／<span class="pos">LB</span>アーベル・リース</div>
+    </div>
+    <div class="team">
+      <span class="team-name">イーグルス</span> <span class="team-rec">4勝7敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジェイレン・ハーツ</div>
+      <div class="pl"><span class="pos">WR</span>デボンタ・スミス／<span class="pos">DT</span>ジェイレン・カーター</div>
+    </div>
+    <div class="team">
+      <span class="team-name">コマンダーズ</span> <span class="team-rec">5勝5敗1分</span>
+      <div class="pl"><span class="pos qb">QB</span>ジェイデン・ダニエルズ</div>
+      <div class="pl"><span class="pos">WR</span>ステフォン・ディグス／<span class="pos">LB</span>オダフェ・オウェ</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">NFC北</p>
+    <div class="team">
+      <span class="team-name">ベアーズ</span> <span class="team-rec">9勝2敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ケイレブ・ウィリアムズ</div>
+      <div class="pl"><span class="pos">RB</span>ディアンドレ・スウィフト／<span class="pos">DE</span>オースティン・ブッカー</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ライオンズ</span> <span class="team-rec">8勝3敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジャレッド・ゴフ</div>
+      <div class="pl"><span class="pos">RB</span>ジャミア・ギブス／<span class="pos">DT</span>アリム・マクニール</div>
+    </div>
+    <div class="team">
+      <span class="team-name">パッカーズ</span> <span class="team-rec">6勝5敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジョーダン・ラブ</div>
+      <div class="pl"><span class="pos">WR</span>クリスチャン・ワトソン／<span class="pos">LB</span>ルーカス・バンネス</div>
+    </div>
+    <div class="team">
+      <span class="team-name">バイキングス</span> <span class="team-rec">8勝3敗</span>
+      <div class="pl"><span class="pos qb">QB</span>カーク・カズンズ</div>
+      <div class="pl"><span class="pos">RB</span>アーロン・ジョーンズ／<span class="pos">LB</span>アンドリュー・バンギンケル</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">NFC南</p>
+    <div class="team">
+      <span class="team-name">ファルコンズ</span> <span class="team-rec">3勝8敗</span>
+      <div class="pl"><span class="pos qb">QB</span>マイケル・ペニックスJr.</div>
+      <div class="pl"><span class="pos">RB</span>ビジャン・ロビンソン／<span class="pos">DE</span>ザダリアス・スミス</div>
+    </div>
+    <div class="team">
+      <span class="team-name">パンサーズ</span> <span class="team-rec">6勝5敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ブライス・ヤング</div>
+      <div class="pl"><span class="pos">RB</span>チュバ・ハバード／<span class="pos">LB</span>プリンスリー・ウマンミエレン</div>
+    </div>
+    <div class="team">
+      <span class="team-name">セインツ</span> <span class="team-rec">3勝8敗</span>
+      <div class="pl"><span class="pos qb">QB</span>タイラー・ショウ</div>
+      <div class="pl"><span class="pos">WR</span>クリス・オラーベ／<span class="pos">DE</span>チェイス・ヤング</div>
+    </div>
+    <div class="team">
+      <span class="team-name">バッカニアーズ</span> <span class="team-rec">3勝8敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ベイカー・メイフィールド</div>
+      <div class="pl"><span class="pos">RB</span>バッキー・アービング／<span class="pos">LB</span>デビッド・ウォーカー</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">NFC西</p>
+    <div class="team">
+      <span class="team-name">カージナルス</span> <span class="team-rec">3勝9敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ジャコビー・ブリセット</div>
+      <div class="pl"><span class="pos">TE</span>トレイ・マクブライド／<span class="pos">S</span>ブッダ・ベイカー</div>
+    </div>
+    <div class="team">
+      <span class="team-name">ラムズ</span> <span class="team-rec">7勝4敗</span>
+      <div class="pl"><span class="pos qb">QB</span>マシュー・スタッフォード</div>
+      <div class="pl"><span class="pos">RB</span>カイレン・ウィリアムズ／<span class="pos">LB</span>バイロン・ヤング</div>
+    </div>
+    <div class="team">
+      <span class="team-name">シーホークス</span> <span class="team-rec">6勝5敗</span>
+      <div class="pl"><span class="pos qb">QB</span>サム・ダーノルド</div>
+      <div class="pl"><span class="pos">WR</span>ジャクソン・スミス＝ンジグバ／<span class="pos">LB</span>デリック・ホール</div>
+    </div>
+    <div class="team">
+      <span class="team-name">49ers</span> <span class="team-rec">10勝1敗</span>
+      <div class="pl"><span class="pos qb">QB</span>ブロック・パーディ</div>
+      <div class="pl"><span class="pos">RB</span>クリスチャン・マキャフリー／<span class="pos">DT</span>オサ・オディギズワ</div>
+    </div>
+  </div>
+  <h2>🎯 プレーオフ進出確率</h2>
+  <div class="card">
+    <p class="card-title">AFC</p>
+    <div class="prob-row">
+      <span class="prob-team">ビルズ</span><span class="prob-rec">10勝1敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:100%;"></span></span>
+      <span class="prob-num">100%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ジャガーズ</span><span class="prob-rec">8勝3敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:98%;"></span></span>
+      <span class="prob-num">98%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ベンガルズ</span><span class="prob-rec">8勝3敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:97%;"></span></span>
+      <span class="prob-num">97%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">チーフス</span><span class="prob-rec">8勝3敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:97%;"></span></span>
+      <span class="prob-num">97%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ブロンコス</span><span class="prob-rec">8勝3敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:86%;"></span></span>
+      <span class="prob-num">86%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">スティーラーズ</span><span class="prob-rec">7勝4敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:73%;"></span></span>
+      <span class="prob-num">73%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ペイトリオッツ</span><span class="prob-rec">6勝5敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:70%;"></span></span>
+      <span class="prob-num">70%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">テキサンズ</span><span class="prob-rec">5勝6敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:36%;"></span></span>
+      <span class="prob-num">36%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ブラウンズ</span><span class="prob-rec">6勝5敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:31%;"></span></span>
+      <span class="prob-num">31%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">レイダース</span><span class="prob-rec">5勝7敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:9%;"></span></span>
+      <span class="prob-num">9%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">レイブンズ</span><span class="prob-rec">4勝8敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:2%;"></span></span>
+      <span class="prob-num">2%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ジェッツ</span><span class="prob-rec">4勝8敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:1%;"></span></span>
+      <span class="prob-num">1%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">コルツ</span><span class="prob-rec">3勝9敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:0%;"></span></span>
+      <span class="prob-num">0%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">チャージャーズ</span><span class="prob-rec">1勝10敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:0%;"></span></span>
+      <span class="prob-num">0%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ドルフィンズ</span><span class="prob-rec">1勝10敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:0%;"></span></span>
+      <span class="prob-num">0%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">タイタンズ</span><span class="prob-rec">1勝10敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:0%;"></span></span>
+      <span class="prob-num">0%</span>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-title">NFC</p>
+    <div class="prob-row">
+      <span class="prob-team">49ers</span><span class="prob-rec">10勝1敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:100%;"></span></span>
+      <span class="prob-num">100%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ベアーズ</span><span class="prob-rec">9勝2敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:96%;"></span></span>
+      <span class="prob-num">96%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ライオンズ</span><span class="prob-rec">8勝3敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:93%;"></span></span>
+      <span class="prob-num">93%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">パンサーズ</span><span class="prob-rec">6勝5敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:85%;"></span></span>
+      <span class="prob-num">85%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">バイキングス</span><span class="prob-rec">8勝3敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:81%;"></span></span>
+      <span class="prob-num">81%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ジャイアンツ</span><span class="prob-rec">7勝3敗1分</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:69%;"></span></span>
+      <span class="prob-num">69%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ラムズ</span><span class="prob-rec">7勝4敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar" style="display:block;width:67%;"></span></span>
+      <span class="prob-num">67%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">シーホークス</span><span class="prob-rec">6勝5敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:38%;"></span></span>
+      <span class="prob-num">38%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">コマンダーズ</span><span class="prob-rec">5勝5敗1分</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:25%;"></span></span>
+      <span class="prob-num">25%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">パッカーズ</span><span class="prob-rec">6勝5敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:19%;"></span></span>
+      <span class="prob-num">19%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">カウボーイズ</span><span class="prob-rec">5勝7敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:11%;"></span></span>
+      <span class="prob-num">11%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">ファルコンズ</span><span class="prob-rec">3勝8敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:6%;"></span></span>
+      <span class="prob-num">6%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">バッカニアーズ</span><span class="prob-rec">3勝8敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:5%;"></span></span>
+      <span class="prob-num">5%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">セインツ</span><span class="prob-rec">3勝8敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:5%;"></span></span>
+      <span class="prob-num">5%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">イーグルス</span><span class="prob-rec">4勝7敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:2%;"></span></span>
+      <span class="prob-num">2%</span>
+    </div>
+    <div class="prob-row">
+      <span class="prob-team">カージナルス</span><span class="prob-rec">3勝9敗</span>
+      <span class="prob-bar-bg"><span class="prob-bar low" style="display:block;width:0%;"></span></span>
+      <span class="prob-num">0%</span>
+    </div>
+  </div>
+  <p class="src">出典：Advanced Football Stats（残りシーズンを2,000回シミュレーションした進出確率。Week 13時点＝Week 12終了後の数値）</p>
+  <h2>⭐ 個人成績リーダー</h2>
+  <div class="card">
+    <p class="lead-cat">パス ヤード</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>ダック・プレスコット</td><td class="tm">カウボーイズ</td><td class="val">3,340yd</td></tr>
+      <tr><td class="rank">2</td><td>ジョー・バロウ</td><td class="tm">ベンガルズ</td><td class="val">3,236yd</td></tr>
+      <tr><td class="rank">3</td><td>ジョーダン・ラブ</td><td class="tm">パッカーズ</td><td class="val">3,036yd</td></tr>
+      <tr><td class="rank">4</td><td>ジャレッド・ゴフ</td><td class="tm">ライオンズ</td><td class="val">3,029yd</td></tr>
+      <tr><td class="rank">5</td><td>C.J.ストラウド</td><td class="tm">テキサンズ</td><td class="val">3,002yd</td></tr>
+    </table>
+    <p class="lead-cat">パス TD</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>ジョー・バロウ</td><td class="tm">ベンガルズ</td><td class="val">30</td></tr>
+      <tr><td class="rank">2</td><td>ダック・プレスコット</td><td class="tm">カウボーイズ</td><td class="val">27</td></tr>
+      <tr><td class="rank">3</td><td>C.J.ストラウド</td><td class="tm">テキサンズ</td><td class="val">24</td></tr>
+      <tr><td class="rank">4</td><td>カーク・カズンズ</td><td class="tm">バイキングス</td><td class="val">23</td></tr>
+      <tr><td class="rank">5</td><td>ブロック・パーディ</td><td class="tm">49ers</td><td class="val">23</td></tr>
+    </table>
+    <p class="lead-cat">ラッシュ ヤード</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>ジャミア・ギブス</td><td class="tm">ライオンズ</td><td class="val">1,303yd</td></tr>
+      <tr><td class="rank">2</td><td>ジェームズ・クック</td><td class="tm">ビルズ</td><td class="val">1,177yd</td></tr>
+      <tr><td class="rank">3</td><td>ビジャン・ロビンソン</td><td class="tm">ファルコンズ</td><td class="val">1,102yd</td></tr>
+      <tr><td class="rank">4</td><td>バッキー・アービング</td><td class="tm">バッカニアーズ</td><td class="val">1,037yd</td></tr>
+      <tr><td class="rank">5</td><td>チュバ・ハバード</td><td class="tm">パンサーズ</td><td class="val">1,029yd</td></tr>
+    </table>
+    <p class="lead-cat">ラッシュ TD</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>ジャミア・ギブス</td><td class="tm">ライオンズ</td><td class="val">16</td></tr>
+      <tr><td class="rank">2</td><td>チュバ・ハバード</td><td class="tm">パンサーズ</td><td class="val">12</td></tr>
+      <tr><td class="rank">3</td><td>ジャボンテ・ウィリアムズ</td><td class="tm">カウボーイズ</td><td class="val">12</td></tr>
+      <tr><td class="rank">4</td><td>デリック・ヘンリー</td><td class="tm">レイブンズ</td><td class="val">11</td></tr>
+      <tr><td class="rank">5</td><td>クリスチャン・マキャフリー</td><td class="tm">49ers</td><td class="val">11</td></tr>
+    </table>
+    <p class="lead-cat">レシーブ ヤード</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>ジャクソン・スミス＝ンジグバ</td><td class="tm">シーホークス</td><td class="val">1,345yd</td></tr>
+      <tr><td class="rank">2</td><td>シーディー・ラム</td><td class="tm">カウボーイズ</td><td class="val">1,242yd</td></tr>
+      <tr><td class="rank">3</td><td>クリス・オラーベ</td><td class="tm">セインツ</td><td class="val">995yd</td></tr>
+      <tr><td class="rank">4</td><td>クリスチャン・ワトソン</td><td class="tm">パッカーズ</td><td class="val">981yd</td></tr>
+      <tr><td class="rank">5</td><td>アモン＝ラ・セントブラウン</td><td class="tm">ライオンズ</td><td class="val">938yd</td></tr>
+    </table>
+    <p class="lead-cat">レシーブ かいすう</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>シーディー・ラム</td><td class="tm">カウボーイズ</td><td class="val">95回</td></tr>
+      <tr><td class="rank">2</td><td>トレイ・マクブライド</td><td class="tm">カージナルス</td><td class="val">93回</td></tr>
+      <tr><td class="rank">3</td><td>ジャクソン・スミス＝ンジグバ</td><td class="tm">シーホークス</td><td class="val">86回</td></tr>
+      <tr><td class="rank">4</td><td>アモン＝ラ・セントブラウン</td><td class="tm">ライオンズ</td><td class="val">77回</td></tr>
+      <tr><td class="rank">5</td><td>クリス・オラーベ</td><td class="tm">セインツ</td><td class="val">75回</td></tr>
+    </table>
+    <p class="lead-cat">サック</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>ボイエ・マフェ</td><td class="tm">ベンガルズ</td><td class="val">11.5</td></tr>
+      <tr><td class="rank">2</td><td>ウィル・アンダーソンJr.</td><td class="tm">テキサンズ</td><td class="val">11.5</td></tr>
+      <tr><td class="rank">3</td><td>デビッド・ベイリー</td><td class="tm">ジェッツ</td><td class="val">11.5</td></tr>
+      <tr><td class="rank">4</td><td>グレッグ・ルソー</td><td class="tm">ビルズ</td><td class="val">11</td></tr>
+      <tr><td class="rank">5</td><td>アンドリュー・バンギンケル</td><td class="tm">バイキングス</td><td class="val">10</td></tr>
+    </table>
+    <p class="lead-cat">インターセプト</p>
+    <table class="lead">
+      <tr><td class="rank">1</td><td>ゼイビア・マッキニー</td><td class="tm">パッカーズ</td><td class="val">6回</td></tr>
+      <tr><td class="rank">2</td><td>バイロン・マーフィー</td><td class="tm">バイキングス</td><td class="val">5回</td></tr>
+      <tr><td class="rank">3</td><td>アマニ・フッカー</td><td class="tm">ビルズ</td><td class="val">5回</td></tr>
+      <tr><td class="rank">4</td><td>ジェボン・ホランド</td><td class="tm">ジャイアンツ</td><td class="val">5回</td></tr>
+      <tr><td class="rank">5</td><td>ラスール・ダグラス</td><td class="tm">コマンダーズ</td><td class="val">4回</td></tr>
+    </table>
+  </div>
+  <h2>🗓️ 試合結果</h2>
+  <div class="card">
+    <div class="week-row" id="week-row"></div>
+    <div id="game-list"></div>
+  </div>
+  <p class="src">データ出典：nflverse（試合結果・個人成績）／Advanced Football Stats（進出確率）。選手の選出方法は nfl-data-notes.md に記録。<br>Week 13 は 12月3日（木）から。試合が終わったら更新するよ。</p>
+</div>
+<a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+<script>
+/* ===== 週の結果アーカイブ ===== */
+(function () {
+  var RESULTS = {"1": ["★シーホークス 13-10 ペイトリオッツ", "★49ers 27-7 ラムズ", "★ベアーズ 59-37 パンサーズ", "★ベンガルズ 33-27 バッカニアーズ", "★ライオンズ 31-30 セインツ", "★ビルズ 36-31 テキサンズ", "★レイブンズ 41-23 コルツ", "★ジャガーズ 34-10 ブラウンズ", "★スティーラーズ 20-13 ファルコンズ", "★ジェッツ 23-10 タイタンズ", "★カージナルス 26-14 チャージャーズ", "★レイダース 27-13 ドルフィンズ", "★バイキングス 39-22 パッカーズ", "★イーグルス 24-22 コマンダーズ", "★ジャイアンツ 28-20 カウボーイズ", "★チーフス 31-10 ブロンコス"], "2": ["★ビルズ 41-31 ライオンズ", "★パンサーズ 34-3 ファルコンズ", "★セインツ 24-17 レイブンズ", "★バイキングス 9-3 ベアーズ", "★ベンガルズ 20-6 テキサンズ", "★ペイトリオッツ 20-3 スティーラーズ", "★パッカーズ 20-17 ジェッツ", "★ブラウンズ 23-19 バッカニアーズ", "★イーグルス 24-20 タイタンズ", "★ブロンコス 20-13 ジャガーズ", "★レイダース 26-14 チャージャーズ", "★シーホークス 31-7 カージナルス", "★カウボーイズ 37-20 コマンダーズ", "★49ers 35-13 ドルフィンズ", "★チーフス 33-30 コルツ", "★ラムズ 28-6 ジャイアンツ"], "3": ["★ファルコンズ 35-14 パッカーズ", "★ビルズ 24-16 チャージャーズ", "★ブラウンズ 21-18 パンサーズ", "★ライオンズ 31-24 ジェッツ", "★コルツ 19-17 テキサンズ", "★ジャガーズ 35-6 ペイトリオッツ", "★チーフス 24-10 ドルフィンズ", "★ジャイアンツ 12-7 タイタンズ", "★スティーラーズ 30-27 ベンガルズ", "★コマンダーズ 33-31 シーホークス", "★49ers 36-30 カージナルス", "★バイキングス 23-16 バッカニアーズ", "★レイブンズ 34-31 カウボーイズ", "★レイダース 35-27 セインツ", "★ブロンコス 30-26 ラムズ", "★ベアーズ 27-7 イーグルス"], "4": ["★ブラウンズ 27-24 スティーラーズ", "★コルツ 30-13 コマンダーズ", "★レイブンズ 24-18 タイタンズ", "★ペイトリオッツ 29-26 ビルズ", "★ベアーズ 23-12 ジェッツ", "★ジャガーズ 22-17 ベンガルズ", "★カウボーイズ 34-30 テキサンズ", "★ジャイアンツ 36-24 カージナルス", "★ラムズ 24-20 イーグルス", "★パッカーズ 17-14 バッカニアーズ", "★バイキングス 15-10 ドルフィンズ", "★チーフス 30-27 レイダース", "★シーホークス 30-23 チャージャーズ", "★49ers 24-14 ブロンコス", "★パンサーズ 32-26 ライオンズ", "★ファルコンズ 45-24 セインツ"], "5": ["★バッカニアーズ 24-16 カウボーイズ", "★ジャガーズ 19-17 イーグルス", "★パッカーズ 31-7 ベアーズ", "★ベンガルズ 31-24 ドルフィンズ", "★ペイトリオッツ 45-17 レイダース", "★バイキングス 23-13 セインツ", "★ジェッツ 17-12 ブラウンズ", "★スティーラーズ 34-22 コルツ", "★テキサンズ 26-3 タイタンズ", "コマンダーズ 27-27 ジャイアンツ（ひきわけ）", "★ブロンコス 23-17 チャージャーズ", "★ライオンズ 45-21 カージナルス", "★49ers 32-29 シーホークス", "★レイブンズ 30-23 ファルコンズ", "★ビルズ 37-34 ラムズ"], "6": ["★ブロンコス 17-14 シーホークス", "★テキサンズ 34-31 ジャガーズ", "★ベアーズ 31-23 ファルコンズ", "★ブラウンズ 13-10 レイブンズ", "★タイタンズ 26-20 コルツ", "★ペイトリオッツ 26-19 ジェッツ", "★セインツ 34-27 ジャイアンツ", "★パンサーズ 25-14 イーグルス", "★スティーラーズ 26-19 バッカニアーズ", "★カージナルス 18-16 ラムズ", "★チーフス 22-6 チャージャーズ", "★ビルズ 33-30 レイダース", "★パッカーズ 23-13 カウボーイズ", "★49ers 23-17 コマンダーズ"], "7": ["★ベアーズ 30-24 ペイトリオッツ", "★スティーラーズ 16-10 セインツ", "★ファルコンズ 29-20 49ers", "★ベンガルズ 35-13 レイブンズ", "★バッカニアーズ 43-13 パンサーズ", "★ジャイアンツ 27-21 テキサンズ", "★バイキングス 16-10 コルツ", "★ドルフィンズ 28-25 ジェッツ", "★ブラウンズ 27-24 タイタンズ", "★ブロンコス 30-16 カージナルス", "★ライオンズ 20-17 パッカーズ", "★ラムズ 35-21 レイダース", "★シーホークス 20-3 チーフス", "★カウボーイズ 38-21 イーグルス"], "8": ["★パッカーズ 27-19 パンサーズ", "★ビルズ 36-10 レイブンズ", "★ベンガルズ 43-36 タイタンズ", "★カージナルス 33-30 カウボーイズ", "★ライオンズ 19-15 バイキングス", "★ジャガーズ 42-7 コルツ", "★レイダース 38-33 ジェッツ", "★スティーラーズ 27-6 ブラウンズ", "★バッカニアーズ 16-0 ファルコンズ", "★ラムズ 24-9 チャージャーズ", "★ブロンコス 28-24 チーフス", "★ペイトリオッツ 24-19 ドルフィンズ", "★コマンダーズ 27-10 イーグルス", "★ベアーズ 34-17 シーホークス"], "9": ["★ジャガーズ 33-10 レイブンズ", "★ベンガルズ 34-17 ファルコンズ", "★ブロンコス 26-21 パンサーズ", "★カウボーイズ 27-23 コルツ", "★チーフス 35-12 ジェッツ", "★ライオンズ 19-9 ドルフィンズ", "★セインツ 23-22 ブラウンズ", "★ジャイアンツ 19-11 イーグルス", "★ラムズ 20-13 コマンダーズ", "★テキサンズ 44-22 チャージャーズ", "★パッカーズ 45-27 ペイトリオッツ", "★シーホークス 17-3 カージナルス", "★49ers 38-17 レイダース", "★ベアーズ 27-24 バッカニアーズ", "★ビルズ 23-6 バイキングス"], "10": ["★コマンダーズ 24-21 ジャイアンツ", "★ライオンズ 35-10 ペイトリオッツ", "★チーフス 35-13 ファルコンズ", "★ブラウンズ 27-24 テキサンズ", "★バイキングス 30-10 パッカーズ", "★コルツ 24-22 ドルフィンズ", "★パンサーズ 20-17 セインツ", "★ビルズ 31-12 ジェッツ", "★ジャガーズ 40-23 タイタンズ", "★ラムズ 34-6 カージナルス", "★シーホークス 21-13 レイダース", "★49ers 46-40 カウボーイズ", "★ベンガルズ 38-18 スティーラーズ", "★チャージャーズ 23-20 レイブンズ"], "11": ["★テキサンズ 26-3 コルツ", "★ビルズ 26-9 ドルフィンズ", "★パンサーズ 35-33 レイブンズ", "★ベアーズ 21-13 セインツ", "★カウボーイズ 51-30 タイタンズ", "★ライオンズ 31-21 バッカニアーズ", "★チーフス 34-7 カージナルス", "★イーグルス 19-16 スティーラーズ", "★ジェッツ 27-24 チャージャーズ", "★ブロンコス 38-24 レイダース", "★ジャイアンツ 23-18 ジャガーズ", "★49ers 35-10 バイキングス", "★コマンダーズ 22-20 ベンガルズ"], "12": ["★ラムズ 26-13 パッカーズ", "★ベアーズ 39-35 ライオンズ", "★イーグルス 39-38 カウボーイズ", "★ビルズ 13-10 チーフス", "★スティーラーズ 27-5 ブロンコス", "★ベンガルズ 19-9 セインツ", "★テキサンズ 26-23 レイブンズ", "★ジャイアンツ 34-30 コルツ", "★ジャガーズ 37-20 タイタンズ", "★ジェッツ 23-12 ドルフィンズ", "★バイキングス 28-14 ファルコンズ", "★ペイトリオッツ 35-10 チャージャーズ", "★コマンダーズ 27-17 カージナルス", "★49ers 20-17 シーホークス", "★レイダース 16-13 ブラウンズ", "★パンサーズ 38-20 バッカニアーズ"]};
+  var weeks = Object.keys(RESULTS).map(Number).sort(function (a, b) { return a - b; });
+  var row = document.getElementById("week-row");
+  var list = document.getElementById("game-list");
+  var cur = weeks[weeks.length - 1];
+  function render() {
+    row.innerHTML = "";
+    weeks.forEach(function (w) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "week-btn" + (w === cur ? " sel" : "");
+      b.textContent = "Week " + w;
+      b.addEventListener("click", function () { cur = w; render(); });
+      row.appendChild(b);
+    });
+    list.innerHTML = "";
+    RESULTS[String(cur)].forEach(function (line) {
+      var d = document.createElement("div");
+      d.className = "game";
+      d.textContent = line;
+      list.appendChild(d);
+    });
+  }
+  render();
+})();
+</script>
+<script>
+/* ===== しゃしん はいけい：トップで選んだ月の写真を背景にする =====
+   選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
+   写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
+(function () {
+  "use strict";
+  try {
+    var MONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    var month = new Date().getMonth() + 1;
+    var mon = MONS[month - 1];
+    var PHOTO_KEY = "kidsdrills_bgphoto_v1";
+    var PV = "20261202-1";
+    function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
+    function choice() {
+      try {
+        var raw = localStorage.getItem(PHOTO_KEY);
+        if (raw) {
+          var o = JSON.parse(raw);
+          var n = o && o[String(month)];
+          if (typeof n === "number" && n >= 1 && n <= 5) return n;
+        }
+      } catch (e) {}
+      return 1;
+    }
+    var layer = document.getElementById("season-photo");
+    if (!layer) return;
+    var url = photoUrl(choice());
+    var img = new Image();
+    img.onload = function () {
+      layer.style.backgroundImage = 'url("' + url + '")';
+      layer.style.opacity = "1";
+    };
+    img.onerror = function () { layer.style.opacity = "0"; };
+    img.src = url;
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
