@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-10";
+  var SITE_VERSION = "20261201-11";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -4692,7 +4692,7 @@ if (gameKey === "sumo") {
 </script>
 
 <script>
-/* ===== 都道府県パズル（20261201-10） =====
+/* ===== 都道府県パズル（20261201-11） =====
    地図データは pref-data.js の PREF_MAP を共用。地方ごとに、県の形ピースを
    ドラッグして地図にはめる。ピース中心が正解位置の近くで離れたら吸着する。 */
 if (gameKey === "prefpuzzle") {
@@ -4928,9 +4928,9 @@ if (gameKey === "prefpuzzle") {
 <a id="float-back" href="play.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261201-10）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-11）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-10";
+  var MY_VERSION = "20261201-11";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -5009,7 +5009,7 @@ if (gameKey === "prefpuzzle") {
 </script>
 
 <script>
-/* ===== 1日の あそび時間 上限（20261201-10）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+/* ===== 1日の あそび時間 上限（20261201-11）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
    累積は「実際にプレイした時間」：遊びタイマー（kidsdrills_playtimer_v1）が作動している間の経過時間だけを加算する。
    PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
 var PT_KEY = "kidsdrills_playtime_v1";
