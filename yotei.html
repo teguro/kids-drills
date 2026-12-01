@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-3";
+  var SITE_VERSION = "20261201-4";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -62,42 +62,10 @@
   .toshi-big { font-size: 34px; font-weight: bold; color: #22703f; line-height: 1.3; margin: 6px 0; }
   .toshi-sub { font-size: 17px; color: #7a6a53; margin: 0; }
   .toshi-note { font-size: 13px; color: #a08b6d; margin: 8px 0 0; }
-  /* 天気 */
-  .wx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .wx-box { background: #eef7ff; border-radius: 16px; padding: 14px 8px; text-align: center; }
-  .wx-day { font-size: 17px; font-weight: bold; color: #2b6cb0; }
-  .wx-icon { font-size: 52px; line-height: 1.2; }
-  .wx-word { font-size: 21px; font-weight: bold; }
-  .wx-temp { font-size: 18px; margin-top: 4px; }
-  .wx-temp .hi { color: #d64545; font-weight: bold; }
-  .wx-temp .lo { color: #2b6cb0; font-weight: bold; }
-  .wx-pop { font-size: 15px; color: #4a6b8a; margin-top: 2px; }
-  .wx-err { text-align: center; font-size: 16px; color: #999; padding: 10px 0; }
   /* 上メニュー */
   .top-nav { display: flex; gap: 8px; margin-bottom: 14px; }
   .nav-btn { flex: 1; text-align: center; background: rgba(255,255,255,.94); border-radius: 999px; padding: 13px 4px; font-size: 18px; font-weight: bold; color: #2b6cb0; text-decoration: none; box-shadow: 0 3px 0 rgba(0,0,0,.14); white-space: nowrap; }
   .nav-btn.nav-home { color: #22703f; }
-  /* 天気（Yahoo!天気風） */
-  .wx-place { font-size: 24px; font-weight: bold; color: #2b6cb0; margin: 0 0 10px; }
-  .wx-search { display: flex; gap: 8px; margin-bottom: 8px; }
-  .wx-search input { flex: 1; min-width: 0; font-family: inherit; font-size: 17px; padding: 11px; border: 2px solid #bcd8f0; border-radius: 12px; background: #fff; }
-  .wx-search button { border: none; border-radius: 12px; background: #2b6cb0; color: #fff; font-family: inherit; font-size: 18px; font-weight: bold; padding: 11px 18px; cursor: pointer; white-space: nowrap; }
-  .wx-cand { display: block; width: 100%; text-align: left; background: #eef7ff; border: 2px solid #bcd8f0; border-radius: 12px; font-family: inherit; font-size: 18px; font-weight: bold; color: #2b6cb0; padding: 11px 12px; margin-bottom: 6px; cursor: pointer; }
-  .wx-cand-none { font-size: 15px; color: #999; margin: 4px 0 8px; }
-  .wx-reset { display: block; width: 100%; border: 2px solid #2e9e5b; background: #eafaf0; color: #22703f; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: bold; padding: 10px; margin-bottom: 12px; cursor: pointer; }
-  .wx-sub-title { font-size: 17px; font-weight: bold; color: #5a4632; margin: 16px 0 8px; }
-  .wx-hbands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .wx-hb { background: #eef7ff; border-radius: 12px; padding: 8px 2px; text-align: center; }
-  .wx-hb-t { font-size: 13px; font-weight: bold; color: #4a6b8a; }
-  .wx-hb-p { font-size: 19px; font-weight: bold; color: #2b6cb0; }
-  .wx-week { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-  .wx-wd { flex: 0 0 auto; width: 70px; background: #f2f9ff; border-radius: 12px; padding: 8px 2px; text-align: center; }
-  .wx-wd-d { font-size: 12px; font-weight: bold; color: #4a6b8a; }
-  .wx-wd-i { font-size: 30px; line-height: 1.3; }
-  .wx-wd-t { font-size: 14px; font-weight: bold; }
-  .wx-wd-t .hi { color: #d64545; }
-  .wx-wd-t .lo { color: #2b6cb0; }
-  .wx-wd-p { font-size: 13px; color: #4a6b8a; }
   /* 予定 */
   .ev-day { font-size: 19px; font-weight: bold; color: #5a4632; margin: 14px 0 8px; }
   .ev-day:first-of-type { margin-top: 0; }
@@ -108,6 +76,26 @@
   .ev-who { font-size: 13px; font-weight: bold; color: #fff; background: #93c94e; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
   .ev-who.toshi { background: #2e9e5b; }
   .ev-none { text-align: center; font-size: 17px; color: #999; background: #f7f7f7; border-radius: 12px; padding: 16px; }
+  /* ひょうじ きりかえ */
+  .view-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .view-tab { flex: 1; font-family: inherit; font-size: 18px; font-weight: bold; padding: 12px 4px; border-radius: 999px; border: 2px solid #2f8fd0; background: rgba(255,255,255,.94); color: #2f8fd0; cursor: pointer; }
+  .view-tab.active { background: #2f8fd0; color: #fff; }
+  /* つきの よてい（日曜日始まり） */
+  .mon-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .mon-title { flex: 1; text-align: center; font-size: 22px; font-weight: bold; color: #5a4632; margin: 0; }
+  .mon-nav { font-family: inherit; font-size: 15px; font-weight: bold; border: 2px solid #bcd8f0; background: #eef7ff; color: #2b6cb0; border-radius: 999px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+  .mon-dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 13px; font-weight: bold; color: #4a6b8a; margin-bottom: 4px; }
+  .mon-dow .sun { color: #d64545; }
+  .mon-dow .sat { color: #2b6cb0; }
+  .mon-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .mon-cell { min-height: 62px; background: #f7fbff; border: 2px solid transparent; border-radius: 10px; padding: 3px; cursor: pointer; overflow: hidden; }
+  .mon-cell.empty { background: transparent; cursor: default; }
+  .mon-cell.today { border-color: #f07d1a; }
+  .mon-cell.sel { background: #fdf6d8; border-color: #2f8fd0; }
+  .mon-d { font-size: 14px; font-weight: bold; color: #333; }
+  .mon-d.sun { color: #d64545; }
+  .mon-ev { font-size: 10px; line-height: 1.25; color: #2b6cb0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mon-more { font-size: 10px; color: #999; }
   .hidden { display: none; }
 </style>
 </head>
@@ -117,8 +105,7 @@
 <div class="wrap">
   <nav class="top-nav">
     <a class="nav-btn nav-home" href="index.html">🏠 トップへ もどる</a>
-    <a class="nav-btn" href="#wx-card">☀️ おてんき</a>
-    <a class="nav-btn" href="#ev-card">🗓️ よてい</a>
+    <a class="nav-btn" href="tenki.html">🌤️ おてんき</a>
   </nav>
   <h1>📅 きょうの よてい</h1>
   <p class="today-line" id="today-line"></p>
@@ -131,22 +118,10 @@
     <p class="toshi-note hidden" id="toshi-note">※ よていが よめなかったので、へいじつの ルールで だしてるよ</p>
   </div>
 
-  <!-- おてんき -->
-  <div class="card" id="wx-card">
-    <p class="card-title">☀️ おてんき</p>
-    <p class="wx-place" id="wx-place">📍 静岡市葵区</p>
-    <div class="wx-search">
-      <input id="wx-q" type="text" placeholder="ちめい（れい：藤枝市）" autocomplete="off">
-      <button id="wx-search-btn" type="button">さがす</button>
-    </div>
-    <div id="wx-cands"></div>
-    <button id="wx-reset" type="button" class="wx-reset hidden">🏠 静岡市葵区に もどす</button>
-    <div class="wx-row" id="wx-row">
-      <div class="wx-box"><div class="wx-day">きょう</div><div class="wx-err">よみこみちゅう…</div></div>
-      <div class="wx-box"><div class="wx-day">あした</div><div class="wx-err">よみこみちゅう…</div></div>
-    </div>
-    <div id="wx-hourly"></div>
-    <div id="wx-week"></div>
+  <!-- ひょうじ きりかえ -->
+  <div class="view-tabs">
+    <button type="button" class="view-tab active" id="tab-days">きょう・あした</button>
+    <button type="button" class="view-tab" id="tab-month">つきの よてい</button>
   </div>
 
   <!-- よてい -->
@@ -156,6 +131,18 @@
       <p class="ev-none">よみこみちゅう…</p>
     </div>
   </div>
+
+  <!-- つきの よてい -->
+  <div class="card hidden" id="month-card">
+    <div class="mon-head">
+      <button type="button" class="mon-nav" id="mon-prev">〈 まえ</button>
+      <p class="mon-title" id="mon-title"></p>
+      <button type="button" class="mon-nav" id="mon-next">つぎ 〉</button>
+    </div>
+    <div class="mon-dow"><span class="sun">にち</span><span>げつ</span><span>か</span><span>すい</span><span>もく</span><span>きん</span><span class="sat">ど</span></div>
+    <div class="mon-grid" id="mon-grid"></div>
+    <div id="mon-detail"></div>
+  </div>
 </div>
 
 <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
@@ -163,12 +150,12 @@
 <script>
 'use strict';
 /* ============================================================
-   きょうのよてい（20261201-3 新規）
-   - 天気：Open-Meteo（キー不要・クライアント完結）既定は静岡市葵区、
-     フリーワード検索で地点の切り替え可（選択は端末保存）
-   - 予定：Apps Script の action=yotei（サーバー側は別途デプロイ。
-     未デプロイ／取得失敗のときは予定欄だけ「じゅんびちゅう」表示にし、
-     としくん判定は曜日・祝日ルールだけで暫定表示する）
+   きょうのよてい（20261201-4 で天気を tenki.html に分離し、月ビューを追加）
+   - 予定：Apps Script の action=yotei（今日・明日）と
+     action=yotei_month&ym=YYYY-MM（月カレンダー）。
+     取得失敗のときは対象ビューだけ「じゅんびちゅう」表示にし、
+     としくん判定は曜日・祝日ルールだけで暫定表示する
+   - 月カレンダーは日曜日始まり（冷蔵庫のカレンダーに合わせる）
    ============================================================ */
 var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyurtmUMcRCv2MmyBu96IlMEbBIpReYApm1QwtaI52hEh1JWn_fK4BrMhHgDkhszmZIBg/exec';
 
@@ -259,157 +246,6 @@ function judgeToshi(events, loaded) {
   if (!loaded) $('toshi-note').classList.remove('hidden');
 }
 
-/* ---------- 天気（Open-Meteo・Yahoo!天気風レイアウト） ----------
-   既定の地点は静岡市葵区。フリーワード検索（Geocoding API）で
-   ほかの地点にも切り替えでき、選んだ地点は端末に保存する。 */
-var WXMAP = {
-  0: ['☀️', 'はれ'], 1: ['🌤️', 'はれ'], 2: ['⛅', 'はれ ときどき くもり'], 3: ['☁️', 'くもり'],
-  45: ['🌫️', 'きり'], 48: ['🌫️', 'きり'],
-  51: ['🌦️', 'あめ（すこし）'], 53: ['🌦️', 'あめ（すこし）'], 55: ['🌦️', 'あめ（すこし）'],
-  56: ['🌦️', 'あめ'], 57: ['🌦️', 'あめ'],
-  61: ['🌧️', 'あめ'], 63: ['🌧️', 'あめ'], 65: ['🌧️', 'あめ（つよい）'],
-  66: ['🌧️', 'あめ'], 67: ['🌧️', 'あめ'],
-  71: ['❄️', 'ゆき'], 73: ['❄️', 'ゆき'], 75: ['❄️', 'ゆき'], 77: ['❄️', 'ゆき'],
-  80: ['🌦️', 'にわかあめ'], 81: ['🌦️', 'にわかあめ'], 82: ['🌧️', 'あめ（つよい）'],
-  85: ['❄️', 'ゆき'], 86: ['❄️', 'ゆき'],
-  95: ['⛈️', 'あめと かみなり'], 96: ['⛈️', 'あめと かみなり'], 99: ['⛈️', 'あめと かみなり']
-};
-var WX_DEFAULT_PLACE = { name: '静岡市葵区', lat: 34.9756, lon: 138.3828 };
-var WX_PLACE_KEY = 'kidsdrills_wxplace_v1';
-function wxSavedPlace() {
-  try {
-    var o = JSON.parse(localStorage.getItem(WX_PLACE_KEY) || 'null');
-    if (o && o.name && isFinite(Number(o.lat)) && isFinite(Number(o.lon))) {
-      return { name: String(o.name), lat: Number(o.lat), lon: Number(o.lon) };
-    }
-  } catch (e) {}
-  return { name: WX_DEFAULT_PLACE.name, lat: WX_DEFAULT_PLACE.lat, lon: WX_DEFAULT_PLACE.lon };
-}
-function wxDayLabel(dstr, idx) {
-  var md = Number(dstr.slice(5, 7)) + '/' + Number(dstr.slice(8, 10));
-  if (idx === 0) return 'きょう（' + md + '）';
-  if (idx === 1) return 'あした（' + md + '）';
-  var p = dstr.split('-');
-  var wd = DOW[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()];
-  return md + '（' + wd + '）';
-}
-function wxBigBox(dstr, daily, idx) {
-  var code = daily.weather_code[idx];
-  var w = WXMAP[code] || ['🌈', 'おてんき'];
-  var hi = Math.round(daily.temperature_2m_max[idx]);
-  var lo = Math.round(daily.temperature_2m_min[idx]);
-  var pop = daily.precipitation_probability_max ? daily.precipitation_probability_max[idx] : null;
-  var html = '<div class="wx-box"><div class="wx-day">' + wxDayLabel(dstr, idx) + '</div>' +
-    '<div class="wx-icon">' + w[0] + '</div><div class="wx-word">' + w[1] + '</div>' +
-    '<div class="wx-temp"><span class="hi">' + hi + '℃</span> / <span class="lo">' + lo + '℃</span></div>';
-  if (pop !== null && pop !== undefined) html += '<div class="wx-pop">あめの かくりつ ' + Math.round(pop) + '%</div>';
-  return html + '</div>';
-}
-/* きょうの降水確率を時間帯別（0-6／6-12／12-18／18-24時）に集計。
-   hourly は地点の現地時間で先頭が きょう 0時（timezone=auto）。帯ごとの最大値を出す。 */
-function wxHourlyBands(hourly) {
-  if (!hourly || !hourly.precipitation_probability) return '';
-  var probs = hourly.precipitation_probability;
-  var bands = [[0, 6, '0〜6じ'], [6, 12, '6〜12じ'], [12, 18, '12〜18じ'], [18, 24, '18〜24じ']];
-  var cells = '', any = false;
-  for (var b = 0; b < bands.length; b++) {
-    var mx = null;
-    for (var h = bands[b][0]; h < bands[b][1]; h++) {
-      var v = probs[h];
-      if (v === null || v === undefined) continue;
-      any = true;
-      if (mx === null || v > mx) mx = v;
-    }
-    cells += '<div class="wx-hb"><div class="wx-hb-t">' + bands[b][2] + '</div>' +
-      '<div class="wx-hb-p">' + (mx === null ? '—' : Math.round(mx) + '%') + '</div></div>';
-  }
-  if (!any) return '';
-  return '<p class="wx-sub-title">💧 きょうの あめの かくりつ</p><div class="wx-hbands">' + cells + '</div>';
-}
-function wxWeek(daily) {
-  var html = '<p class="wx-sub-title">📅 しゅうかん よほう</p><div class="wx-week">';
-  for (var i = 0; i < daily.time.length; i++) {
-    var w = WXMAP[daily.weather_code[i]] || ['🌈', ''];
-    var pop = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
-    html += '<div class="wx-wd"><div class="wx-wd-d">' + wxDayLabel(daily.time[i], i) + '</div>' +
-      '<div class="wx-wd-i">' + w[0] + '</div>' +
-      '<div class="wx-wd-t"><span class="hi">' + Math.round(daily.temperature_2m_max[i]) + '°</span> ' +
-      '<span class="lo">' + Math.round(daily.temperature_2m_min[i]) + '°</span></div>' +
-      '<div class="wx-wd-p">' + (pop === null || pop === undefined ? '—' : '💧' + Math.round(pop) + '%') + '</div></div>';
-  }
-  return html + '</div>';
-}
-function loadWeather(place) {
-  $('wx-place').textContent = '📍 ' + place.name;
-  var isDefault = place.lat === WX_DEFAULT_PLACE.lat && place.lon === WX_DEFAULT_PLACE.lon;
-  $('wx-reset').classList.toggle('hidden', isDefault);
-  $('wx-row').innerHTML = '<div class="wx-box"><div class="wx-day">きょう</div><div class="wx-err">よみこみちゅう…</div></div>' +
-    '<div class="wx-box"><div class="wx-day">あした</div><div class="wx-err">よみこみちゅう…</div></div>';
-  $('wx-hourly').innerHTML = '';
-  $('wx-week').innerHTML = '';
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat + '&longitude=' + place.lon +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-    '&hourly=precipitation_probability&timezone=auto&forecast_days=7';
-  fetch(url)
-    .then(function (r) { return r.json(); })
-    .then(function (j) {
-      var daily = j && j.daily;
-      if (!daily || !daily.time || daily.time.length < 2) throw new Error('no daily');
-      $('wx-row').innerHTML = wxBigBox(daily.time[0], daily, 0) + wxBigBox(daily.time[1], daily, 1);
-      $('wx-hourly').innerHTML = wxHourlyBands(j.hourly);
-      $('wx-week').innerHTML = wxWeek(daily);
-    })
-    .catch(function () {
-      $('wx-row').innerHTML = '<div class="wx-box"><div class="wx-err">おてんきが よめなかったよ</div></div>' +
-        '<div class="wx-box"><div class="wx-err">おてんきが よめなかったよ</div></div>';
-      $('wx-hourly').innerHTML = '';
-      $('wx-week').innerHTML = '';
-    });
-}
-/* フリーワードで地点をさがす（Open-Meteo Geocoding API） */
-function wxSearch() {
-  var q = $('wx-q').value.replace(/^\s+|\s+$/g, '');
-  var box = $('wx-cands');
-  if (!q) { box.innerHTML = ''; return; }
-  box.innerHTML = '<p class="wx-cand-none">さがしちゅう…</p>';
-  fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=5&language=ja&format=json')
-    .then(function (r) { return r.json(); })
-    .then(function (j) {
-      var res = (j && j.results) || [];
-      if (!res.length) {
-        box.innerHTML = '<p class="wx-cand-none">みつからなかったよ。「藤枝市」みたいに いれてみてね</p>';
-        return;
-      }
-      box.innerHTML = '';
-      res.forEach(function (r) {
-        var label = String(r.name || '') + (r.admin1 ? '（' + r.admin1 + '）' : '');
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'wx-cand';
-        btn.textContent = '📍 ' + label;
-        btn.addEventListener('click', function () {
-          var place = { name: label, lat: r.latitude, lon: r.longitude };
-          try { localStorage.setItem(WX_PLACE_KEY, JSON.stringify(place)); } catch (e) {}
-          box.innerHTML = '';
-          $('wx-q').value = '';
-          loadWeather(place);
-        });
-        box.appendChild(btn);
-      });
-    })
-    .catch(function () {
-      box.innerHTML = '<p class="wx-cand-none">さがせなかったよ</p>';
-    });
-}
-$('wx-search-btn').addEventListener('click', wxSearch);
-$('wx-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') wxSearch(); });
-$('wx-reset').addEventListener('click', function () {
-  try { localStorage.removeItem(WX_PLACE_KEY); } catch (e) {}
-  $('wx-cands').innerHTML = '';
-  loadWeather({ name: WX_DEFAULT_PLACE.name, lat: WX_DEFAULT_PLACE.lat, lon: WX_DEFAULT_PLACE.lon });
-});
-loadWeather(wxSavedPlace());
-
 /* ---------- 予定（Apps Script action=yotei） ---------- */
 function fmtTime(v) {
   if (!v) return '';
@@ -475,11 +311,117 @@ function renderEvents(events) {
       judgeToshi(null, false);
     });
 })();
+/* ---------- つきの よてい（月カレンダー・日曜日始まり） ----------
+   週の始まりは日曜日（冷蔵庫に貼ってあるカレンダーに合わせる）。
+   データは Apps Script の action=yotei_month&ym=YYYY-MM で取得する想定で、
+   レスポンス形式は action=yotei と同じ {events:[{date,title,start,end,who}]}。
+   サーバー側は未実装のため、取得失敗時は月ビューだけ
+   「よていは まだ じゅんびちゅう」表示にする（きょう・あした表示は従来どおり動く）。 */
+var monCur = { y: todayD.getFullYear(), m: todayD.getMonth() + 1 };
+var monEvents = null;   /* 表示中の月の events（未取得・取得失敗時は null） */
+var monLoadedYm = '';   /* 取得済みの年月（YYYY-MM） */
+var monSel = TODAY;     /* 選択中の日（YYYY-MM-DD） */
+function ymStr(y, m) { return y + '-' + pad2(m); }
+function showView(which) {
+  var days = which === 'days';
+  $('ev-card').classList.toggle('hidden', !days);
+  $('month-card').classList.toggle('hidden', days);
+  $('tab-days').classList.toggle('active', days);
+  $('tab-month').classList.toggle('active', !days);
+  if (!days) loadMonth();
+}
+$('tab-days').addEventListener('click', function () { showView('days'); });
+$('tab-month').addEventListener('click', function () { showView('month'); });
+function renderMonthDetail() {
+  var box = $('mon-detail');
+  if (!monEvents) { box.innerHTML = ''; return; }
+  var rows = [];
+  monEvents.forEach(function (ev) { if (ev && ev.date === monSel) rows.push(evRow(ev)); });
+  rows.sort(function (a, b) { return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0); });
+  var p = monSel.split('-');
+  var wd = DOW[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()];
+  var html = '<p class="ev-day">' + Number(p[1]) + 'がつ ' + Number(p[2]) + 'にち（' + wd + 'ようび）の よてい</p>';
+  if (rows.length) rows.forEach(function (r) { html += r.html; });
+  else html += '<p class="ev-none">よていは ないよ</p>';
+  box.innerHTML = html;
+}
+function renderMonth() {
+  var y = monCur.y, m = monCur.m;
+  $('mon-title').textContent = y + 'ねん ' + m + 'がつ';
+  var grid = $('mon-grid');
+  if (!monEvents) {
+    grid.innerHTML = '<p class="ev-none" style="grid-column:1/-1;">よていは まだ じゅんびちゅう</p>';
+    $('mon-detail').innerHTML = '';
+    return;
+  }
+  var byDate = {};
+  monEvents.forEach(function (ev) {
+    if (!ev || !ev.date) return;
+    (byDate[ev.date] = byDate[ev.date] || []).push(ev);
+  });
+  var firstDow = new Date(y, m - 1, 1).getDay(); /* 0=日曜日 → その分だけ空セル（日曜日始まり） */
+  var daysInMonth = new Date(y, m, 0).getDate();
+  var html = '';
+  var i, d;
+  for (i = 0; i < firstDow; i++) html += '<div class="mon-cell empty"></div>';
+  for (d = 1; d <= daysInMonth; d++) {
+    var ds = ymStr(y, m) + '-' + pad2(d);
+    var dow = new Date(y, m - 1, d).getDay();
+    var evs = byDate[ds] || [];
+    var cls = 'mon-cell' + (ds === TODAY ? ' today' : '') + (ds === monSel ? ' sel' : '');
+    html += '<div class="' + cls + '" data-date="' + ds + '"><div class="mon-d' + (dow === 0 ? ' sun' : '') + '">' + d + '</div>';
+    for (i = 0; i < evs.length && i < 2; i++) html += '<div class="mon-ev">' + esc(evs[i].title || 'よてい') + '</div>';
+    if (evs.length > 2) html += '<div class="mon-more">ほか ' + (evs.length - 2) + 'けん</div>';
+    html += '</div>';
+  }
+  grid.innerHTML = html;
+  var cells = grid.querySelectorAll('.mon-cell[data-date]');
+  for (i = 0; i < cells.length; i++) {
+    cells[i].addEventListener('click', function () {
+      monSel = this.getAttribute('data-date');
+      renderMonth();
+    });
+  }
+  renderMonthDetail();
+}
+function loadMonth() {
+  var ym = ymStr(monCur.y, monCur.m);
+  if (monLoadedYm === ym && monEvents) { renderMonth(); return; }
+  monEvents = null;
+  $('mon-title').textContent = monCur.y + 'ねん ' + monCur.m + 'がつ';
+  $('mon-grid').innerHTML = '<p class="ev-none" style="grid-column:1/-1;">よみこみちゅう…</p>';
+  $('mon-detail').innerHTML = '';
+  fetch(ENDPOINT + '?action=yotei_month&ym=' + encodeURIComponent(ym), { method: 'GET' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var events = data && data.events;
+      if (!events || Object.prototype.toString.call(events) !== '[object Array]') throw new Error('no events');
+      monLoadedYm = ym;
+      monEvents = events;
+      if (monSel.slice(0, 7) !== ym) {
+        monSel = (ym === ymStr(todayD.getFullYear(), todayD.getMonth() + 1)) ? TODAY : ym + '-01';
+      }
+      renderMonth();
+    })
+    .catch(function () {
+      monEvents = null;
+      renderMonth();
+    });
+}
+$('mon-prev').addEventListener('click', function () {
+  monCur.m--; if (monCur.m < 1) { monCur.m = 12; monCur.y--; }
+  loadMonth();
+});
+$('mon-next').addEventListener('click', function () {
+  monCur.m++; if (monCur.m > 12) { monCur.m = 1; monCur.y++; }
+  loadMonth();
+});
+
 </script>
 <script>
-/* ===== さいしん化（20261201-3）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-4）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-3";
+  var MY_VERSION = "20261201-4";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -537,7 +479,7 @@ function renderEvents(events) {
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-3）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261201-4）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -674,7 +616,7 @@ function renderEvents(events) {
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-3）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261201-4）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -684,7 +626,7 @@ function renderEvents(events) {
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-3";
+    var PV = "20261201-4";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {
