@@ -55,7 +55,7 @@
   a.menu-btn.m-books { background: linear-gradient(180deg, #38b2a6, #1f8a80); }               /* どくしょ（本の緑青） */
   a.menu-btn.m-play { background: linear-gradient(180deg, #a55eea, #8e44ad); }                /* あそびコーナー（紫） */
   a.menu-btn.m-help { background: linear-gradient(180deg, #e05252, #c22e2e); border: 3px solid #f5d67b; }          /* アカショウビン＋金枠 */
-  /* ---- メニュー2段組み（20261202-1）：こまったときだけ全幅のまま ---- */
+  /* ---- メニュー2段組み（20261202-2）：こまったときだけ全幅のまま ---- */
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .menu-grid a.menu-btn { margin-top: 0; padding: 16px 6px; font-size: 20px; }
   .menu-grid a.menu-btn .small { font-size: 12px; }
@@ -82,7 +82,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261202-1";
+  var SITE_VERSION = "20261202-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -509,9 +509,9 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== さいしん化（20261202-1）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261202-2）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261202-1";
+  var MY_VERSION = "20261202-2";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -569,7 +569,7 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261202-1）：月ごとに粒子とラベルを自動で切り替える =====
+/* ===== 季節レイヤー（20261202-2）：月ごとに粒子とラベルを自動で切り替える =====
    写真背景の上に粒子と季節ラベルだけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -712,7 +712,7 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261202-1）：月ごとの写真テーマをボタンで切り替える =====
+/* ===== しゃしん はいけい（20261202-2）：月ごとの写真テーマをボタンで切り替える =====
    背景は常に写真。選んだ写真は月ごとに端末へ保存する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -722,7 +722,7 @@ function sendTadaima(pin) {
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261202-1";
+    var PV = "20261202-2";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
 
     function loadChoices() {

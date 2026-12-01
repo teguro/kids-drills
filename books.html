@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261202-1";
+  var SITE_VERSION = "20261202-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -105,6 +105,14 @@
   .finish-btn { display: block; width: 100%; margin-top: 14px; font-family: inherit; font-size: 23px; font-weight: bold; padding: 18px 10px; border: none; border-radius: 16px; background: linear-gradient(180deg, #38b2a6, #1f8a80); color: #fff; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.18); touch-action: manipulation; }
   .finish-btn:active { transform: translateY(3px); box-shadow: none; }
   .read-msg { min-height: 28px; text-align: center; font-size: 19px; font-weight: bold; color: #2e7d32; margin: 14px 0 0; line-height: 1.5; }
+
+  /* ---- 読書画面内の きろくパネル（20261202-2） ---- */
+  .read-log { background: #fff; border: 3px solid #bfe3c8; border-radius: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.08); padding: 16px; margin-top: 16px; }
+  .read-log-head { font-size: 21px; font-weight: bold; color: #14665c; margin-bottom: 6px; }
+  .read-log-info { font-size: 17px; font-weight: bold; color: #2e7d32; margin: 0 0 6px; line-height: 1.55; }
+  .read-log label { display: block; font-size: 15px; font-weight: bold; color: #777; margin: 10px 0 4px; }
+  .read-log input { width: 100%; font-family: inherit; font-size: 19px; padding: 12px; border: 2.5px solid #ddd; border-radius: 12px; }
+  .read-log-msg { min-height: 24px; text-align: center; font-size: 16px; font-weight: bold; color: #2e7d32; margin: 10px 0 0; }
 
   /* ---- 読書のきろく ---- */
   .log-box { background: #fff; border-radius: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.08); padding: 16px; margin-top: 12px; }
@@ -224,6 +232,14 @@
     </div>
     <button class="finish-btn" id="btn-finish" type="button">よみおわった！</button>
     <p class="read-msg" id="read-msg"></p>
+    <div class="read-log hidden" id="read-log">
+      <div class="read-log-head">📝 よんだ本の きろく</div>
+      <p class="read-log-info" id="read-log-info"></p>
+      <label for="read-log-comment">ひとこと かんそう</label>
+      <input id="read-log-comment" type="text" placeholder="れい：おにたいじが かっこよかった">
+      <button class="log-add" id="read-log-save" type="button">かんそうを きろくする</button>
+      <p class="read-log-msg" id="read-log-msg"></p>
+    </div>
     <div class="nav-row">
       <button class="nav-btn" id="btn-back-bottom" type="button">← ほんだなに もどる</button>
     </div>
@@ -440,13 +456,37 @@ function addLog(title, comment, author) {
   a.push({ player: currentPlayer, title: title, author: author || "", comment: comment || "", date: todayStr() });
   saveLog(a);
 }
+/* この本の きろくが すでに あるか（現在のプレイヤー分・タイトル一致、
+   著者は きろく側に あるときだけ 照合。読書マラソンの 照合と 同じ流儀）。
+   あれば その インデックス、なければ -1 を返す */
+function findBookLogEntry(book) {
+  var a = loadLog();
+  for (var i = a.length - 1; i >= 0; i--) {
+    var e = a[i];
+    if (e.player === currentPlayer && e.title === book.title && (!e.author || e.author === book.author)) return i;
+  }
+  return -1;
+}
+/* 読書画面内の きろくパネル：きろくが ある本だけ 表示する（20261202-2） */
+function renderReadLog() {
+  var panel = $("read-log");
+  if (!panel) return;
+  if (!curBook) { panel.classList.add("hidden"); return; }
+  var idx = findBookLogEntry(curBook);
+  if (idx < 0) { panel.classList.add("hidden"); return; }
+  var e = loadLog()[idx];
+  panel.classList.remove("hidden");
+  $("read-log-info").textContent = "✅ 「" + e.title + "」は " + e.date + " に きろくしてあるよ";
+  $("read-log-comment").value = e.comment || "";
+  $("read-log-msg").textContent = "";
+}
 
 /* ---------- 本棚 ---------- */
 function bookById(id) {
   for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
 }
-/* ---------- 文字数と 読む時間の めやす（20261202-1） ----------
+/* ---------- 文字数と 読む時間の めやす（20261202-2） ----------
    本文（タグと ふりがなを のぞいた 実際に読む文字）を 数えて、
    棚ごとに ちがう 読む速さで 時間に 換算する。
    むかしばなし 150字／分（★）／ せかい 200字／分（★★）／
@@ -501,7 +541,7 @@ function sizeLabel(book) {
   return "ぜんぶで" + fmtChars(n) + " ・ よむのに" + fmtReadTime(n, bookSpeed(book));
 }
 
-/* ---------- 読書マラソン（20261202-1） ----------
+/* ---------- 読書マラソン（20261202-2） ----------
    よんだ文字数の 合計が「きょり」になる すごろく。
    - 読了した本（きろくに ある本）は 本の全文字数
    - 読みかけの本は 読み終わったパート分の文字数
@@ -722,6 +762,7 @@ function showPart() {
     btn.textContent = "このパートを よみおわった！";
   }
   $("read-msg").textContent = "";
+  renderReadLog();
   window.scrollTo(0, 0);
 }
 function finishPart() {
@@ -730,11 +771,12 @@ function finishPart() {
   var fin = finishedCount(b);
   if (curPart + 1 > fin) setFinished(b, curPart + 1);
   if (curPart >= b.parts.length - 1) {
-    addLog(b.title, "", b.author);
+    if (findBookLogEntry(b) < 0) addLog(b.title, "", b.author);
     $("read-msg").textContent = "🎉 「" + b.title + "」を よみおわったね！ きろくに 入れたよ";
     $("btn-finish").textContent = "🎉 よみおわった！";
     renderShelf();
     renderLog();
+    renderReadLog();
   } else {
     curPart += 1;
     showPart();
@@ -791,6 +833,18 @@ $("btn-next").addEventListener("click", function () {
   if (curBook && curPart < curBook.parts.length - 1) { curPart += 1; showPart(); }
 });
 $("btn-finish").addEventListener("click", finishPart);
+$("read-log-save").addEventListener("click", function () {
+  if (!curBook) return;
+  var idx = findBookLogEntry(curBook);
+  if (idx < 0) { addLog(curBook.title, "", curBook.author); idx = findBookLogEntry(curBook); }
+  if (idx < 0) return;
+  var a = loadLog();
+  a[idx].comment = $("read-log-comment").value.trim();
+  saveLog(a);
+  renderLog();
+  renderReadLog();
+  $("read-log-msg").textContent = "かんそうを きろくしたよ！";
+});
 $("btn-back-top").addEventListener("click", backToShelf);
 $("btn-back-bottom").addEventListener("click", backToShelf);
 $("btn-marathon").addEventListener("click", openMarathon);
@@ -818,9 +872,9 @@ renderAll();
 </script>
 
 <script>
-/* ===== さいしん化（20261202-1）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261202-2）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261202-1";
+  var MY_VERSION = "20261202-2";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
