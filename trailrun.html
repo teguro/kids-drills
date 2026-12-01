@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-8";
+  var SITE_VERSION = "20261201-9";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -197,6 +197,16 @@ function seedEvents() {
         R('s4-fe26-t', 'tsuzumi', '小学1年', '4km', '', '', '伴走あり／エントリー済み（これから）')
       ])
     ]},
+    { id: 'ev-shizuoka', name: 'トレイルランナーズカップ 静岡', editions: [
+      E('e-shizuoka-2024', '2024-08-04', '', [
+        R('s4-sz24-s', 'soichiro', 'ショート3km 男子小学2年生', '3km', '0:24:03', '部門別7位', ''),
+        R('s4-sz24-t', 'tsuzumi', 'ショート3km 女子未就学児', '3km', '0:42:15', '部門別18位', '')
+      ]),
+      E('e-shizuoka-2025', '2025-08-03', '', [
+        R('s4-sz25-s', 'soichiro', 'ショート3km 男子小学3年生', '3km', '0:24:24', '部門別6位', ''),
+        R('s4-sz25-t', 'tsuzumi', 'ショート3km 女子未就学児', '3km', '0:41:26', '部門別8位', '')
+      ])
+    ]},
     { id: 'ev-mariko', name: '丸子アルプストレイルラン', editions: [
       E('e-mariko-2024', '2024-02-04', '', [
         R('s4-mk24-s', 'soichiro', 'キッズ（小学1年の部）', '2km', '0:20:53', '2位', '')
@@ -232,13 +242,13 @@ function seedEvents() {
     ]},
     { id: 'ev-takeda', name: 'YAMANASHI Jr TRAIL RUN in 武田の杜', editions: [
       E('e-takeda-2024', '2024-04-21', '第10回', [
-        R('s4-tk24-s', 'soichiro', '小学1〜3年生ペアの部', '', '', '', 'としくんとペア'),
-        R('s4-tk24-k', 'toshikun', '小学1〜3年生ペアの部', '', '', '', 'そういちろうとペア')
+        R('s4-tk24-s', 'soichiro', '小学2年生ペアの部', '2.4km', '0:19:45', '3位', '総合25位／としくんとペア'),
+        R('s4-tk24-k', 'toshikun', '小学2年生ペアの部', '2.4km', '0:19:45', '3位', '総合25位／そういちろうとペア')
       ])
     ]},
     { id: 'ev-azumino', name: 'トレイルランナーズカップ アルプスあづみの公園', editions: [
       E('e-azumino-2024', '2024-11-17', '', [
-        R('s4-az24-s', 'soichiro', '小学2年', '4km', '', '', '伴走あり')
+        R('s4-az24-s', 'soichiro', 'ショート4km 男子小学2年生', '4km', '0:24:46', '部門別6位', '伴走あり')
       ])
     ]},
     { id: 'ev-hakuba', name: '白馬国際クラシック', editions: [
@@ -493,9 +503,9 @@ $('add-btn').addEventListener('click', function () {
 render();
 </script>
 <script>
-/* ===== さいしん化（20261201-8）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-9）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-8";
+  var MY_VERSION = "20261201-9";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -553,7 +563,7 @@ render();
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-8）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261201-9）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -690,7 +700,7 @@ render();
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-8）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261201-9）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -700,7 +710,7 @@ render();
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-8";
+    var PV = "20261201-9";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {
