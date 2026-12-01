@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-7";
+  var SITE_VERSION = "20261201-8";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -142,7 +142,7 @@
    res = { id, player, shumoku, kyori, time, junni, memo }
    player = soichiro / tsuzumi / toshikun / mama
    種データは 2026-12-01 の調査（Gmail＋Strava＋公式リザルト＋ITRA）に基づく。
-   公式リザルトで確認できたタイム・順位は入力済み（FUJI100 Mini 両年、
+   公式リザルトで確認できたタイム・順位は入力済み（富士見高原 全4回、FUJI100 Mini 両年、
    丸子2024タイム、野沢温泉4100D 全員、白馬2024、ITRA 5件）。
    v3 以前に手で追加した記録（seed 以外の id）は大会名で照合して引き継ぐ。
    ============================================================ */
@@ -165,20 +165,21 @@ function seedEvents() {
   return [
     { id: 'ev-fujimi', name: 'NAGANO Jr TRAIL RUN in 富士見高原', editions: [
       E('e-fujimi-2023', '2023-09-24', '第8回', [
-        R('s4-fj23-s', 'soichiro', '小学1年生の部', '約5km', '', '', ''),
-        R('s4-fj23-t', 'tsuzumi', '未就学の部', '', '', '', '')
+        R('s4-fj23-s', 'soichiro', '小学1年生男子', '約5km', '0:51:30', '区分2位', '総合61位'),
+        R('s4-fj23-t', 'tsuzumi', '未就学児童女子4歳以下', '約1km', '0:20:54', '区分5位', '総合26位'),
+        R('s4-fj23-k', 'toshikun', '保護者男子', '約5km', '0:51:51', '区分10位', '総合62位')
       ]),
       E('e-fujimi-2024', '2024-09-22', '第9回', [
-        R('s4-fj24-s', 'soichiro', '小学2年生の部', '', '', '', ''),
-        R('s4-fj24-t', 'tsuzumi', '未就学ペアの部', '', '', '', '')
+        R('s4-fj24-s', 'soichiro', '小学2年生ペア男子', '約3km', '0:31:20', '区分1位', '総合13位'),
+        R('s4-fj24-t', 'tsuzumi', '未就学児童女子4歳以下', '約1km', '0:08:51', '区分1位', '総合7位')
       ]),
       E('e-fujimi-2025', '2025-09-07', '第10回', [
-        R('s4-fj25-s', 'soichiro', '小学3年生の部', '', '', '', ''),
-        R('s4-fj25-t', 'tsuzumi', '未就学の部', '', '', '', '保護者ペア')
+        R('s4-fj25-s', 'soichiro', '小学3年生男子', '約3km', '0:29:11', '区分1位', '総合1位（総合優勝）'),
+        R('s4-fj25-t', 'tsuzumi', '未就学児童女子5歳以上', '約1km', '0:06:49', '区分2位', '総合6位')
       ]),
       E('e-fujimi-2026', '2026-09-06', '第11回', [
-        R('s4-fj26-s', 'soichiro', '小学4年生の部', '', '', '', ''),
-        R('s4-fj26-t', 'tsuzumi', '小学1年生ペアの部', '', '', '優勝', '小1女子の部')
+        R('s4-fj26-s', 'soichiro', '小学4年生男子', '約5km', '0:35:57', '区分1位', '総合7位'),
+        R('s4-fj26-t', 'tsuzumi', '小学1年生ペア女子', '約3km', '0:35:04', '区分1位', '総合13位')
       ])
     ]},
     { id: 'ev-fujieda', name: 'トレイルランナーズカップ藤枝', editions: [
@@ -201,10 +202,10 @@ function seedEvents() {
         R('s4-mk24-s', 'soichiro', 'キッズ（小学1年の部）', '2km', '0:20:53', '2位', '')
       ]),
       E('e-mariko-2025', '2025-02-09', '', [
-        R('s4-mk25-s', 'soichiro', 'キッズ', '2km', '', '優勝', '')
+        R('s4-mk25-s', 'soichiro', 'キッズ小学2年', '2km', '0:17:16', '優勝', '')
       ]),
       E('e-mariko-2026', '2026-02-08', '', [
-        R('s4-mk26-s', 'soichiro', 'キッズ', '2km', '', '', '')
+        R('s4-mk26-s', 'soichiro', 'キッズ小学3年', '2km', '0:16:17', '2位', '')
       ]),
       E('e-mariko-2027', '2027-02-14', '', [
         R('s4-mk27-s', 'soichiro', 'キッズ', '2.4km', '', '', 'エントリー済み（これから）'),
@@ -305,18 +306,37 @@ function addResult(events, evName, date, res) {
   ed.results.push(res);
 }
 
+function mergeSeed(storeObj) {
+  var changed = false;
+  seedEvents().forEach(function (sev) {
+    var ev = null;
+    storeObj.events.forEach(function (e) { if (e.id === sev.id) ev = e; });
+    if (!ev) { storeObj.events.push(sev); changed = true; return; }
+    sev.editions.forEach(function (sed) {
+      var ed = null;
+      ev.editions.forEach(function (e) { if (e.id === sed.id) ed = e; });
+      if (!ed) { ev.editions.push(sed); changed = true; return; }
+      sed.results.forEach(function (sr) {
+        var r = null;
+        ed.results.forEach(function (x) { if (x.id === sr.id) r = x; });
+        if (!r) { ed.results.push(sr); changed = true; return; }
+        ['player', 'shumoku', 'kyori', 'time', 'junni', 'memo'].forEach(function (k) {
+          if (r[k] !== sr[k]) { r[k] = sr[k]; changed = true; }
+        });
+      });
+    });
+  });
+  return changed;
+}
+
 function loadStore() {
   try {
     var raw = localStorage.getItem(STORE_KEY);
     if (raw !== null) {
       var o = JSON.parse(raw);
       if (o && Array.isArray(o.events)) {
-        /* 斑尾2025（2026-12-01 追加分）：既存ストアにも種データを補う */
-        var hasMadarao = o.events.some(function (ev) { return ev.id === 'ev-madarao'; });
-        if (!hasMadarao) {
-          seedEvents().forEach(function (ev) { if (ev.id === 'ev-madarao') o.events.push(ev); });
-          saveStore(o);
-        }
+        /* 種データの追加・訂正を既存ストアにも反映する（手追加の記録は触らない） */
+        if (mergeSeed(o)) saveStore(o);
         return o;
       }
     }
@@ -473,9 +493,9 @@ $('add-btn').addEventListener('click', function () {
 render();
 </script>
 <script>
-/* ===== さいしん化（20261201-7）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-8）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-7";
+  var MY_VERSION = "20261201-8";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -533,7 +553,7 @@ render();
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-7）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261201-8）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -670,7 +690,7 @@ render();
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-7）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261201-8）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -680,7 +700,7 @@ render();
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-7";
+    var PV = "20261201-8";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {
