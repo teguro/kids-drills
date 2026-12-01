@@ -53,7 +53,7 @@
   a.menu-btn.m-books { background: linear-gradient(180deg, #38b2a6, #1f8a80); }               /* どくしょ（本の緑青） */
   a.menu-btn.m-play { background: linear-gradient(180deg, #a55eea, #8e44ad); }                /* あそびコーナー（紫） */
   a.menu-btn.m-help { background: linear-gradient(180deg, #e05252, #c22e2e); border: 3px solid #f5d67b; }          /* アカショウビン＋金枠 */
-  /* ---- メニュー2段組み（20261201-9）：こまったときだけ全幅のまま ---- */
+  /* ---- メニュー2段組み（20261201-10）：こまったときだけ全幅のまま ---- */
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   .menu-grid a.menu-btn { margin-top: 0; padding: 16px 6px; font-size: 20px; }
   .menu-grid a.menu-btn .small { font-size: 12px; }
@@ -80,7 +80,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-9";
+  var SITE_VERSION = "20261201-10";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -349,6 +349,8 @@ document.querySelectorAll('[data-tadaima]').forEach(function (btn) {
     $('t-pin-msg').textContent = '';
     $('home-msg').textContent = '';
     $('home-pin').classList.remove('hidden');
+    tCamStart();
+    tGeoStart();
   });
 });
 
@@ -357,7 +359,94 @@ $('t-cancel').addEventListener('click', function () {
   tPinBuf = '';
   updateTPinDots();
   $('home-pin').classList.add('hidden');
+  tCamStop();
 });
+
+/* ---------- ただいま写真（PIN入力中にインカメを温め、確定時に1コマ撮って送る） ---------- */
+var tCamStream = null;
+var tCamVideo = null;
+var tCamTimer = null;
+
+function tCamStart() {
+  try {
+    if (tCamStream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+      .then(function (stream) {
+        tCamStream = stream;
+        var v = document.createElement('video');
+        v.setAttribute('playsinline', '');
+        v.setAttribute('muted', '');
+        v.muted = true;
+        v.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;opacity:0.01;pointer-events:none;';
+        v.srcObject = stream;
+        document.body.appendChild(v);
+        tCamVideo = v;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+        tCamTimer = setTimeout(tCamStop, 45000);
+      })
+      .catch(function () { tCamStream = null; });
+  } catch (e) { /* カメラが使えなくても従来どおり送る */ }
+}
+
+function tCamStop() {
+  if (tCamTimer) { clearTimeout(tCamTimer); tCamTimer = null; }
+  try {
+    if (tCamStream) { tCamStream.getTracks().forEach(function (t) { t.stop(); }); }
+  } catch (e) {}
+  tCamStream = null;
+  if (tCamVideo) { try { tCamVideo.remove(); } catch (e) {} tCamVideo = null; }
+}
+
+function tCamCapture() {
+  var dataUrl = '';
+  try {
+    var v = tCamVideo;
+    if (v && v.readyState >= 2 && v.videoWidth > 0) {
+      var scale = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(v.videoWidth * scale);
+      c.height = Math.round(v.videoHeight * scale);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      dataUrl = c.toDataURL('image/jpeg', 0.72);
+    }
+  } catch (e) { dataUrl = ''; }
+  tCamStop();
+  return dataUrl;
+}
+
+/* ---------- ただいま位置情報（PIN入力中に取得しておく） ---------- */
+var tGeo = null;
+
+function tGeoStart() {
+  try {
+    tGeo = null;
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        tGeo = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) };
+      },
+      function () { tGeo = null; },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
+    );
+  } catch (e) { /* 取れなくても従来どおり送る */ }
+}
+
+function tSendPhoto(pin, dataUrl) {
+  try {
+    if (!dataUrl && !tGeo) return;
+    var payload = { action: 'tadaima_photo', who: tadaimaWho, pin: pin };
+    if (dataUrl) payload.photo = dataUrl;
+    if (tGeo) { payload.lat = tGeo.lat; payload.lng = tGeo.lng; payload.acc = tGeo.acc; }
+    fetch(ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    }).catch(function () {});
+  } catch (e) {}
+}
 
 function tPinKey(k) {
   if (tPinBusy || !tadaimaWho) return;
@@ -378,6 +467,7 @@ $('t-pin-pad').addEventListener('click', function (ev) {
 
 function sendTadaima(pin) {
   tPinBusy = true;
+  var photo = tCamCapture();
   var url = ENDPOINT + '?action=tadaima&who=' + encodeURIComponent(tadaimaWho) + '&pin=' + encodeURIComponent(pin);
   fetch(url, { method: 'GET' })
     .then(function (res) { return res.json(); })
@@ -386,6 +476,7 @@ function sendTadaima(pin) {
       tPinBuf = '';
       updateTPinDots();
       if (data && data.ok) {
+        tSendPhoto(pin, photo);
         $('home-pin').classList.add('hidden');
         $('home-msg').textContent = 'つたえたよ！ 🏠';
         clearTadaimaSelection();
@@ -414,9 +505,9 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== さいしん化（20261201-9）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-10）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-9";
+  var MY_VERSION = "20261201-10";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -474,7 +565,7 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-9）：月ごとに粒子とラベルを自動で切り替える =====
+/* ===== 季節レイヤー（20261201-10）：月ごとに粒子とラベルを自動で切り替える =====
    写真背景の上に粒子と季節ラベルだけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -617,7 +708,7 @@ function sendTadaima(pin) {
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-9）：月ごとの写真テーマをボタンで切り替える =====
+/* ===== しゃしん はいけい（20261201-10）：月ごとの写真テーマをボタンで切り替える =====
    背景は常に写真。選んだ写真は月ごとに端末へ保存する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -627,7 +718,7 @@ function sendTadaima(pin) {
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-9";
+    var PV = "20261201-10";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
 
     function loadChoices() {
