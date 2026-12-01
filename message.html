@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-5";
+  var SITE_VERSION = "20261201-6";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -62,8 +62,8 @@
   .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 16px 0 8px; }
   .pin-dot { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #bbb; background: transparent; }
   .pin-dot.on { background: #e4572e; border-color: #e4572e; }
-  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 12px auto 0; }
-  .pin-key { font-family: inherit; font-size: 28px; font-weight: bold; padding: 16px 0; border: none; border-radius: 16px; background: #fdf1dc; color: #333; box-shadow: 0 3px 0 rgba(0,0,0,.12); cursor: pointer; touch-action: manipulation; }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: min(400px, 100%); margin: 12px auto 0; }
+  .pin-key { font-family: inherit; font-size: 34px; font-weight: bold; padding: 22px 0; min-height: 80px; border: none; border-radius: 16px; background: #fdf1dc; color: #333; box-shadow: 0 3px 0 rgba(0,0,0,.12); cursor: pointer; touch-action: manipulation; }
   .pin-key:active { transform: translateY(2px); box-shadow: none; background: #f7e3c2; }
   .pin-msg { min-height: 26px; font-size: 17px; font-weight: bold; color: #d33; margin: 10px 0 0; }
 
@@ -150,19 +150,19 @@
       </div>
       <p class="pin-msg" id="pin-msg"></p>
       <div class="pin-pad" id="pin-pad">
-        <button class="pin-key" type="button" data-k="1">1</button>
-        <button class="pin-key" type="button" data-k="2">2</button>
-        <button class="pin-key" type="button" data-k="3">3</button>
-        <button class="pin-key" type="button" data-k="4">4</button>
-        <button class="pin-key" type="button" data-k="5">5</button>
-        <button class="pin-key" type="button" data-k="6">6</button>
-        <button class="pin-key" type="button" data-k="7">7</button>
-        <button class="pin-key" type="button" data-k="8">8</button>
-        <button class="pin-key" type="button" data-k="9">9</button>
-        <button class="pin-key" type="button" data-k="c">けす</button>
-        <button class="pin-key" type="button" data-k="0">0</button>
-        <button class="pin-key" type="button" data-k="b">←</button>
-      </div>
+            <button class="pin-key" type="button" data-k="0">0</button>
+            <button class="pin-key" type="button" data-k="1">1</button>
+            <button class="pin-key" type="button" data-k="2">2</button>
+            <button class="pin-key" type="button" data-k="3">3</button>
+            <button class="pin-key" type="button" data-k="4">4</button>
+            <button class="pin-key" type="button" data-k="5">5</button>
+            <button class="pin-key" type="button" data-k="6">6</button>
+            <button class="pin-key" type="button" data-k="7">7</button>
+            <button class="pin-key" type="button" data-k="8">8</button>
+            <button class="pin-key" type="button" data-k="9">9</button>
+            <button class="pin-key" type="button" data-k="c">けす</button>
+            <button class="pin-key" type="button" data-k="b">←</button>
+          </div>
     </div>
   </section>
 
@@ -522,9 +522,9 @@ updatePinDots();
 <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261201-5）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-6）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-5";
+  var MY_VERSION = "20261201-6";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
