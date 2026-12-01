@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261201-5";
+  var SITE_VERSION = "20261201-6";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -55,16 +55,23 @@
   .wrap { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
   h1 { font-size: 32px; text-align: center; margin: 8px 0 2px; color: #6b4423; text-shadow: 0 2px 0 #fff8e7; }
   .sub { text-align: center; font-size: 15px; color: #4a6b4a; margin: 0 0 18px; }
-  .player-row { display: flex; gap: 10px; margin-bottom: 16px; }
-  .player-btn { flex: 1; border: 3px solid rgba(255,255,255,.9); background: rgba(255,255,255,.85); border-radius: 16px; font-family: inherit; font-size: 20px; font-weight: bold; padding: 13px 4px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
-  .player-btn.sel-soichiro { border-color: #2e7de4; background: #e3efff; }
-  .player-btn.sel-tsuzumi { border-color: #e4572e; background: #ffe9e1; }
+  .player-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .player-btn { flex: 1 1 30%; border: 3px solid rgba(255,255,255,.9); background: rgba(255,255,255,.85); border-radius: 16px; font-family: inherit; font-size: 18px; font-weight: bold; padding: 12px 4px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .player-btn.sel { border-color: #558b2f; background: #eef7e0; }
   .card { background: rgba(255,255,255,.94); border-radius: 20px; box-shadow: 0 4px 0 rgba(0,0,0,.14); padding: 18px 16px; margin-bottom: 18px; }
-  .card-title { font-size: 21px; font-weight: bold; margin: 0 0 12px; color: #5a4632; }
-  .rec { background: #fdf6d8; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
-  .rec-date { font-size: 14px; font-weight: bold; color: #96682f; }
-  .rec-name { font-size: 21px; font-weight: bold; margin: 2px 0 6px; word-break: break-all; }
-  .rec-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .card-title { font-size: 22px; font-weight: bold; margin: 0 0 6px; color: #5a4632; word-break: break-all; }
+  .ed { border-top: 2px dashed #e8dcc2; padding: 12px 0 4px; }
+  .ed:first-of-type { border-top: none; }
+  .ed-date { font-size: 15px; font-weight: bold; color: #96682f; margin-bottom: 8px; }
+  .res { background: #fdf6d8; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .res-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .who { font-size: 15px; font-weight: bold; color: #fff; border-radius: 999px; padding: 4px 12px; flex: none; }
+  .who-soichiro { background: #2e7de4; }
+  .who-tsuzumi { background: #e4572e; }
+  .who-toshikun { background: #2e7d4f; }
+  .who-mama { background: #8e44ad; }
+  .res-shumoku { font-size: 18px; font-weight: bold; }
+  .rec-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .chip { font-size: 15px; font-weight: bold; background: #fff; border: 2px solid #e8dcc2; border-radius: 999px; padding: 4px 12px; }
   .chip.junni { background: #fff3b0; border-color: #e8b90f; }
   .rec-memo { font-size: 15px; color: #7a6a53; margin-top: 8px; word-break: break-all; }
@@ -83,24 +90,33 @@
 <canvas id="season-canvas" aria-hidden="true"></canvas>
 <div class="wrap">
   <h1>🏃 トレランきろく</h1>
-  <p class="sub">トレイルランの たいかいの きろくだよ。<br>この たんまつに ほぞんされるよ。</p>
+  <p class="sub">かぞく みんなの トレイルランの きろく。<br>たいかい ごとに まとまってるよ。<br>この たんまつに ほぞんされるよ。</p>
 
-  <div class="player-row">
-    <button class="player-btn" id="player-soichiro" type="button">そういちろう</button>
-    <button class="player-btn" id="player-tsuzumi" type="button">つづみ</button>
+  <div class="player-row" id="filter-row">
+    <button class="player-btn" type="button" data-filter="all">ぜんいん</button>
+    <button class="player-btn" type="button" data-filter="soichiro">そういちろう</button>
+    <button class="player-btn" type="button" data-filter="tsuzumi">つづみ</button>
+    <button class="player-btn" type="button" data-filter="toshikun">としくん</button>
+    <button class="player-btn" type="button" data-filter="mama">ママ</button>
   </div>
 
-  <div class="card">
-    <p class="card-title">🏅 たいかいの きろく</p>
-    <div id="rec-list"></div>
-  </div>
+  <div id="event-list"></div>
 
   <div class="card">
     <p class="card-title">✏️ きろくを ついか</p>
+    <span class="f-label">だれの きろく？</span>
+    <div class="player-row" id="form-player-row" style="margin-bottom:2px">
+      <button class="player-btn" type="button" data-fplayer="soichiro">そういちろう</button>
+      <button class="player-btn" type="button" data-fplayer="tsuzumi">つづみ</button>
+      <button class="player-btn" type="button" data-fplayer="toshikun">としくん</button>
+      <button class="player-btn" type="button" data-fplayer="mama">ママ</button>
+    </div>
     <label class="f-label" for="f-taikai">たいかいめい</label>
     <input class="f-input" id="f-taikai" type="text" placeholder="れい：◯◯トレイルラン">
     <label class="f-label" for="f-date">ひづけ</label>
     <input class="f-input" id="f-date" type="date">
+    <label class="f-label" for="f-shumoku">しゅもく</label>
+    <input class="f-input" id="f-shumoku" type="text" placeholder="れい：7kmソロ／キッズ">
     <label class="f-label" for="f-kyori">きょり</label>
     <input class="f-input" id="f-kyori" type="text" placeholder="れい：4km">
     <label class="f-label" for="f-time">タイム</label>
@@ -119,81 +135,181 @@
 <script>
 'use strict';
 /* ============================================================
-   トレランきろく（20261201-5 新規／20261201-5 種データ差し替え／
-   20261201-5 駒ヶ根の記録を追加して種データ23件に）
+   トレランきろく v4（大会ベース）
    記録は端末保存（localStorage）のみ。サーバー同期はなし。
-   ストア：kidsdrills_trailrun_v3 = { soichiro: [rec...], tsuzumi: [rec...] }
-   rec = { id, taikai, date(YYYY-MM-DD または YYYY-MM), kyori, time, junni, memo }
-   初回だけ、調査結果（2026-12-01・Gmail＋Strava、22大会行ぶん＋駒ヶ根1件）を
-   種データとして入れる。公式タイムは不明のためタイムは全て空欄。
-   v3 でキーを上げたので、旧版で初期化済みの端末でも新しい初期データが
-   読み込まれる。v2・v1 に手で追加した記録があれば引き継ぐ（旧種データは
-   新データ側と重複するので除く：v2 は id が seed2- で始まるもの、
-   v1 は id が seed-tsuzumi-202609 のもの）。
+   ストア：kidsdrills_trailrun_v4 = { events: [event...] }
+   event = { id, name, editions: [ { id, date, kai, results: [res...] } ] }
+   res = { id, player, shumoku, kyori, time, junni, memo }
+   player = soichiro / tsuzumi / toshikun / mama
+   種データは 2026-12-01 の調査（Gmail＋Strava＋公式リザルト＋ITRA）に基づく。
+   公式リザルトで確認できたタイム・順位は入力済み（FUJI100 Mini 両年、
+   丸子2024タイム、野沢温泉4100D 全員、白馬2024、ITRA 5件）。
+   v3 以前に手で追加した記録（seed 以外の id）は大会名で照合して引き継ぐ。
    ============================================================ */
-var STORE_KEY = 'kidsdrills_trailrun_v3';
-var OLD_STORE_KEYS = ['kidsdrills_trailrun_v2', 'kidsdrills_trailrun_v1'];
-var OLD_SEED_ID = 'seed-tsuzumi-202609';
+var STORE_KEY = 'kidsdrills_trailrun_v4';
+var OLD_STORE_KEYS = ['kidsdrills_trailrun_v3', 'kidsdrills_trailrun_v2', 'kidsdrills_trailrun_v1'];
+var PLAYERS = { soichiro: 'そういちろう', tsuzumi: 'つづみ', toshikun: 'としくん', mama: 'ママ' };
+var PLAYER_ORDER = ['soichiro', 'tsuzumi', 'toshikun', 'mama'];
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
-
-function seedData() {
-  return {
-    soichiro: [
-      { id: 'seed2-s01', taikai: '第8回 NAGANO Jr TRAIL RUN in 富士見高原', date: '2023-09-24', kyori: '約5km', time: '', junni: '', memo: '小学1年生の部' },
-      { id: 'seed2-s02', taikai: 'トレイルランナーズカップ藤枝2023', date: '2023-12-17', kyori: '4km', time: '', junni: '', memo: '小学生以下' },
-      { id: 'seed2-s03', taikai: '丸子アルプストレイルラン', date: '2024-02-04', kyori: '2km', time: '', junni: '2位', memo: 'キッズ（小学1年の部）' },
-      { id: 'seed2-s04', taikai: '第10回 YAMANASHI Jr TRAIL RUN in 武田の杜', date: '2024-04-21', kyori: '', time: '', junni: '', memo: '小学1〜3年生ペアの部（としくんとペア）' },
-      { id: 'seed2-s05', taikai: 'Mt.FUJI100 Mini（2024）', date: '2024-04-27', kyori: '3km', time: '', junni: '3位', memo: '小学2年・伴走あり' },
-      { id: 'seed3-s06', taikai: '中央アルプススカイラインジャパン2024', date: '2024-06-30', kyori: '4km', time: '', junni: '', memo: 'MIYASAN 4k ファミリーチャレンジ' },
-      { id: 'seed2-s06', taikai: '第9回 富士見高原', date: '2024-09-22', kyori: '', time: '', junni: '', memo: '小学2年生の部（推定）' },
-      { id: 'seed2-s07', taikai: 'トレイルランナーズカップアルプスあづみの公園2024', date: '2024-11-17', kyori: '4km', time: '', junni: '', memo: '小学2年・伴走あり' },
-      { id: 'seed2-s08', taikai: 'トレイルランナーズカップ藤枝2024', date: '2024-12-15', kyori: '4km', time: '', junni: '', memo: '小学2年・伴走あり' },
-      { id: 'seed2-s09', taikai: '丸子アルプストレイルラン', date: '2025-02-09', kyori: '2km', time: '', junni: '優勝', memo: 'キッズ' },
-      { id: 'seed2-s10', taikai: 'Mt.FUJI100 Mini 2025', date: '2025-04-27', kyori: '3km', time: '', junni: '', memo: '小学3年〜6年' },
-      { id: 'seed2-s11', taikai: '第10回 富士見高原', date: '2025-09-07', kyori: '', time: '', junni: '', memo: '小学3年生の部' },
-      { id: 'seed2-s12', taikai: 'トレイルランナーズカップ藤枝2025', date: '2025-12-21', kyori: '4km', time: '', junni: '', memo: '小学3年〜6年' },
-      { id: 'seed2-s13', taikai: '丸子アルプストレイルラン', date: '2026-02-08', kyori: '2km', time: '', junni: '', memo: 'キッズ' },
-      { id: 'seed2-s14', taikai: '第11回 富士見高原', date: '2026-09-06', kyori: '', time: '', junni: '', memo: '小学4年生の部' },
-      { id: 'seed2-s15', taikai: 'トレイルランナーズカップ藤枝2026', date: '2026-12-20', kyori: '4km', time: '', junni: '', memo: '小学3年〜6年／エントリー済み（これから）' },
-      { id: 'seed2-s16', taikai: '丸子アルプストレイルラン', date: '2027-02-14', kyori: '2.4km', time: '', junni: '', memo: 'キッズ／エントリー済み（これから）' }
-    ],
-    tsuzumi: [
-      { id: 'seed2-t01', taikai: '第8回 NAGANO Jr TRAIL RUN in 富士見高原', date: '2023-09-24', kyori: '', time: '', junni: '', memo: '未就学の部' },
-      { id: 'seed2-t02', taikai: '第9回 富士見高原', date: '2024-09-22', kyori: '', time: '', junni: '', memo: '未就学ペアの部（推定）' },
-      { id: 'seed2-t03', taikai: '第10回 富士見高原', date: '2025-09-07', kyori: '', time: '', junni: '', memo: '未就学の部（保護者ペア）' },
-      { id: 'seed2-t04', taikai: '第11回 富士見高原', date: '2026-09-06', kyori: '', time: '', junni: '優勝', memo: '小学1年生ペアの部（小1女子の部）' },
-      { id: 'seed2-t05', taikai: 'トレイルランナーズカップ藤枝2026', date: '2026-12-20', kyori: '4km', time: '', junni: '', memo: '小学1年・伴走あり／エントリー済み（これから）' },
-      { id: 'seed2-t06', taikai: '丸子アルプストレイルラン', date: '2027-02-14', kyori: '2.4km', time: '', junni: '', memo: 'キッズ／エントリー済み（これから）' }
-    ]
-  };
+function R(id, player, shumoku, kyori, time, junni, memo) {
+  return { id: id, player: player, shumoku: shumoku, kyori: kyori, time: time, junni: junni, memo: memo };
 }
+function E(id, date, kai, results) { return { id: id, date: date, kai: kai || '', results: results }; }
+
+function seedEvents() {
+  return [
+    { id: 'ev-fujimi', name: 'NAGANO Jr TRAIL RUN in 富士見高原', editions: [
+      E('e-fujimi-2023', '2023-09-24', '第8回', [
+        R('s4-fj23-s', 'soichiro', '小学1年生の部', '約5km', '', '', ''),
+        R('s4-fj23-t', 'tsuzumi', '未就学の部', '', '', '', '')
+      ]),
+      E('e-fujimi-2024', '2024-09-22', '第9回', [
+        R('s4-fj24-s', 'soichiro', '小学2年生の部', '', '', '', ''),
+        R('s4-fj24-t', 'tsuzumi', '未就学ペアの部', '', '', '', '')
+      ]),
+      E('e-fujimi-2025', '2025-09-07', '第10回', [
+        R('s4-fj25-s', 'soichiro', '小学3年生の部', '', '', '', ''),
+        R('s4-fj25-t', 'tsuzumi', '未就学の部', '', '', '', '保護者ペア')
+      ]),
+      E('e-fujimi-2026', '2026-09-06', '第11回', [
+        R('s4-fj26-s', 'soichiro', '小学4年生の部', '', '', '', ''),
+        R('s4-fj26-t', 'tsuzumi', '小学1年生ペアの部', '', '', '優勝', '小1女子の部')
+      ])
+    ]},
+    { id: 'ev-fujieda', name: 'トレイルランナーズカップ藤枝', editions: [
+      E('e-fujieda-2023', '2023-12-17', '', [
+        R('s4-fe23-s', 'soichiro', '小学生以下', '4km', '', '', '')
+      ]),
+      E('e-fujieda-2024', '2024-12-15', '', [
+        R('s4-fe24-s', 'soichiro', '小学2年', '4km', '', '', '伴走あり')
+      ]),
+      E('e-fujieda-2025', '2025-12-21', '', [
+        R('s4-fe25-s', 'soichiro', '小学3年〜6年', '4km', '', '', '')
+      ]),
+      E('e-fujieda-2026', '2026-12-20', '', [
+        R('s4-fe26-s', 'soichiro', '小学3年〜6年', '4km', '', '', 'エントリー済み（これから）'),
+        R('s4-fe26-t', 'tsuzumi', '小学1年', '4km', '', '', '伴走あり／エントリー済み（これから）')
+      ])
+    ]},
+    { id: 'ev-mariko', name: '丸子アルプストレイルラン', editions: [
+      E('e-mariko-2024', '2024-02-04', '', [
+        R('s4-mk24-s', 'soichiro', 'キッズ（小学1年の部）', '2km', '0:20:53', '2位', '')
+      ]),
+      E('e-mariko-2025', '2025-02-09', '', [
+        R('s4-mk25-s', 'soichiro', 'キッズ', '2km', '', '優勝', '')
+      ]),
+      E('e-mariko-2026', '2026-02-08', '', [
+        R('s4-mk26-s', 'soichiro', 'キッズ', '2km', '', '', '')
+      ]),
+      E('e-mariko-2027', '2027-02-14', '', [
+        R('s4-mk27-s', 'soichiro', 'キッズ', '2.4km', '', '', 'エントリー済み（これから）'),
+        R('s4-mk27-t', 'tsuzumi', 'キッズ', '2.4km', '', '', 'エントリー済み（これから）')
+      ])
+    ]},
+    { id: 'ev-fuji100', name: 'Mt. FUJI100', editions: [
+      E('e-fuji-2024', '2024-04-27', '', [
+        R('s4-f100-24-s', 'soichiro', 'Mini（小学2年）', '3km', '0:24:53', '種目別3位', '総合17位')
+      ]),
+      E('e-fuji-2025', '2025-04-26', '', [
+        R('s4-f100-25-s', 'soichiro', 'Mini（小学3年）', '3km', '0:19:40', '種目別4位', '総合10位'),
+        R('s4-f100-25-k', 'toshikun', 'KAI70k', '70km', '18:49:10', '総合751位', '')
+      ]),
+      E('e-fuji-2026', '2026-04-25', '', [
+        R('s4-f100-26-k', 'toshikun', 'KAI70k', '70km', '14:52:16', '総合543位', '')
+      ])
+    ]},
+    { id: 'ev-chuoalps', name: '中央アルプススカイラインジャパン', editions: [
+      E('e-chuo-2024', '2024-06-30', '', [
+        R('s4-ca24-s', 'soichiro', 'MIYASAN 4k ファミリーチャレンジ', '4km', '', '', 'としくんとペア'),
+        R('s4-ca24-k', 'toshikun', 'MIYASAN 4k ファミリーチャレンジ', '4km', '', '', 'そういちろうとペア')
+      ])
+    ]},
+    { id: 'ev-takeda', name: 'YAMANASHI Jr TRAIL RUN in 武田の杜', editions: [
+      E('e-takeda-2024', '2024-04-21', '第10回', [
+        R('s4-tk24-s', 'soichiro', '小学1〜3年生ペアの部', '', '', '', 'としくんとペア'),
+        R('s4-tk24-k', 'toshikun', '小学1〜3年生ペアの部', '', '', '', 'そういちろうとペア')
+      ])
+    ]},
+    { id: 'ev-azumino', name: 'トレイルランナーズカップ アルプスあづみの公園', editions: [
+      E('e-azumino-2024', '2024-11-17', '', [
+        R('s4-az24-s', 'soichiro', '小学2年', '4km', '', '', '伴走あり')
+      ])
+    ]},
+    { id: 'ev-hakuba', name: '白馬国際クラシック', editions: [
+      E('e-hakuba-2024', '2024-09-08', '', [
+        R('s4-hb24-s', 'soichiro', '5kmファミリー', '5km', '0:45:47', '種目別7位', '総合7位／としくんとペア'),
+        R('s4-hb24-k', 'toshikun', '5kmファミリー', '5km', '0:45:47', '種目別7位', '総合7位／そういちろうとペア')
+      ])
+    ]},
+    { id: 'ev-gtns', name: 'GTNS in 野沢温泉', editions: [
+      E('e-gtns-2024', '2024-07-14', '', [
+        R('s4-gt24-k', 'toshikun', '37kmソロ', '36km', '8:07:25', '総合222位', '')
+      ])
+    ]},
+    { id: 'ev-nozawa4100d', name: 'The 4100D マウンテントレイル in 野沢温泉', editions: [
+      E('e-4100d-2025', '2025-07-20', '', [
+        R('s4-nz25-s', 'soichiro', '7kmキッズ・ソロ', '7km', '1:00:32', '5位', ''),
+        R('s4-nz25-t', 'tsuzumi', '7kmファミリー', '7km', '1:37:37', '13位', 'ママとペア'),
+        R('s4-nz25-m', 'mama', '7kmファミリー', '7km', '1:37:37', '13位', 'つづみとペア'),
+        R('s4-nz25-k', 'toshikun', '14kmソロ', '14km', '2:48:03', '128位', '男子の部')
+      ])
+    ]},
+    { id: 'ev-shiga', name: '志賀高原エクストリームトレイル', editions: [
+      E('e-shiga-2024', '2024-10-20', '', [
+        R('s4-sg24-k', 'toshikun', 'EXTREME TRAIL 55km', '56km', '12:26:19', '総合160位', '')
+      ])
+    ]},
+    { id: 'ev-minakami', name: 'GRAN TRAIL MINAKAMI', editions: [
+      E('e-mina-2024', '2024-06-01', '', [
+        R('s4-mn24-k', 'toshikun', '25K', '27km', '4:15:15', '総合39位', '')
+      ])
+    ]}
+  ];
+}
+
+function normName(s) {
+  return String(s || '').replace(/[\s　]/g, '').replace(/^第\d+回/, '').replace(/（\d{4}）$/, '').replace(/\(\d{4}\)$/, '').replace(/20\d{2}$/, '');
+}
+function findEvent(events, name) {
+  var n = normName(name);
+  for (var i = 0; i < events.length; i++) {
+    if (normName(events[i].name) === n) return events[i];
+  }
+  return null;
+}
+function addResult(events, evName, date, res) {
+  var ev = findEvent(events, evName);
+  if (!ev) {
+    ev = { id: 'ev-' + res.id, name: evName, editions: [] };
+    events.push(ev);
+  }
+  var ed = null;
+  for (var i = 0; i < ev.editions.length; i++) {
+    if (ev.editions[i].date === date) { ed = ev.editions[i]; break; }
+  }
+  if (!ed) {
+    ed = { id: 'ed-' + res.id, date: date, kai: '', results: [] };
+    ev.editions.push(ed);
+  }
+  ed.results.push(res);
+}
+
 function loadStore() {
   try {
     var raw = localStorage.getItem(STORE_KEY);
     if (raw !== null) {
       var o = JSON.parse(raw);
-      if (o && typeof o === 'object') {
-        if (!Array.isArray(o.soichiro)) o.soichiro = [];
-        if (!Array.isArray(o.tsuzumi)) o.tsuzumi = [];
-        return o;
-      }
+      if (o && Array.isArray(o.events)) return o;
     }
   } catch (e) {}
-  /* v3 が無ければ初期データを投入する（初回のみ。削除すれば復活しない）。
-     v2・v1 に手で追加した記録があれば引き継ぎ、旧種データは除く
-     （v2：id が seed2- で始まるもの、v1：id が OLD_SEED_ID のもの）。
-     旧キー同士で同じ記録が重複しないよう、引き継いだ id は控えておく。 */
-  var seed = seedData();
+  var store = { events: seedEvents() };
+  /* v3 以前に手で追加した記録（seed 系 id 以外）を引き継ぐ */
   try {
-    var carried = {};
-    ['soichiro', 'tsuzumi'].forEach(function (p) {
-      seed[p].forEach(function (r) { carried[r.id] = true; });
-    });
     OLD_STORE_KEYS.forEach(function (key) {
       var oldRaw = localStorage.getItem(key);
       if (!oldRaw) return;
@@ -202,28 +318,29 @@ function loadStore() {
         if (old && Array.isArray(old[p])) {
           old[p].forEach(function (r) {
             if (!r || !r.id) return;
-            if (r.id === OLD_SEED_ID) return;
-            if (r.id.indexOf('seed2-') === 0) return;
-            if (carried[r.id]) return;
-            carried[r.id] = true;
-            seed[p].push(r);
+            if (r.id.indexOf('seed') === 0) return;
+            addResult(store.events, r.taikai || 'たいかい', r.date || '', {
+              id: r.id, player: p, shumoku: r.memo && r.kyori ? '' : '',
+              kyori: r.kyori || '', time: r.time || '', junni: r.junni || '', memo: r.memo || ''
+            });
           });
         }
       });
     });
   } catch (e) {}
-  saveStore(seed);
-  return seed;
+  saveStore(store);
+  return store;
 }
 function saveStore(o) {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {}
 }
 
 var store = loadStore();
-var player = 'soichiro';
+var filter = 'all';
+var formPlayer = 'soichiro';
 try {
   var lp = localStorage.getItem('kidsdrills_last_player');
-  if (lp === 'soichiro' || lp === 'tsuzumi') player = lp;
+  if (lp === 'soichiro' || lp === 'tsuzumi') { filter = lp; formPlayer = lp; }
 } catch (e) {}
 
 function fmtDate(ds) {
@@ -232,49 +349,87 @@ function fmtDate(ds) {
   if (!m) return String(ds);
   return m[1] + 'ねん ' + Number(m[2]) + 'がつ' + (m[3] ? ' ' + Number(m[3]) + 'にち' : '');
 }
-
-function render() {
-  ['soichiro', 'tsuzumi'].forEach(function (p) {
-    $('player-' + p).classList.toggle('sel-' + p, player === p);
-  });
-  var list = (store[player] || []).slice().sort(function (a, b) {
-    return String(b.date || '') < String(a.date || '') ? -1 : (String(b.date || '') > String(a.date || '') ? 1 : 0);
-  });
-  var box = $('rec-list');
-  if (!list.length) {
-    box.innerHTML = '<p class="empty">まだ きろくが ないよ</p>';
-    return;
-  }
-  box.innerHTML = list.map(function (r) {
-    var chips = '';
-    if (r.kyori) chips += '<span class="chip">📏 ' + esc(r.kyori) + '</span>';
-    if (r.time) chips += '<span class="chip">⏱️ ' + esc(r.time) + '</span>';
-    if (r.junni) chips += '<span class="chip junni">🏆 ' + esc(r.junni) + '</span>';
-    return '<div class="rec">' +
-      '<button class="rec-del" type="button" data-del="' + esc(r.id) + '">けす</button>' +
-      (r.date ? '<div class="rec-date">' + esc(fmtDate(r.date)) + '</div>' : '') +
-      '<div class="rec-name">' + esc(r.taikai || 'たいかい') + '</div>' +
-      (chips ? '<div class="rec-chips">' + chips + '</div>' : '') +
-      (r.memo ? '<div class="rec-memo">' + esc(r.memo) + '</div>' : '') +
-      '</div>';
-  }).join('');
+function latestDate(ev) {
+  var d = '';
+  ev.editions.forEach(function (ed) { if (String(ed.date || '') > d) d = String(ed.date || ''); });
+  return d;
 }
 
-['soichiro', 'tsuzumi'].forEach(function (p) {
-  $('player-' + p).addEventListener('click', function () {
-    player = p;
-    try { localStorage.setItem('kidsdrills_last_player', p); } catch (e) {}
-    $('form-msg').textContent = '';
-    render();
+function render() {
+  Array.prototype.forEach.call(document.querySelectorAll('#filter-row .player-btn'), function (b) {
+    b.classList.toggle('sel', b.getAttribute('data-filter') === filter);
   });
-});
+  Array.prototype.forEach.call(document.querySelectorAll('#form-player-row .player-btn'), function (b) {
+    b.classList.toggle('sel', b.getAttribute('data-fplayer') === formPlayer);
+  });
+  var events = store.events.slice().sort(function (a, b) {
+    var da = latestDate(a), db = latestDate(b);
+    return da < db ? 1 : (da > db ? -1 : 0);
+  });
+  var html = '';
+  var anyShown = false;
+  events.forEach(function (ev) {
+    var eds = ev.editions.slice().sort(function (a, b) {
+      return String(a.date || '') < String(b.date || '') ? 1 : -1;
+    });
+    var evHtml = '';
+    eds.forEach(function (ed) {
+      var res = ed.results.filter(function (r) { return filter === 'all' || r.player === filter; });
+      if (!res.length) return;
+      res = res.slice().sort(function (a, b) {
+        return PLAYER_ORDER.indexOf(a.player) - PLAYER_ORDER.indexOf(b.player);
+      });
+      var edHtml = '<div class="ed"><div class="ed-date">' + esc(fmtDate(ed.date)) + (ed.kai ? '（' + esc(ed.kai) + '）' : '') + '</div>';
+      res.forEach(function (r) {
+        var chips = '';
+        if (r.kyori) chips += '<span class="chip">📏 ' + esc(r.kyori) + '</span>';
+        if (r.time) chips += '<span class="chip">⏱️ ' + esc(r.time) + '</span>';
+        if (r.junni) chips += '<span class="chip junni">🏆 ' + esc(r.junni) + '</span>';
+        edHtml += '<div class="res">' +
+          '<button class="rec-del" type="button" data-del="' + esc(r.id) + '">けす</button>' +
+          '<div class="res-top"><span class="who who-' + esc(r.player) + '">' + esc(PLAYERS[r.player] || '') + '</span>' +
+          (r.shumoku ? '<span class="res-shumoku">' + esc(r.shumoku) + '</span>' : '') + '</div>' +
+          (chips ? '<div class="rec-chips">' + chips + '</div>' : '') +
+          (r.memo ? '<div class="rec-memo">' + esc(r.memo) + '</div>' : '') +
+          '</div>';
+      });
+      edHtml += '</div>';
+      evHtml += edHtml;
+    });
+    if (!evHtml) return;
+    anyShown = true;
+    html += '<div class="card"><p class="card-title">⛰️ ' + esc(ev.name) + '</p>' + evHtml + '</div>';
+  });
+  $('event-list').innerHTML = anyShown ? html : '<div class="card"><p class="empty">まだ きろくが ないよ</p></div>';
+}
 
-$('rec-list').addEventListener('click', function (ev) {
+$('filter-row').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('[data-filter]');
+  if (!btn) return;
+  filter = btn.getAttribute('data-filter');
+  if (filter === 'soichiro' || filter === 'tsuzumi') {
+    try { localStorage.setItem('kidsdrills_last_player', filter); } catch (e) {}
+  }
+  render();
+});
+$('form-player-row').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('[data-fplayer]');
+  if (!btn) return;
+  formPlayer = btn.getAttribute('data-fplayer');
+  render();
+});
+$('event-list').addEventListener('click', function (ev) {
   var btn = ev.target.closest('[data-del]');
   if (!btn) return;
   if (!window.confirm('この きろくを けしても いい？')) return;
   var id = btn.getAttribute('data-del');
-  store[player] = (store[player] || []).filter(function (r) { return r.id !== id; });
+  store.events.forEach(function (evt) {
+    evt.editions.forEach(function (ed) {
+      ed.results = ed.results.filter(function (r) { return r.id !== id; });
+    });
+    evt.editions = evt.editions.filter(function (ed) { return ed.results.length; });
+  });
+  store.events = store.events.filter(function (evt) { return evt.editions.length; });
   saveStore(store);
   render();
 });
@@ -285,19 +440,18 @@ $('add-btn').addEventListener('click', function () {
     $('form-msg').textContent = 'たいかいめいを いれてね';
     return;
   }
-  var rec = {
+  var res = {
     id: 'r' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
-    taikai: taikai,
-    date: $('f-date').value || '',
+    player: formPlayer,
+    shumoku: $('f-shumoku').value.replace(/^\s+|\s+$/g, ''),
     kyori: $('f-kyori').value.replace(/^\s+|\s+$/g, ''),
     time: $('f-time').value.replace(/^\s+|\s+$/g, ''),
     junni: $('f-junni').value.replace(/^\s+|\s+$/g, ''),
     memo: $('f-memo').value.replace(/^\s+|\s+$/g, '')
   };
-  if (!Array.isArray(store[player])) store[player] = [];
-  store[player].push(rec);
+  addResult(store.events, taikai, $('f-date').value || '', res);
   saveStore(store);
-  ['f-taikai', 'f-date', 'f-kyori', 'f-time', 'f-junni', 'f-memo'].forEach(function (id) { $(id).value = ''; });
+  ['f-taikai', 'f-date', 'f-shumoku', 'f-kyori', 'f-time', 'f-junni', 'f-memo'].forEach(function (id) { $(id).value = ''; });
   $('form-msg').textContent = '';
   render();
 });
@@ -305,9 +459,9 @@ $('add-btn').addEventListener('click', function () {
 render();
 </script>
 <script>
-/* ===== さいしん化（20261201-5）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261201-6）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261201-5";
+  var MY_VERSION = "20261201-6";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -365,7 +519,7 @@ render();
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261201-5）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261201-6）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -502,7 +656,7 @@ render();
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261201-5）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261201-6）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -512,7 +666,7 @@ render();
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261201-5";
+    var PV = "20261201-6";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {
