@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261202-2";
+  var SITE_VERSION = "20261202-3";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -137,10 +137,27 @@
     var s = Math.max(0, Math.ceil(ms / 1000));
     return Math.floor(s / 60) + ":" + ((s % 60) < 10 ? "0" : "") + (s % 60);
   }
+  /* 野鳥識別クイズ（birdexam）は あそび時間カウントの対象外（20261202-3 本人指定）：
+     タイマーがなくても いつでも あそべる。このページ内の時間まわり（タイマーの
+     ブロック画面・1日40分の累積・上限キャップ）は すべて birdexam だけ例外にする。 */
+  var IS_EXAM = false;
+  try { IS_EXAM = new URLSearchParams(location.search).get("g") === "birdexam"; } catch (e) {}
   function tickTimer() {
     var e = playEndsAt(), now = Date.now();
     var bar = document.getElementById("timer-bar");
     var ov = document.getElementById("time-overlay");
+    if (IS_EXAM) {
+      ov.style.display = "none";
+      if (e && e > now) {
+        bar.style.display = "";
+        document.getElementById("timer-bar-time").textContent = fmtRemain(e - now);
+        document.body.style.paddingTop = "48px";
+      } else {
+        bar.style.display = "none";
+        document.body.style.paddingTop = "";
+      }
+      return;
+    }
     if (e && e > now) {
       ov.style.display = "none";
       bar.style.display = "";
@@ -161,7 +178,8 @@
     bird:   { title: "🐦 鳥クイズ",     levels: { 1: "やさしい", 2: "ふつう", 3: "ちょっと むずかしい", 4: "上級", 5: "超上級" } },
     keirin: { title: "🚴 競輪クイズ",   levels: { 1: "やさしい", 2: "ふつう", 3: "むずかしい" } },
     nfl:    { title: "🏈 NFLクイズ",    levels: { 1: "ビギナー", 2: "ファン", 3: "マニア", 4: "超上級" } },
-    sumo:   { title: "🏯 大相撲クイズ", levels: { 1: "やさしい", 2: "ふつう", 3: "むずかしい", 4: "上級" } }
+    sumo:   { title: "🏯 大相撲クイズ", levels: { 1: "やさしい", 2: "ふつう", 3: "むずかしい", 4: "上級" } },
+    birdexam: { title: "🦢 野鳥識別クイズ", levels: { 1: "ガンカモ類", 2: "サギ類", 3: "ツル類", 4: "アビ類", 5: "海鳥", 6: "シギ・チドリ類", 7: "ワシタカ類", 8: "フクロウ類", 9: "キツツキ類", 10: "その他の陸鳥", 11: "ツグミ類", 12: "ホオジロ類", 13: "マシコ類", 14: "カッコウ類", 15: "ウグイス・メグロ類" } }
   };
   var gameKey = "bird";
   try {
@@ -208,7 +226,7 @@
     plStart = now;
     if (add <= 0) return;
     var r = plEntry(plGame); if (!r) return;
-    r.e.sec += add;
+    if (!IS_EXAM) r.e.sec += add;
     if (!plCounted) { r.e.plays += 1; plCounted = true; }
     r.e.last = plToday();
     plSave(r.d);
@@ -342,9 +360,9 @@
 <a id="float-back" href="play.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261202-2）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261202-3）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261202-2";
+  var MY_VERSION = "20261202-3";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -403,7 +421,7 @@
 </script>
 
 <script>
-/* ===== 1日の あそび時間 上限（20261202-2）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
+/* ===== 1日の あそび時間 上限（20261202-3）：40分＋おうちの人のPIN承認で+20分（当日限り） =====
    累積は「実際にプレイした時間」：遊びタイマー（kidsdrills_playtimer_v1）が作動している間の経過時間だけを加算する。
    PINは bird.html の親モードPIN（bird_ledger_v1 の pin）と同じものを使う。 */
 var PT_KEY = "kidsdrills_playtime_v1";
@@ -419,6 +437,10 @@ function ptLoad(){
 }
 function ptSave(){ try { localStorage.setItem(PT_KEY, JSON.stringify(ptState)); } catch (e) {} }
 var ptState = ptLoad();
+/* 野鳥識別クイズ（birdexam）は対象外：このページにいる間は40分に加算しない
+   （lastTick だけ進めるので、他のページへ移っても この時間は数えられない） */
+var PT_IS_EXAM = false;
+try { PT_IS_EXAM = new URLSearchParams(location.search).get("g") === "birdexam"; } catch (e) {}
 function ptCapSec(){ return (PT_BASE_MIN + (ptState.bonusMin || 0)) * 60; }
 function ptRemainSec(){ return Math.max(0, ptCapSec() - ptState.seconds); }
 function ptReached(){ return ptRemainSec() <= 0; }
@@ -428,7 +450,7 @@ setInterval(function(){
   if (ptState.date !== ptToday()) ptState = ptLoad();
   var ptEnds = 0;
   try { var ptT = JSON.parse(localStorage.getItem("kidsdrills_playtimer_v1") || "null"); ptEnds = (ptT && ptT.endsAt) ? ptT.endsAt : 0; } catch (e) {}
-  if (ptEnds && ptState.lastTick && ptState.lastTick < ptEnds){
+  if (!PT_IS_EXAM && ptEnds && ptState.lastTick && ptState.lastTick < ptEnds){
     var ptAdd = Math.min(now, ptEnds) - ptState.lastTick;
     if (ptAdd > 0) ptState.seconds += Math.round(ptAdd / 1000);
   }
@@ -505,6 +527,7 @@ document.getElementById("cap-extend-btn").addEventListener("click", function(){
   ptShowPin(document.getElementById("cap-pin-zone"), function(){});
 });
 document.addEventListener("click", function(e){
+  if (typeof PT_IS_EXAM !== "undefined" && PT_IS_EXAM) return;
   if (!ptReached()) return;
   var t = e.target;
   if (t && t.closest && (t.closest("#level-view") || t.id === "retry-btn")){
@@ -512,6 +535,7 @@ document.addEventListener("click", function(e){
   }
 }, true);
 window.ptOnTick = function(){
+  if (typeof PT_IS_EXAM !== "undefined" && PT_IS_EXAM) { capHide(); return; }
   var lv = document.getElementById("level-view");
   if (ptReached() && lv && !lv.classList.contains("hidden")) capShow();
   else if (!ptReached()) capHide();
