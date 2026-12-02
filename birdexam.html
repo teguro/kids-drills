@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261202-4";
+  var SITE_VERSION = "20261202-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -79,7 +79,7 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back-link" href="play.html">← もどる</a>
+  <a class="back-link" id="back-link" href="play.html">← もどる</a>
   <h1>🦢 野鳥識別クイズ</h1>
   <p class="sub">しゃしんで 鳥の 名前を あてよう（全147問）</p>
 
@@ -143,7 +143,7 @@
   var grid = $("cat-grid");
   var mix = document.createElement("button");
   mix.className = "cat-btn"; mix.innerHTML = "ミックス<br><span class='cb-n'>全" + ALL.length + "問から10問</span>";
-  mix.onclick = function () { startQuiz(pick(ALL, 10), "practice", "ミックス"); };
+  mix.onclick = function () { startQuiz(pick(ALL, 10), "practice", "ミックス", ALL, 10); };
   grid.appendChild(mix);
   Object.keys(CATS).forEach(function (lv) {
     var qs = ALL.filter(function (q) { return q.lv === Number(lv); });
@@ -151,7 +151,7 @@
     var b = document.createElement("button");
     b.className = "cat-btn";
     b.innerHTML = CATS[lv] + "<br><span class='cb-n'>" + qs.length + "問</span>";
-    b.onclick = function () { startQuiz(pick(qs, 10), "practice", CATS[lv]); };
+    b.onclick = function () { startQuiz(pick(qs, 10), "practice", CATS[lv], qs, 10); };
     grid.appendChild(b);
   });
 
@@ -163,9 +163,9 @@
     window.scrollTo(0, 0);
   }
 
-  function startQuiz(qs, mode, label) {
+  function startQuiz(qs, mode, label, pool, count) {
     if (!qs.length) return;
-    session = { qs: qs, mode: mode, label: label, i: 0, score: 0, misses: [], startAt: Date.now() };
+    session = { qs: qs, mode: mode, label: label, pool: pool || qs, count: count || qs.length, i: 0, score: 0, misses: [], startAt: Date.now() };
     show("scr-quiz");
     if (mode === "mock") {
       remainSec = 12 * 60 + 30;
@@ -272,21 +272,33 @@
     show("scr-result");
   }
 
-  $("btn-mock").onclick = function () { startQuiz(pick(ALL, 20), "mock", "模試"); };
+  $("btn-mock").onclick = function () { startQuiz(pick(ALL, 20), "mock", "模試", ALL, 20); };
   $("btn-weak").onclick = function () {
     var w = loadWrong();
     var sorted = ALL.filter(function (q) { return (w[q.img] || 0) > 0; })
       .sort(function (a, b) { return (w[b.img] || 0) - (w[a.img] || 0); });
     if (!sorted.length) { alert("にがて問題はまだないよ。れんしゅうや模試でまちがえると、ここにたまるよ"); return; }
-    startQuiz(sorted.slice(0, 20), "weak", "にがて特訓");
+    startQuiz(sorted.slice(0, 20), "weak", "にがて特訓", sorted, 20);
   };
   $("btn-retry").onclick = function () {
     if (!session) { show("scr-home"); return; }
-    if (session.mode === "mock") startQuiz(pick(ALL, 20), "mock", "模試");
-    else if (session.mode === "weak") $("btn-weak").onclick();
-    else startQuiz(pick(ALL, 10), "practice", "ミックス");
+    /* もう一度：同じモード・同じプール（カテゴリ）から新しくシャッフルして再開 */
+    startQuiz(pick(session.pool, session.count), session.mode, session.label, session.pool, session.count);
   };
   $("btn-home").onclick = function () { location.reload(); };
+  /* 上部の「もどる」：ホーム画面では play.html へ（従来どおり）。
+     クイズ中・結果画面では birdexam のトップ（モード選択）へもどす */
+  $("back-link").onclick = function (e) {
+    if (!$("scr-home").classList.contains("hidden")) return;
+    e.preventDefault();
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    session = null;
+    var wc = Object.keys(wrong).filter(function (k) { return wrong[k] > 0; }).length;
+    $("weak-desc").textContent = wc > 0
+      ? "まちがえた問題を 多い順に 最大20問（にがて " + wc + " 問たまってるよ）"
+      : "まだ記録がないよ。れんしゅうや模試でまちがえると ここにたまるよ";
+    show("scr-home");
+  };
 })();
 </script>
 </body>
