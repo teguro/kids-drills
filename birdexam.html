@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261202-7";
+  var SITE_VERSION = "20261202-8";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -69,6 +69,7 @@
   .verdict.ok { color: #2e9e44; } .verdict.ng { color: #d23c3c; }
   .big-btn { display: block; width: 100%; background: #0b6fd6; color: #fff; border: none; border-radius: 16px; padding: 15px; font-family: inherit; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 12px; box-shadow: 0 3px 0 #084e96; }
   .big-btn:active { transform: translateY(2px); box-shadow: none; }
+  .big-btn.retry-wrong { background: #f08a6d; box-shadow: 0 3px 0 #c05a3e; }
   .ghost-btn { display: block; width: 100%; background: #fff; color: #14507e; border: 2px solid #bcd9f5; border-radius: 16px; padding: 12px; font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
   .score { font-size: 30px; font-weight: bold; text-align: center; color: #123c5c; margin: 6px 0; }
   .grade { font-size: 17px; font-weight: bold; text-align: center; color: #7a4d00; background: #fff3d6; border: 1.5px solid #e8b93e; border-radius: 10px; padding: 9px 10px; margin: 0 0 14px; line-height: 1.5; }
@@ -116,6 +117,7 @@
       <p class="sub" id="r-note"></p>
       <div class="grade hidden" id="r-grade"></div>
       <div id="r-misses"></div>
+      <button class="big-btn retry-wrong hidden" id="btn-retry-wrong">間違えた問題だけ解き直す</button>
       <button class="big-btn" id="btn-retry">もう一度</button>
       <button class="ghost-btn" id="btn-home">モード選択へもどる</button>
     </div>
@@ -288,6 +290,13 @@
     } else {
       box.innerHTML = "<p style='text-align:center;font-weight:bold;'>🎉 全問せいかい！</p>";
     }
+    var rw = $("btn-retry-wrong");
+    if (session.misses.length) {
+      rw.textContent = "間違えた問題だけ解き直す（" + session.misses.length + "問）";
+      rw.classList.remove("hidden");
+    } else {
+      rw.classList.add("hidden");
+    }
     show("scr-result");
   }
 
@@ -298,6 +307,12 @@
       .sort(function (a, b) { return (w[b.img] || 0) - (w[a.img] || 0); });
     if (!sorted.length) { alert("にがて問題はまだないよ。れんしゅうや模試でまちがえると、ここにたまるよ"); return; }
     startQuiz(sorted.slice(0, 20), "weak", "にがて特訓", sorted, 20);
+  };
+  $("btn-retry-wrong").onclick = function () {
+    if (!session || !session.misses.length) return;
+    /* 今回のセッションで間違えた問題だけを、すぐ答え合わせ形式で解き直す */
+    var qs = shuffle(session.misses);
+    startQuiz(qs, "retry", "解き直し", qs, qs.length);
   };
   $("btn-retry").onclick = function () {
     if (!session) { show("scr-home"); return; }
