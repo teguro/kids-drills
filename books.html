@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261202-5";
+  var SITE_VERSION = "20261202-6";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -106,7 +106,7 @@
   .finish-btn:active { transform: translateY(3px); box-shadow: none; }
   .read-msg { min-height: 28px; text-align: center; font-size: 19px; font-weight: bold; color: #2e7d32; margin: 14px 0 0; line-height: 1.5; }
 
-  /* ---- 読書画面内の きろくパネル（20261202-5） ---- */
+  /* ---- 読書画面内の きろくパネル（20261202-6） ---- */
   .read-log { background: #fff; border: 3px solid #bfe3c8; border-radius: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.08); padding: 16px; margin-top: 16px; }
   .read-log-head { font-size: 21px; font-weight: bold; color: #14665c; margin-bottom: 6px; }
   .read-log-info { font-size: 17px; font-weight: bold; color: #2e7d32; margin: 0 0 6px; line-height: 1.55; }
@@ -467,7 +467,7 @@ function findBookLogEntry(book) {
   }
   return -1;
 }
-/* 読書画面内の きろくパネル：きろくが ある本だけ 表示する（20261202-5） */
+/* 読書画面内の きろくパネル：きろくが ある本だけ 表示する（20261202-6） */
 function renderReadLog() {
   var panel = $("read-log");
   if (!panel) return;
@@ -486,7 +486,7 @@ function bookById(id) {
   for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
   return null;
 }
-/* ---------- 文字数と 読む時間の めやす（20261202-5） ----------
+/* ---------- 文字数と 読む時間の めやす（20261202-6） ----------
    本文（タグと ふりがなを のぞいた 実際に読む文字）を 数えて、
    棚ごとに ちがう 読む速さで 時間に 換算する。
    むかしばなし 150字／分（★）／ せかい 200字／分（★★）／
@@ -541,7 +541,7 @@ function sizeLabel(book) {
   return "ぜんぶで" + fmtChars(n) + " ・ よむのに" + fmtReadTime(n, bookSpeed(book));
 }
 
-/* ---------- 読書マラソン（20261202-5） ----------
+/* ---------- 読書マラソン（20261202-6） ----------
    よんだ文字数の 合計が「きょり」になる すごろく。
    - 読了した本（きろくに ある本）は 本の全文字数
    - 読みかけの本は 読み終わったパート分の文字数
@@ -872,9 +872,9 @@ renderAll();
 </script>
 
 <script>
-/* ===== さいしん化（20261202-5）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261202-6）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261202-5";
+  var MY_VERSION = "20261202-6";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
