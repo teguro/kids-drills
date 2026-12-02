@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261202-6";
+  var SITE_VERSION = "20261202-7";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -1242,7 +1242,7 @@ function ticketOk(){
   if (!mine) return false;
   return gradeOfLevel(state.level) >= mine;
 }
-/* チケット対象の条件（20261202-6）：学年ルール（ticketOk）に加えて、
+/* チケット対象の条件（20261202-7）：学年ルール（ticketOk）に加えて、
    正解率60%以上 の回だけ数える（回答時間は見ない）。全問正解（まんてん）は2回分。
    時間は1回300秒まで。旧レコードの tplays/tseconds はそのまま引き継ぐ（ここでは触らない）。 */
 function ticketInfo(elapsedMs, correct, qcount){
@@ -1396,9 +1396,9 @@ document.getElementById("home-btn").addEventListener("click", function(){ showSc
 <a id="float-back" href="drills.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
 
 <script>
-/* ===== さいしん化（20261202-6）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261202-7）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261202-6";
+  var MY_VERSION = "20261202-7";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -1457,7 +1457,7 @@ document.getElementById("home-btn").addEventListener("click", function(){ showSc
 </script>
 
 <script>
-/* ===== とどうふけんドリル（とくべつコース）20261202-6 =====
+/* ===== とどうふけんドリル（とくべつコース）20261202-7 =====
    データは pref-data.js（PREF_BANK / PREF_MAP / PREF_INFO）。
    つうじょうモードは 既存エンジン（state/showScreen/renderQuestion/saveRecord）に乗せる。
    ちずモード（場所あて）は形式が違うため 記録・チケット対象にはしない。 */

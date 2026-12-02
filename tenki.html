@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261202-6";
+  var SITE_VERSION = "20261202-7";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -172,7 +172,7 @@
 <script>
 'use strict';
 /* ============================================================
-   おてんき（20261202-6 で yotei.html から分離）
+   おてんき（20261202-7 で yotei.html から分離）
    - 天気：Open-Meteo（キー不要・クライアント完結）既定は静岡市葵区、
      フリーワード検索で地点の切り替え可（選択は端末保存）
    - 時間予報：1時間ごとの表。学校帰り（15〜18時）を強調表示
@@ -456,9 +456,9 @@ radarInit(wxSavedPlace());
 
 </script>
 <script>
-/* ===== さいしん化（20261202-6）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+/* ===== さいしん化（20261202-7）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
 (function () {
-  var MY_VERSION = "20261202-6";
+  var MY_VERSION = "20261202-7";
   /* (c) さいしんにするボタン（左下・小さく固定） */
   try {
     var st = document.createElement("style");
@@ -516,7 +516,7 @@ radarInit(wxSavedPlace());
 })();
 </script>
 <script>
-/* ===== 季節レイヤー（20261202-6）：月ごとに粒子を自動で切り替える =====
+/* ===== 季節レイヤー（20261202-7）：月ごとに粒子を自動で切り替える =====
    写真背景の上に粒子だけを重ねる。失敗しても本体に影響させない。 */
 (function () {
   "use strict";
@@ -653,7 +653,7 @@ radarInit(wxSavedPlace());
 })();
 </script>
 <script>
-/* ===== しゃしん はいけい（20261202-6）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261202-7）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
@@ -663,7 +663,7 @@ radarInit(wxSavedPlace());
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261202-6";
+    var PV = "20261202-7";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {

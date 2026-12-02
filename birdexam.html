@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261202-6";
+  var SITE_VERSION = "20261202-7";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -71,6 +71,7 @@
   .big-btn:active { transform: translateY(2px); box-shadow: none; }
   .ghost-btn { display: block; width: 100%; background: #fff; color: #14507e; border: 2px solid #bcd9f5; border-radius: 16px; padding: 12px; font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
   .score { font-size: 30px; font-weight: bold; text-align: center; color: #123c5c; margin: 6px 0; }
+  .grade { font-size: 17px; font-weight: bold; text-align: center; color: #7a4d00; background: #fff3d6; border: 1.5px solid #e8b93e; border-radius: 10px; padding: 9px 10px; margin: 0 0 14px; line-height: 1.5; }
   .miss-row { border-top: 1px solid #eef3f8; padding: 9px 2px; font-size: 14.5px; }
   .miss-row img { width: 74px; border-radius: 8px; vertical-align: middle; margin-right: 8px; }
   .back-link { display: inline-block; background: #fff; color: #14507e; border-radius: 999px; padding: 9px 18px; font-weight: bold; text-decoration: none; box-shadow: 0 2px 0 rgba(18,60,92,.25); margin-bottom: 12px; font-size: 15px; }
@@ -113,6 +114,7 @@
     <div class="card">
       <div class="score" id="r-score"></div>
       <p class="sub" id="r-note"></p>
+      <div class="grade hidden" id="r-grade"></div>
       <div id="r-misses"></div>
       <button class="big-btn" id="btn-retry">もう一度</button>
       <button class="ghost-btn" id="btn-home">モード選択へもどる</button>
@@ -239,15 +241,32 @@
     if (session.i >= session.qs.length) finishQuiz(false); else renderQ();
   };
 
+  /* 本番（野鳥識別士試験・100点満点）の級判定：100マイスター／90〜1級／80〜2級／70〜3級／60〜4級（ここまで称号あり）／40〜5級／20〜6級／〜19は7級 */
+  function gradeFor(pts) {
+    if (pts >= 100) return "マイスター野鳥識別士";
+    if (pts >= 90) return "1級野鳥識別士";
+    if (pts >= 80) return "2級野鳥識別士";
+    if (pts >= 70) return "3級野鳥識別士";
+    if (pts >= 60) return "4級野鳥識別士";
+    if (pts >= 40) return "5級";
+    if (pts >= 20) return "6級";
+    return "7級";
+  }
+
   function finishQuiz(timeout) {
     if (timerId) { clearInterval(timerId); timerId = null; }
     var total = session.qs.length;
     $("r-score").textContent = session.score + " / " + total + " 点";
     var note = session.label + "モード";
+    $("r-grade").classList.add("hidden");
     if (session.mode === "mock") {
       var sec = Math.floor((Date.now() - session.startAt) / 1000);
       note += "（" + Math.floor(sec / 60) + "分" + (sec % 60) + "秒" + (timeout ? "・時間切れで終了" : "") + "）";
       if (session.i < total) note += "　※ " + (session.i) + " 問目まで回答";
+      var rate = Math.round(session.score / total * 100);
+      var g = gradeFor(rate);
+      $("r-grade").textContent = "正答率 " + rate + "%（100点換算 " + rate + "点）→ " + g + " 相当" + (rate < 60 ? "（60点から称号がつくよ）" : "");
+      $("r-grade").classList.remove("hidden");
     }
     $("r-note").textContent = note;
     var box = $("r-misses");
