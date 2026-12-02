@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>
+/* ===== ドリルランド PINゲート（そとがわチェック） ===== */
+(function () {
+  function todayStr() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  var ok = false;
+  try { ok = localStorage.getItem("land_unlock_v1") === todayStr(); } catch (e) { ok = false; }
+  if (!ok) location.replace("index.html?next=birdexam.html");
+})();
+</script>
+<script>
+/* ===== バージョンチェック ===== */
+(function () {
+  var SITE_VERSION = "20261202-4";
+  function alreadyTried() {
+    try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
+    catch (e) { return false; }
+  }
+  if (alreadyTried()) return;
+  fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.version || j.version === SITE_VERSION) return;
+      var key = "sitever_try_" + j.version;
+      var n = 0;
+      try {
+        n = parseInt(sessionStorage.getItem(key) || "0", 10) || 0;
+        if (n >= 2) return;
+        sessionStorage.setItem(key, String(n + 1));
+      } catch (e) {}
+      location.replace(location.pathname + "?_v=" + encodeURIComponent(j.version));
+    })
+    .catch(function () {});
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>野鳥識別クイズ | ただいま</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: linear-gradient(180deg, #8ed0f7, #5ea9e6); color: #22384a; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 14px 48px; }
+  h1 { font-size: 27px; text-align: center; margin: 4px 0 2px; color: #123c5c; }
+  .sub { text-align: center; color: #2c5a7d; font-size: 14px; margin: 0 0 14px; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 3px 0 rgba(18,60,92,.25); padding: 16px 14px; margin-bottom: 12px; }
+  .mode-btn { display: block; width: 100%; text-align: left; background: #fff; border: 3px solid #d9c7f2; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; font-family: inherit; cursor: pointer; }
+  .mode-btn:active { transform: translateY(2px); }
+  .mode-btn .mb-name { font-size: 20px; font-weight: bold; color: #0b6fd6; }
+  .mode-btn .mb-desc { font-size: 13px; color: #888; display: block; margin-top: 2px; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cat-btn { background: #eef7ff; border: 2px solid #bcd9f5; border-radius: 14px; padding: 10px 8px; font-family: inherit; font-size: 15px; font-weight: bold; color: #14507e; cursor: pointer; }
+  .cat-btn .cb-n { font-size: 12px; color: #8aa; font-weight: normal; }
+  .photo { width: 100%; border-radius: 14px; display: block; background: #dfeefb; }
+  .q-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #567; margin-bottom: 8px; }
+  .timer { font-weight: bold; color: #c22e2e; font-size: 17px; }
+  .q-text { font-size: 18px; font-weight: bold; margin: 10px 0; }
+  .choice { display: block; width: 100%; text-align: left; background: #f4faff; border: 2px solid #bcd9f5; border-radius: 14px; padding: 13px 14px; margin-bottom: 9px; font-family: inherit; font-size: 17px; cursor: pointer; color: #22384a; }
+  .choice.correct { background: #e2f7e3; border-color: #4caf50; }
+  .choice.wrong { background: #fde7e7; border-color: #e05555; }
+  .choice:disabled { opacity: .92; cursor: default; }
+  .expl { background: #fffbe8; border: 2px solid #f0df9a; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; margin-top: 6px; }
+  .verdict { font-size: 20px; font-weight: bold; margin: 8px 0 2px; }
+  .verdict.ok { color: #2e9e44; } .verdict.ng { color: #d23c3c; }
+  .big-btn { display: block; width: 100%; background: #0b6fd6; color: #fff; border: none; border-radius: 16px; padding: 15px; font-family: inherit; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 12px; box-shadow: 0 3px 0 #084e96; }
+  .big-btn:active { transform: translateY(2px); box-shadow: none; }
+  .ghost-btn { display: block; width: 100%; background: #fff; color: #14507e; border: 2px solid #bcd9f5; border-radius: 16px; padding: 12px; font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  .score { font-size: 30px; font-weight: bold; text-align: center; color: #123c5c; margin: 6px 0; }
+  .miss-row { border-top: 1px solid #eef3f8; padding: 9px 2px; font-size: 14.5px; }
+  .miss-row img { width: 74px; border-radius: 8px; vertical-align: middle; margin-right: 8px; }
+  .back-link { display: inline-block; background: #fff; color: #14507e; border-radius: 999px; padding: 9px 18px; font-weight: bold; text-decoration: none; box-shadow: 0 2px 0 rgba(18,60,92,.25); margin-bottom: 12px; font-size: 15px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="play.html">← もどる</a>
+  <h1>🦢 野鳥識別クイズ</h1>
+  <p class="sub">しゃしんで 鳥の 名前を あてよう（全147問）</p>
+
+  <!-- モード選択 -->
+  <div id="scr-home">
+    <button class="mode-btn" id="btn-mock"><span class="mb-name">📝 模試モード</span><span class="mb-desc">本番と同じ 20問・制限時間 12分30秒。答え合わせは最後にまとめて</span></button>
+    <button class="mode-btn" id="btn-weak"><span class="mb-name">🎯 にがて特訓</span><span class="mb-desc" id="weak-desc">まちがえた問題を 多い順に 最大20問</span></button>
+    <div class="card">
+      <div style="font-weight:bold; margin-bottom:10px;">📚 カテゴリ別れんしゅう（10問・すぐ答え合わせ）</div>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+  </div>
+
+  <!-- クイズ -->
+  <div id="scr-quiz" class="hidden">
+    <div class="card">
+      <div class="q-head"><span id="q-progress"></span><span class="timer" id="q-timer"></span></div>
+      <img class="photo" id="q-img" alt="鳥の写真">
+      <div class="q-text" id="q-text"></div>
+      <div id="q-choices"></div>
+      <div id="q-feedback" class="hidden">
+        <div class="verdict" id="q-verdict"></div>
+        <div class="expl" id="q-expl"></div>
+        <button class="big-btn" id="btn-next">つぎへ →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="scr-result" class="hidden">
+    <div class="card">
+      <div class="score" id="r-score"></div>
+      <p class="sub" id="r-note"></p>
+      <div id="r-misses"></div>
+      <button class="big-btn" id="btn-retry">もう一度</button>
+      <button class="ghost-btn" id="btn-home">モード選択へもどる</button>
+    </div>
+  </div>
+</div>
+
+<script src="quiz-banks.js"></script>
+<script>
+(function () {
+  var CATS = { 1: "ガンカモ類", 2: "サギ類", 3: "ツル類", 4: "アビ類", 5: "海鳥", 6: "シギ・チドリ類", 7: "ワシタカ類", 8: "フクロウ類", 9: "キツツキ類", 10: "その他の陸鳥", 11: "ツグミ類", 12: "ホオジロ類", 13: "マシコ類", 14: "カッコウ類", 15: "ウグイス・メグロ類" };
+  var ALL = (window.QUIZ_BANKS && QUIZ_BANKS.birdexam) || [];
+  var WRONG_KEY = "kidsdrills_birdexam_wrong_v1";
+
+  function loadWrong() { try { return JSON.parse(localStorage.getItem(WRONG_KEY) || "{}"); } catch (e) { return {}; } }
+  function saveWrong(w) { try { localStorage.setItem(WRONG_KEY, JSON.stringify(w)); } catch (e) {} }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(a, n) { return shuffle(a).slice(0, Math.min(n, a.length)); }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var wrong = loadWrong();
+  var weakCount = Object.keys(wrong).filter(function (k) { return wrong[k] > 0; }).length;
+  $("weak-desc").textContent = weakCount > 0
+    ? "まちがえた問題を 多い順に 最大20問（にがて " + weakCount + " 問たまってるよ）"
+    : "まだ記録がないよ。れんしゅうや模試でまちがえると ここにたまるよ";
+
+  /* カテゴリボタン */
+  var grid = $("cat-grid");
+  var mix = document.createElement("button");
+  mix.className = "cat-btn"; mix.innerHTML = "ミックス<br><span class='cb-n'>全" + ALL.length + "問から10問</span>";
+  mix.onclick = function () { startQuiz(pick(ALL, 10), "practice", "ミックス"); };
+  grid.appendChild(mix);
+  Object.keys(CATS).forEach(function (lv) {
+    var qs = ALL.filter(function (q) { return q.lv === Number(lv); });
+    if (!qs.length) return;
+    var b = document.createElement("button");
+    b.className = "cat-btn";
+    b.innerHTML = CATS[lv] + "<br><span class='cb-n'>" + qs.length + "問</span>";
+    b.onclick = function () { startQuiz(pick(qs, 10), "practice", CATS[lv]); };
+    grid.appendChild(b);
+  });
+
+  /* ===== クイズ本体 ===== */
+  var session = null, timerId = null, remainSec = 0;
+
+  function show(id) {
+    ["scr-home", "scr-quiz", "scr-result"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  function startQuiz(qs, mode, label) {
+    if (!qs.length) return;
+    session = { qs: qs, mode: mode, label: label, i: 0, score: 0, misses: [], startAt: Date.now() };
+    show("scr-quiz");
+    if (mode === "mock") {
+      remainSec = 12 * 60 + 30;
+      renderTimer();
+      timerId = setInterval(function () {
+        remainSec--;
+        renderTimer();
+        if (remainSec <= 0) finishQuiz(true);
+      }, 1000);
+    } else {
+      $("q-timer").textContent = "";
+    }
+    renderQ();
+  }
+
+  function renderTimer() {
+    var m = Math.floor(remainSec / 60), s = remainSec % 60;
+    $("q-timer").textContent = "⏱ " + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function renderQ() {
+    var q = session.qs[session.i];
+    $("q-progress").textContent = session.label + "　" + (session.i + 1) + " / " + session.qs.length + " 問";
+    $("q-img").src = q.img;
+    $("q-text").textContent = q.q || "この鳥は？";
+    $("q-feedback").classList.add("hidden");
+    var box = $("q-choices");
+    box.innerHTML = "";
+    var order = shuffle(q.c.map(function (_, idx) { return idx; }));
+    order.forEach(function (ci) {
+      var b = document.createElement("button");
+      b.className = "choice";
+      b.textContent = q.c[ci];
+      b.onclick = function () { answer(ci, b); };
+      box.appendChild(b);
+    });
+  }
+
+  function answer(ci, btn) {
+    var q = session.qs[session.i];
+    var isOk = ci === q.a;
+    var buttons = $("q-choices").querySelectorAll(".choice");
+    if (session.mode === "mock") {
+      /* 模試はその場で答え合わせしない：記録だけして次へ */
+      if (!isOk) session.misses.push(q);
+      else session.score++;
+      if (!isOk) { wrong[q.img] = (wrong[q.img] || 0) + 1; saveWrong(wrong); }
+      session.i++;
+      if (session.i >= session.qs.length) finishQuiz(false); else renderQ();
+      return;
+    }
+    buttons.forEach(function (b) { b.disabled = true; });
+    var correctText = q.c[q.a];
+    buttons.forEach(function (b) { if (b.textContent === correctText) b.classList.add("correct"); });
+    if (isOk) {
+      session.score++;
+      if (wrong[q.img]) { wrong[q.img] = Math.max(0, wrong[q.img] - 1); if (!wrong[q.img]) delete wrong[q.img]; saveWrong(wrong); }
+    } else {
+      btn.classList.add("wrong");
+      session.misses.push(q);
+      wrong[q.img] = (wrong[q.img] || 0) + 1; saveWrong(wrong);
+    }
+    $("q-verdict").textContent = isOk ? "⭕ せいかい！" : "❌ ざんねん… 正解は「" + correctText + "」";
+    $("q-verdict").className = "verdict " + (isOk ? "ok" : "ng");
+    $("q-expl").textContent = q.ex || "";
+    $("q-feedback").classList.remove("hidden");
+  }
+
+  $("btn-next").onclick = function () {
+    session.i++;
+    if (session.i >= session.qs.length) finishQuiz(false); else renderQ();
+  };
+
+  function finishQuiz(timeout) {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    var total = session.qs.length;
+    $("r-score").textContent = session.score + " / " + total + " 点";
+    var note = session.label + "モード";
+    if (session.mode === "mock") {
+      var sec = Math.floor((Date.now() - session.startAt) / 1000);
+      note += "（" + Math.floor(sec / 60) + "分" + (sec % 60) + "秒" + (timeout ? "・時間切れで終了" : "") + "）";
+      if (session.i < total) note += "　※ " + (session.i) + " 問目まで回答";
+    }
+    $("r-note").textContent = note;
+    var box = $("r-misses");
+    box.innerHTML = "";
+    if (session.misses.length) {
+      var h = document.createElement("div");
+      h.style.fontWeight = "bold"; h.textContent = "まちがえた問題（" + session.misses.length + "問）";
+      box.appendChild(h);
+      session.misses.forEach(function (q) {
+        var d = document.createElement("div");
+        d.className = "miss-row";
+        d.innerHTML = "";
+        var img = document.createElement("img"); img.src = q.img; img.alt = "";
+        var span = document.createElement("span");
+        span.textContent = "正解：" + q.c[q.a];
+        d.appendChild(img); d.appendChild(span);
+        box.appendChild(d);
+      });
+    } else {
+      box.innerHTML = "<p style='text-align:center;font-weight:bold;'>🎉 全問せいかい！</p>";
+    }
+    show("scr-result");
+  }
+
+  $("btn-mock").onclick = function () { startQuiz(pick(ALL, 20), "mock", "模試"); };
+  $("btn-weak").onclick = function () {
+    var w = loadWrong();
+    var sorted = ALL.filter(function (q) { return (w[q.img] || 0) > 0; })
+      .sort(function (a, b) { return (w[b.img] || 0) - (w[a.img] || 0); });
+    if (!sorted.length) { alert("にがて問題はまだないよ。れんしゅうや模試でまちがえると、ここにたまるよ"); return; }
+    startQuiz(sorted.slice(0, 20), "weak", "にがて特訓");
+  };
+  $("btn-retry").onclick = function () {
+    if (!session) { show("scr-home"); return; }
+    if (session.mode === "mock") startQuiz(pick(ALL, 20), "mock", "模試");
+    else if (session.mode === "weak") $("btn-weak").onclick();
+    else startQuiz(pick(ALL, 10), "practice", "ミックス");
+  };
+  $("btn-home").onclick = function () { location.reload(); };
+})();
+</script>
+</body>
+</html>
