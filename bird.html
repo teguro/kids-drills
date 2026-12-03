@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-3";
+  var SITE_VERSION = "20261203-4";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -424,7 +424,7 @@
           <div id="task-groups"></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="card-bedtime">
           <h2 class="sec-title"><span class="dot"></span>ねる じかん</h2>
           <p class="muted" style="margin-top:0" id="bedtime-target"></p>
           <div class="bedtime-row">
@@ -563,8 +563,8 @@
       var KEY = 'bird_ledger_v1';
 
       var KIDS = {
-        soichiro: { id: 'soichiro', name: 'そういちろう', grade: 'しょうがく 4ねんせい', color: 'blue', bedtime: '20:30', bedtimeLabel: '20:30' },
-        tsuzumi:  { id: 'tsuzumi',  name: 'つづみ',       grade: 'しょうがく 1ねんせい', color: 'pink', bedtime: '20:00', bedtimeLabel: '20:00' }
+        soichiro: { id: 'soichiro', name: 'そういちろう', grade: 'しょうがく 4ねんせい', color: 'blue', bedtime: '20:30', bedtimeLabel: '20:30', bedOn: '19:30', bedOff: '22:30' },
+        tsuzumi:  { id: 'tsuzumi',  name: 'つづみ',       grade: 'しょうがく 1ねんせい', color: 'pink', bedtime: '20:00', bedtimeLabel: '20:00', bedOn: '19:00', bedOff: '22:00' }
       };
       var KID_IDS = ['soichiro', 'tsuzumi'];
 
@@ -919,6 +919,7 @@
 
         /* bedtime（手動変更がなければ いまの時刻に合わせてプレビューも再計算） */
         $('bedtime-target').textContent = 'もくひょうは ' + k.bedtimeLabel + '。はやく ねるほど バードが ふえて、おそいと へっちゃうよ（1分で 1バード）。';
+        updateBedtimeCard();
         refreshBedtimeNow();
         updateBedtimePreview();
 
@@ -1013,6 +1014,23 @@
 
       /* ---------- bedtime ---------- */
       var bedtimeTouched = false; /* 利用者が手動で時刻を変えたら true（自動の現在時刻更新で上書きしない） */
+      /* ねる じかん カードは子どもごとの時間帯だけ表示する（2026-12-03 本人の指示）：
+         つづみ 19:00–22:00／そういちろう 19:30–22:30。それ以外はカードごと隠す */
+      function hmToMin(hm) { var p = String(hm).split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }
+      function bedtimeActive(k) {
+        var d = new Date();
+        var t = d.getHours() * 60 + d.getMinutes();
+        return t >= hmToMin(k.bedOn) && t <= hmToMin(k.bedOff);
+      }
+      function updateBedtimeCard() {
+        if (!currentKid) return;
+        var card = $('card-bedtime');
+        if (card) card.style.display = bedtimeActive(KIDS[currentKid]) ? '' : 'none';
+      }
+      /* ページを開いたまま時間帯の境界をまたいでも追随する */
+      setInterval(function () {
+        if (currentKid && !$('view-child').classList.contains('hidden')) updateBedtimeCard();
+      }, 30000);
       function nowHHMM() {
         var d = new Date();
         var p = function (n) { return (n < 10 ? '0' : '') + n; };
