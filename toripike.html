@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261203-6";
+  var SITE_VERSION = "20261203-7";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -64,9 +64,15 @@
   .ep-btn .new { display: inline-block; background: #e4572e; color: #fff; font-size: 12px; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px; }
   .msg { font-size: 15px; color: #c0392b; min-height: 1.2em; margin: 10px 0 0; }
   .count { color: #999; font-size: 14px; margin-top: 10px; }
+
+  /* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
+  #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+  #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
 </style>
 </head>
 <body>
+<div id="season-photo" aria-hidden="true"></div>
+
 <div class="wrap">
   <h1>🔭 とりぴけの野鳥観察＆撮影ラジオ</h1>
   <p class="sub">野鳥の 観察と 撮影の お話。<br>身近な 鳥の 見つけ方や 季節の 鳥の 話が 多いよ（1回 10分くらい）。</p>
@@ -247,6 +253,44 @@ fetch(ENDPOINT + '?action=yasashii')
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") checkVersion();
   });
+})();
+</script>
+
+<script>
+/* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を背景にする =====
+   選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。選ぶボタンはトップだけ。
+   写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
+(function () {
+  "use strict";
+  try {
+    var MONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    var month = new Date().getMonth() + 1;
+    var mon = MONS[month - 1];
+    var PHOTO_KEY = "kidsdrills_bgphoto_v1";
+    var PV = "20261203-2";
+    function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
+    function choice() {
+      try {
+        var raw = localStorage.getItem(PHOTO_KEY);
+        if (raw) {
+          var o = JSON.parse(raw);
+          var n = o && o[String(month)];
+          if (typeof n === "number" && n >= 1 && n <= 5) return n;
+        }
+      } catch (e) {}
+      return 1;
+    }
+    var layer = document.getElementById("season-photo");
+    if (!layer) return;
+    var url = photoUrl(choice());
+    var img = new Image();
+    img.onload = function () {
+      layer.style.backgroundImage = 'url("' + url + '")';
+      layer.style.opacity = "1";
+    };
+    img.onerror = function () { layer.style.opacity = "0"; };
+    img.src = url;
+  } catch (e) {}
 })();
 </script>
 </body>

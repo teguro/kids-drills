@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-6";
+  var SITE_VERSION = "20261203-7";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -301,6 +301,10 @@
   .land-wrap{margin-top:18px;}
   .foot-note{text-align:center;font-size:13px;color:var(--muted);font-weight:700;margin-top:20px;line-height:1.7;}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+
+  /* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
+  #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+  #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("kidsdrills_theme_v1")||"sora");}catch(e){}</script>
 <style>
@@ -312,6 +316,8 @@
 </style>
 </head>
 <body>
+<div id="season-photo" aria-hidden="true"></div>
+
 <div class="wrap">
 
   <section id="screen-start">
@@ -2182,6 +2188,44 @@ document.getElementById("home-btn").addEventListener("click", function(){ showSc
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") checkVersion();
   });
+})();
+</script>
+
+<script>
+/* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を背景にする =====
+   選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。選ぶボタンはトップだけ。
+   写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
+(function () {
+  "use strict";
+  try {
+    var MONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    var month = new Date().getMonth() + 1;
+    var mon = MONS[month - 1];
+    var PHOTO_KEY = "kidsdrills_bgphoto_v1";
+    var PV = "20261203-2";
+    function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
+    function choice() {
+      try {
+        var raw = localStorage.getItem(PHOTO_KEY);
+        if (raw) {
+          var o = JSON.parse(raw);
+          var n = o && o[String(month)];
+          if (typeof n === "number" && n >= 1 && n <= 5) return n;
+        }
+      } catch (e) {}
+      return 1;
+    }
+    var layer = document.getElementById("season-photo");
+    if (!layer) return;
+    var url = photoUrl(choice());
+    var img = new Image();
+    img.onload = function () {
+      layer.style.backgroundImage = 'url("' + url + '")';
+      layer.style.opacity = "1";
+    };
+    img.onerror = function () { layer.style.opacity = "0"; };
+    img.src = url;
+  } catch (e) {}
 })();
 </script>
 </body>
