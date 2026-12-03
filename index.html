@@ -82,7 +82,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-5";
+  var SITE_VERSION = "20261203-6";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -159,7 +159,6 @@
         </div>
         <p class="pin-msg" id="t-pin-msg"></p>
         <div class="pin-pad" id="t-pin-pad">
-          <button class="pin-key" type="button" data-tk="0">0</button>
           <button class="pin-key" type="button" data-tk="1">1</button>
           <button class="pin-key" type="button" data-tk="2">2</button>
           <button class="pin-key" type="button" data-tk="3">3</button>
@@ -170,6 +169,7 @@
           <button class="pin-key" type="button" data-tk="8">8</button>
           <button class="pin-key" type="button" data-tk="9">9</button>
           <button class="pin-key" type="button" data-tk="c">けす</button>
+          <button class="pin-key" type="button" data-tk="0">0</button>
           <button class="pin-key" type="button" data-tk="b">←</button>
         </div>
         <button class="t-cancel" type="button" id="t-cancel">やめる</button>

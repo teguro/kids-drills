@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-5";
+  var SITE_VERSION = "20261203-6";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -401,7 +401,6 @@
           <p class="muted" style="margin-top:0">きょうの マグネットの かずを かぞえて、その 合計（トータル）を しんせい してね。おうちの人の OKを まってね。</p>
           <div id="manual-display" style="text-align:center; font-size:36px; font-weight:800; margin:10px 0 4px">0 <small style="font-size:18px">バード</small></div>
           <div class="pin-pad" id="manual-pad">
-            <button class="pin-key" type="button" data-mk="0">0</button>
             <button class="pin-key" type="button" data-mk="1">1</button>
             <button class="pin-key" type="button" data-mk="2">2</button>
             <button class="pin-key" type="button" data-mk="3">3</button>
@@ -412,6 +411,7 @@
             <button class="pin-key" type="button" data-mk="8">8</button>
             <button class="pin-key" type="button" data-mk="9">9</button>
             <button class="pin-key" type="button" data-mk="c">けす</button>
+            <button class="pin-key" type="button" data-mk="0">0</button>
             <button class="pin-key" type="button" data-mk="b">←</button>
           </div>
           <button class="big-btn" id="manual-apply" type="button" style="margin-top:14px">この かずで しんせいする</button>
@@ -459,7 +459,6 @@
           </div>
           <p class="pin-msg" id="pin-msg"></p>
           <div class="pin-pad" id="pin-pad">
-            <button class="pin-key" type="button" data-k="0">0</button>
             <button class="pin-key" type="button" data-k="1">1</button>
             <button class="pin-key" type="button" data-k="2">2</button>
             <button class="pin-key" type="button" data-k="3">3</button>
@@ -470,6 +469,7 @@
             <button class="pin-key" type="button" data-k="8">8</button>
             <button class="pin-key" type="button" data-k="9">9</button>
             <button class="pin-key" type="button" data-k="c">けす</button>
+            <button class="pin-key" type="button" data-k="0">0</button>
             <button class="pin-key" type="button" data-k="b">←</button>
           </div>
         </div>

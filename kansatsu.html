@@ -18,7 +18,7 @@
 <script>
 /* ===== バージョンチェック：新しい版が出ていたら自動で最新を取り直す ===== */
 (function () {
-  var SITE_VERSION = "20261203-5";
+  var SITE_VERSION = "20261203-6";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -127,7 +127,6 @@
       </div>
       <p class="pin-msg" id="pin-msg"></p>
       <div class="pin-pad" id="pin-pad">
-            <button class="pin-key" type="button" data-k="0">0</button>
             <button class="pin-key" type="button" data-k="1">1</button>
             <button class="pin-key" type="button" data-k="2">2</button>
             <button class="pin-key" type="button" data-k="3">3</button>
@@ -138,6 +137,7 @@
             <button class="pin-key" type="button" data-k="8">8</button>
             <button class="pin-key" type="button" data-k="9">9</button>
             <button class="pin-key" type="button" data-k="c">けす</button>
+            <button class="pin-key" type="button" data-k="0">0</button>
             <button class="pin-key" type="button" data-k="b">←</button>
           </div>
     </div>
