@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-2";
+  var SITE_VERSION = "20261203-3";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -60,6 +60,7 @@
   .team:first-of-type { border-top: none; }
   .team-name { font-size: 18px; font-weight: bold; color: #1d5c2e; }
   .team-rec { font-size: 13px; color: #888; font-weight: normal; }
+  .cmt { font-size: 14px; color: #555; margin-top: 3px; line-height: 1.5; }
   .pl { font-size: 15px; margin-top: 4px; }
   .pos { display: inline-block; font-size: 12px; font-weight: bold; color: #fff; background: #7a9a7e; border-radius: 999px; padding: 2px 8px; margin-right: 6px; vertical-align: 2px; }
   .pos.qb { background: #2e7de4; }
@@ -271,21 +272,25 @@
     <p class="card-title">AFC東</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">ビルズ</span> <span class="team-rec">10勝1敗</span>
+      <div class="cmt">7連勝でAFC首位独走、クックがランでけん引</div>
       <div class="pl"><span class="pos qb">QB</span>ジョシュ・アレン</div>
       <div class="pl"><span class="pos">RB</span>ジェームズ・クック／<span class="pos">DE</span>グレッグ・ルソー</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">ペイトリオッツ</span> <span class="team-rec">6勝5敗</span>
+      <div class="cmt">メイ不在でもチャージャーズに35-10、ワイルドカード圏内</div>
       <div class="pl"><span class="pos qb">QB</span>ドレイク・メイ</div>
       <div class="pl"><span class="pos">RB</span>ラモンドレ・スティーブンソン／<span class="pos">LB</span>イライジャ・ポンダー</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">ジェッツ</span> <span class="team-rec">4勝8敗</span>
+      <div class="cmt">マイアミで12年ぶりの勝利、2連勝</div>
       <div class="pl"><span class="pos qb">QB</span>ジーノ・スミス</div>
       <div class="pl"><span class="pos">RB</span>ブレイロン・アレン／<span class="pos">LB</span>デビッド・ベイリー</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">ドルフィンズ</span> <span class="team-rec">1勝10敗</span>
+      <div class="cmt">5連敗、ドラフト1位争いへ</div>
       <div class="pl"><span class="pos qb">QB</span>マリク・ウィリス</div>
       <div class="pl"><span class="pos">RB</span>オリー・ゴードンII／<span class="pos">LB</span>チャップ・ロビンソン</div>
     </div>
@@ -294,21 +299,25 @@
     <p class="card-title">AFC北</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">ベンガルズ</span> <span class="team-rec">8勝3敗</span>
+      <div class="cmt">バロウがTDパス30本でリーグ最多</div>
       <div class="pl"><span class="pos qb">QB</span>ジョー・バロウ</div>
       <div class="pl"><span class="pos">WR</span>ジャマール・チェイス／<span class="pos">DE</span>ボイエ・マフェ</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">スティーラーズ</span> <span class="team-rec">7勝4敗</span>
+      <div class="cmt">ロジャース放出後に守備が2TD、ブロンコスを5点に封じる</div>
       <div class="pl"><span class="pos qb">QB</span>アーロン・ロジャース</div>
       <div class="pl"><span class="pos">RB</span>ジェイレン・ウォーレン／<span class="pos">LB</span>T.J.ワット</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">ブラウンズ</span> <span class="team-rec">6勝5敗</span>
+      <div class="cmt">ワトソンが負傷退場、サンダースがQBへ</div>
       <div class="pl"><span class="pos qb">QB</span>デショーン・ワトソン</div>
       <div class="pl"><span class="pos">RB</span>クインション・ジャドキンス／<span class="pos">DT</span>マリーク・コリンズ</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">レイブンズ</span> <span class="team-rec">4勝8敗</span>
+      <div class="cmt">7連敗中</div>
       <div class="pl"><span class="pos qb">QB</span>ジャコビー・ブリセット</div>
       <div class="pl"><span class="pos">RB</span>デリック・ヘンリー／<span class="pos">LB</span>マイク・グリーン</div>
     </div>
@@ -317,21 +326,25 @@
     <p class="card-title">AFC南</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">ジャガーズ</span> <span class="team-rec">8勝3敗</span>
+      <div class="cmt">カンファレンス最少失点で地区首位</div>
       <div class="pl"><span class="pos qb">QB</span>トレバー・ローレンス</div>
       <div class="pl"><span class="pos">RB</span>ベイシュル・トゥーテン／<span class="pos">DE</span>ジョシュ・ハインズ＝アレン</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">テキサンズ</span> <span class="team-rec">5勝6敗</span>
+      <div class="cmt">OTでレイブンズ撃破、ワイルドカード争いに残る</div>
       <div class="pl"><span class="pos qb">QB</span>C.J.ストラウド</div>
       <div class="pl"><span class="pos">WR</span>ニコ・コリンズ／<span class="pos">DE</span>ウィル・アンダーソンJr.</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">コルツ</span> <span class="team-rec">3勝9敗</span>
+      <div class="cmt">ジャイアンツに逆転負け</div>
       <div class="pl"><span class="pos qb">QB</span>ダニエル・ジョーンズ</div>
       <div class="pl"><span class="pos">RB</span>ジョナサン・テイラー／<span class="pos">DT</span>アデトミワ・アデバウォレ</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">タイタンズ</span> <span class="team-rec">1勝10敗</span>
+      <div class="cmt">ジャガーズに37-20で敗戦</div>
       <div class="pl"><span class="pos qb">QB</span>キャム・ウォード</div>
       <div class="pl"><span class="pos">RB</span>トニー・ポラード／<span class="pos">DE</span>ジェイコブ・マーティン</div>
     </div>
@@ -340,21 +353,25 @@
     <p class="card-title">AFC西</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">ブロンコス</span> <span class="team-rec">8勝3敗</span>
+      <div class="cmt">スティーラーズに5点しか取れず敗戦も地区首位維持</div>
       <div class="pl"><span class="pos qb">QB</span>ボー・ニックス</div>
       <div class="pl"><span class="pos">RB</span>ジョナ・コールマン／<span class="pos">LB</span>ニック・ボニット</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">チーフス</span> <span class="team-rec">8勝3敗</span>
+      <div class="cmt">ビルズに13-10で敗れ地区2位、ウォーカー復帰へ</div>
       <div class="pl"><span class="pos qb">QB</span>パトリック・マホームズ</div>
       <div class="pl"><span class="pos">RB</span>ケネス・ウォーカーIII／<span class="pos">DE</span>ジョージ・カーラフティス</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">レイダース</span> <span class="team-rec">5勝7敗</span>
+      <div class="cmt">メンドーサ初勝利、ブラウンズに16-13</div>
       <div class="pl"><span class="pos qb">QB</span>フェルナンド・メンドーサ</div>
       <div class="pl"><span class="pos">RB</span>アシュトン・ジェンティ／<span class="pos">DE</span>マックス・クロスビー</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">チャージャーズ</span> <span class="team-rec">1勝10敗</span>
+      <div class="cmt">ハーバート不在でペイトリオッツに完敗</div>
       <div class="pl"><span class="pos qb">QB</span>ジャスティン・ハーバート</div>
       <div class="pl"><span class="pos">RB</span>オマリオン・ハンプトン／<span class="pos">LB</span>トゥリ・トゥイプルオトゥ</div>
     </div>
@@ -363,21 +380,25 @@
     <p class="card-title">NFC東</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">ジャイアンツ</span> <span class="team-rec">7勝3敗1分</span>
+      <div class="cmt">パントリターンTDで逆転、地区首位</div>
       <div class="pl"><span class="pos qb">QB</span>ジェイミス・ウィンストン</div>
       <div class="pl"><span class="pos">WR</span>マリク・ネイバーズ／<span class="pos">LB</span>アーベル・リース</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">コマンダーズ</span> <span class="team-rec">5勝5敗1分</span>
+      <div class="cmt">3連勝、相手のターンオーバー6つを誘発</div>
       <div class="pl"><span class="pos qb">QB</span>ジェイデン・ダニエルズ</div>
       <div class="pl"><span class="pos">WR</span>ステフォン・ディグス／<span class="pos">LB</span>オダフェ・オウェ</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">カウボーイズ</span> <span class="team-rec">5勝7敗</span>
+      <div class="cmt">21点リードを守れずイーグルスに39-38で敗戦</div>
       <div class="pl"><span class="pos qb">QB</span>ダック・プレスコット</div>
       <div class="pl"><span class="pos">WR</span>シーディー・ラム／<span class="pos">DT</span>クイネン・ウィリアムズ</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">イーグルス</span> <span class="team-rec">4勝7敗</span>
+      <div class="cmt">控えQBミルトンが331yd、球団史上最大のサンクスギビング逆転</div>
       <div class="pl"><span class="pos qb">QB</span>ジェイレン・ハーツ</div>
       <div class="pl"><span class="pos">WR</span>デボンタ・スミス／<span class="pos">DT</span>ジェイレン・カーター</div>
     </div>
@@ -386,21 +407,25 @@
     <p class="card-title">NFC北</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">ベアーズ</span> <span class="team-rec">9勝2敗</span>
+      <div class="cmt">6連勝、ウィリアムズが残り3秒で逆転TD</div>
       <div class="pl"><span class="pos qb">QB</span>ケイレブ・ウィリアムズ</div>
       <div class="pl"><span class="pos">RB</span>ディアンドレ・スウィフト／<span class="pos">DE</span>オースティン・ブッカー</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">ライオンズ</span> <span class="team-rec">8勝3敗</span>
+      <div class="cmt">ギブスが205yd・3TDも実らず、地区首位から陥落</div>
       <div class="pl"><span class="pos qb">QB</span>ジャレッド・ゴフ</div>
       <div class="pl"><span class="pos">RB</span>ジャミア・ギブス／<span class="pos">DT</span>アリム・マクニール</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">バイキングス</span> <span class="team-rec">8勝3敗</span>
+      <div class="cmt">カズンズが古巣ファルコンズに勝利、守備が4ターンオーバー</div>
       <div class="pl"><span class="pos qb">QB</span>カーク・カズンズ</div>
       <div class="pl"><span class="pos">RB</span>アーロン・ジョーンズ／<span class="pos">LB</span>アンドリュー・バンギンケル</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">パッカーズ</span> <span class="team-rec">6勝5敗</span>
+      <div class="cmt">ラムズに敗れ2連敗、パーソンズ復帰も実らず</div>
       <div class="pl"><span class="pos qb">QB</span>ジョーダン・ラブ</div>
       <div class="pl"><span class="pos">WR</span>クリスチャン・ワトソン／<span class="pos">LB</span>ルーカス・バンネス</div>
     </div>
@@ -409,21 +434,25 @@
     <p class="card-title">NFC南</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">パンサーズ</span> <span class="team-rec">6勝5敗</span>
+      <div class="cmt">3連勝、ハバードが198yd・3TDで地区首位独走</div>
       <div class="pl"><span class="pos qb">QB</span>ブライス・ヤング</div>
       <div class="pl"><span class="pos">RB</span>チュバ・ハバード／<span class="pos">LB</span>プリンスリー・ウマンミエレン</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">ファルコンズ</span> <span class="team-rec">3勝8敗</span>
+      <div class="cmt">バイキングスに敗戦、ロビンソンが151ydラン</div>
       <div class="pl"><span class="pos qb">QB</span>マイケル・ペニックスJr.</div>
       <div class="pl"><span class="pos">RB</span>ビジャン・ロビンソン／<span class="pos">DE</span>ザダリアス・スミス</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">セインツ</span> <span class="team-rec">3勝8敗</span>
+      <div class="cmt">1ydラインで2度無得点、ベンガルズに敗戦</div>
       <div class="pl"><span class="pos qb">QB</span>タイラー・ショウ</div>
       <div class="pl"><span class="pos">WR</span>クリス・オラーベ／<span class="pos">DE</span>チェイス・ヤング</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">バッカニアーズ</span> <span class="team-rec">3勝8敗</span>
+      <div class="cmt">パンサーズに38-20で敗れ首位から3ゲーム差</div>
       <div class="pl"><span class="pos qb">QB</span>ベイカー・メイフィールド</div>
       <div class="pl"><span class="pos">RB</span>バッキー・アービング／<span class="pos">LB</span>デビッド・ウォーカー</div>
     </div>
@@ -432,21 +461,25 @@
     <p class="card-title">NFC西</p>
     <div class="team">
       <span class="rank-pill">1位</span><span class="team-name">49ers</span> <span class="team-rec">10勝1敗</span>
+      <div class="cmt">控えQBマック・ジョーンズが14点差を逆転、シーホークスをスイープ</div>
       <div class="pl"><span class="pos qb">QB</span>ブロック・パーディ</div>
       <div class="pl"><span class="pos">RB</span>クリスチャン・マキャフリー／<span class="pos">DT</span>オサ・オディギズワ</div>
     </div>
     <div class="team">
       <span class="rank-pill">2位</span><span class="team-name">ラムズ</span> <span class="team-rec">7勝4敗</span>
+      <div class="cmt">コラムが184yd、パッカーズ撃破で5連勝</div>
       <div class="pl"><span class="pos qb">QB</span>マシュー・スタッフォード</div>
       <div class="pl"><span class="pos">RB</span>カイレン・ウィリアムズ／<span class="pos">LB</span>バイロン・ヤング</div>
     </div>
     <div class="team">
       <span class="rank-pill">3位</span><span class="team-name">シーホークス</span> <span class="team-rec">6勝5敗</span>
+      <div class="cmt">14点リードを守れず逆転負け、QB論争も浮上</div>
       <div class="pl"><span class="pos qb">QB</span>サム・ダーノルド</div>
       <div class="pl"><span class="pos">WR</span>ジャクソン・スミス＝ンジグバ／<span class="pos">LB</span>デリック・ホール</div>
     </div>
     <div class="team">
       <span class="rank-pill">4位</span><span class="team-name">カージナルス</span> <span class="team-rec">3勝9敗</span>
+      <div class="cmt">4連敗、ターンオーバー6つでコマンダーズに敗戦</div>
       <div class="pl"><span class="pos qb">QB</span>ジャコビー・ブリセット</div>
       <div class="pl"><span class="pos">TE</span>トレイ・マクブライド／<span class="pos">S</span>ブッダ・ベイカー</div>
     </div>
