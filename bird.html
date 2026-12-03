@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-4";
+  var SITE_VERSION = "20261203-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -536,6 +536,12 @@
             <input class="num-input" type="password" id="pin-new2" maxlength="4" inputmode="numeric" placeholder="もう一度" style="width:130px" />
             <button class="tool-btn" id="pin-change" type="button">変更する</button>
           </div>
+          <div class="tool-row">
+            <label>サーバー番号（台帳の同期用・この端末だけに保存されます）</label>
+            <input class="num-input" type="password" id="srv-pin-input" maxlength="4" inputmode="numeric" placeholder="4桁" style="width:130px" />
+            <button class="tool-btn" id="srv-pin-save" type="button">保存する</button>
+            <span class="muted" id="srv-pin-now"></span>
+          </div>
         </div>
 
         <div class="card">
@@ -668,7 +674,16 @@
          その子の端末（deviceKid がその子）だけが初回に載せる（他方の空データで
          上書きしないため）。通信できないときは端末内のデータでそのまま動く。 */
       var SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyurtmUMcRCv2MmyBu96IlMEbBIpReYApm1QwtaI52hEh1JWn_fK4BrMhHgDkhszmZIBg/exec';
-      var SYNC_PIN = '2002';
+      /* サーバー用番号はコードに書かず、この端末の localStorage にだけ保存する
+         （2026-12-03 本人の指示で埋め込みを廃止）。親モードの「サーバー番号」欄で
+         設定する。同一オリジンの index.html（バックアップ送信）と保存先を共有する */
+      var SRV_PIN_KEY = 'srv_pin_v1';
+      function srvPin() {
+        try { return localStorage.getItem(SRV_PIN_KEY) || ''; } catch (e) { return ''; }
+      }
+      function setSrvPin(v) {
+        try { localStorage.setItem(SRV_PIN_KEY, v); } catch (e) { /* 保存できない環境では何もしない */ }
+      }
       var SYNC_STORE = 'bird_sync_v1';
       var SYNC_KEYS = ['kid:soichiro', 'kid:tsuzumi', 'shared'];
       var syncMeta = (function () {
@@ -742,7 +757,8 @@
         return changed;
       }
       function syncPull() {
-        syncApiGet({ action: 'birdload', pin: SYNC_PIN }).then(function (res) {
+        if (!srvPin()) return; /* サーバー番号が未設定の端末は同期しない（端末内だけで動く） */
+        syncApiGet({ action: 'birdload', pin: srvPin() }).then(function (res) {
           if (!res || !res.ok) return;
           adoptRecords(res.records || {});
           syncPush();
@@ -754,6 +770,7 @@
       }
       function syncPush() {
         if (syncBusy) return;
+        if (!srvPin()) return; /* サーバー番号が未設定の端末は同期しない */
         var target = null;
         for (var i = 0; i < SYNC_KEYS.length; i++) {
           var key = SYNC_KEYS[i];
@@ -772,7 +789,7 @@
         }
         if (!target) return;
         syncBusy = true;
-        syncApiPost({ action: 'birdsave', pin: SYNC_PIN, key: target.key, rev: syncMeta.revs[target.key] || 0, data: JSON.parse(target.json) }).then(function (res) {
+        syncApiPost({ action: 'birdsave', pin: srvPin(), key: target.key, rev: syncMeta.revs[target.key] || 0, data: JSON.parse(target.json) }).then(function (res) {
           syncBusy = false;
           if (res && res.ok) {
             syncMeta.revs[target.key] = res.rev;
@@ -1177,6 +1194,7 @@
         updateRateInfo();
         renderDeviceKid();
         renderTaskEdit();
+        renderSrvPinNow();
       }
 
       /* ---------- この端末の子ども（端末ごとの分離） ---------- */
@@ -1448,6 +1466,34 @@
         toast('タスクをボードのリストにリセットしました');
       }
 
+      /* ---------- サーバー番号（同期用・端末保存） ---------- */
+      function renderSrvPinNow() {
+        var el = $('srv-pin-now');
+        if (el) el.textContent = srvPin() ? 'いま：保存ずみ（同期オン）' : 'いま：未設定（同期は止まっています）';
+      }
+      function saveSrvPin() {
+        var v = $('srv-pin-input').value.trim();
+        if (!/^\d{4}$/.test(v)) { toast('サーバー番号は4桁の数字で入れてください'); return; }
+        /* その場でサーバー照合し、正しいときだけ保存する（打ち間違いで同期が死なないように） */
+        syncApiGet({ action: 'birdload', pin: v }).then(function (res) {
+          if (res && res.ok) {
+            setSrvPin(v);
+            $('srv-pin-input').value = '';
+            renderSrvPinNow();
+            toast('サーバー番号を保存しました');
+            syncPull();
+          } else {
+            toast('サーバー番号が違うみたいです');
+          }
+        }).catch(function () {
+          /* 通信できないときは未確認のまま保存し、つながったときに自動で同期する */
+          setSrvPin(v);
+          $('srv-pin-input').value = '';
+          renderSrvPinNow();
+          toast('保存しました（つながったら同期します）');
+        });
+      }
+
       function changePin() {
         var a = $('pin-new1').value.trim();
         var b = $('pin-new2').value.trim();
@@ -1562,6 +1608,7 @@
       $('new-task-add').addEventListener('click', addTask);
       $('task-reset').addEventListener('click', resetTasksToBoard);
       $('pin-change').addEventListener('click', changePin);
+      $('srv-pin-save').addEventListener('click', saveSrvPin);
       $('export-btn').addEventListener('click', doExport);
       $('copy-btn').addEventListener('click', doCopy);
       $('download-btn').addEventListener('click', doDownload);

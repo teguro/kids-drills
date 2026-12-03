@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261203-4";
+  var SITE_VERSION = "20261203-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -90,7 +90,6 @@
 
 <script>
 var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyurtmUMcRCv2MmyBu96IlMEbBIpReYApm1QwtaI52hEh1JWn_fK4BrMhHgDkhszmZIBg/exec';
-var BOARD_PIN = '2002';
 var eps = [];
 var currentIdx = -1;
 var shuffle = false;
@@ -175,7 +174,7 @@ function renderList() {
   $('count').textContent = 'ぜんぶで ' + eps.length + '回';
 }
 
-fetch(ENDPOINT + '?action=yasashii&pin=' + encodeURIComponent(BOARD_PIN))
+fetch(ENDPOINT + '?action=yasashii')
   .then(function (r) { return r.json(); })
   .then(function (j) {
     eps = ((j && j.rakugo) || []).map(function (ep) {

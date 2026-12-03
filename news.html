@@ -18,7 +18,7 @@
 <script>
 /* ===== バージョンチェック：新しい版が出ていたら自動で最新を取り直す ===== */
 (function () {
-  var SITE_VERSION = "20261203-4";
+  var SITE_VERSION = "20261203-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -151,7 +151,6 @@ function progOf(key) {
 }
 
 /* ---------- 放送データ読み込み ---------- */
-var BOARD_PIN = '2002';
 
 function apiUrl(params) {
   var q = [];
@@ -160,7 +159,7 @@ function apiUrl(params) {
 }
 
 function loadYasashii() {
-  fetch(apiUrl({ action: 'yasashii', pin: BOARD_PIN }))
+  fetch(apiUrl({ action: 'yasashii' }))
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (!j || !j.ok) throw new Error('bad response');

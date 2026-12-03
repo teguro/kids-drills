@@ -19,7 +19,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-4";
+  var SITE_VERSION = "20261203-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -297,6 +297,7 @@ function ptLoad(){
 }
 function ptSave(){ try { localStorage.setItem(PT_KEY, JSON.stringify(ptState)); } catch (e) {} }
 var ptState = ptLoad();
+ptState.lastTick = Date.now(); /* ページを開いた時点から数える。離れていた間の時間（対象外の野鳥識別クイズ birdexam 等）は加算しない（2026-12-03 修正） */
 function ptCapSec(){ return (PT_BASE_MIN + (ptState.bonusMin || 0)) * 60; }
 function ptRemainSec(){ return Math.max(0, ptCapSec() - ptState.seconds); }
 function ptReached(){ return ptRemainSec() <= 0; }
