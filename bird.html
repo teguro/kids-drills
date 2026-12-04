@@ -21,7 +21,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-7";
+  var SITE_VERSION = "20261204-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -52,7 +52,7 @@
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
     
-  /* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
+  /* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
   #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
   #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
 </style>
@@ -1050,9 +1050,14 @@
         var card = $('card-bedtime');
         if (card) card.style.display = bedtimeActive(KIDS[currentKid]) ? '' : 'none';
       }
-      /* ページを開いたまま時間帯の境界をまたいでも追随する */
+      /* ページを開いたまま時間帯の境界をまたいでも追随する。
+         あわせて、手動変更がなく時刻欄にフォーカスもなければ、いまの時刻へ
+         自動で追随させる（2026-12-04 本人指摘：開きっぱなしだと表示が止まる） */
       setInterval(function () {
-        if (currentKid && !$('view-child').classList.contains('hidden')) updateBedtimeCard();
+        if (currentKid && !$('view-child').classList.contains('hidden')) {
+          updateBedtimeCard();
+          if (document.activeElement !== $('bedtime-input')) refreshBedtimeNow();
+        }
       }, 30000);
       function nowHHMM() {
         var d = new Date();
@@ -1693,7 +1698,7 @@
 </script>
 
 <script>
-/* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。選ぶボタンはトップだけ。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {

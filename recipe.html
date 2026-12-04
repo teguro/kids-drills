@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261203-7";
+  var SITE_VERSION = "20261204-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -92,7 +92,7 @@
   a.src-link { background: #fff; color: #555; border: 2.5px solid #bbb; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
   .credit { font-size: 13px; color: #999; margin-top: 26px; line-height: 1.7; }
 
-  /* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
+  /* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
   #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
   #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
 </style>
@@ -413,7 +413,7 @@ renderList();
 </script>
 
 <script>
-/* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。選ぶボタンはトップだけ。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {

@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261203-7";
+  var SITE_VERSION = "20261204-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -56,7 +56,7 @@
   .show-btn .d { display: block; font-size: 14.5px; color: #777; line-height: 1.65; margin-top: 6px; }
   .show-btn:active { transform: translateY(2px); box-shadow: none; }
 
-  /* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
+  /* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
   #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
   #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
 </style>
@@ -147,7 +147,7 @@
 </script>
 
 <script>
-/* ===== しゃしん はいけい（20261203-7）：トップで選んだ月の写真を背景にする =====
+/* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を背景にする =====
    選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。選ぶボタンはトップだけ。
    写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
 (function () {
