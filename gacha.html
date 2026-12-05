@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261206-2";
+  var SITE_VERSION = "20261206-3";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -291,6 +291,8 @@
     if (!g[currentPlayer] || typeof g[currentPlayer] !== "object") g[currentPlayer] = { spent: 0, birds: {} };
     if (typeof g[currentPlayer].spent !== "number") g[currentPlayer].spent = 0;
     if (typeof g[currentPlayer].obsBonus !== "number") g[currentPlayer].obsBonus = 0;
+    if (typeof g[currentPlayer].spinDate !== "string") g[currentPlayer].spinDate = "";
+    if (typeof g[currentPlayer].spinCount !== "number") g[currentPlayer].spinCount = 0;
     if (!g[currentPlayer].birds || typeof g[currentPlayer].birds !== "object") g[currentPlayer].birds = {};
     if (!Array.isArray(g[currentPlayer].order)) g[currentPlayer].order = [];
     // 見つけた順（order）を補完する。古いデータには順番がないので、
@@ -321,10 +323,22 @@
     });
     return { plays: plays, seconds: seconds, tplays: tplays, tseconds: tseconds };
   }
+  function spinsToday(g) {
+    return g[currentPlayer].spinDate === todayStr() ? (g[currentPlayer].spinCount || 0) : 0;
+  }
   function earned() {
     var t = totals();
     var g = myGacha();
-    return Math.floor(t.tplays / 5) + Math.floor(t.tseconds / 1800) + (g[currentPlayer].obsBonus || 0);
+    var obs = g[currentPlayer].obsBonus || 0;
+    // 20261206-3: 2回で1枚に変更し、時間では増やさない。
+    // 初回だけ旧ルール（5回で1枚＋30分で1枚）との差を offset に保存し、過去分で急に増えないようにする。
+    if (typeof g[currentPlayer].earnOffsetV3 !== "number") {
+      var oldEarned = Math.floor(t.tplays / 5) + Math.floor(t.tseconds / 1800) + obs;
+      var newRaw = Math.floor(t.tplays / 2) + obs;
+      g[currentPlayer].earnOffsetV3 = newRaw - oldEarned;
+      try { localStorage.setItem(GACHA_KEY, JSON.stringify(g)); } catch (e) {}
+    }
+    return Math.floor(t.tplays / 2) + obs - g[currentPlayer].earnOffsetV3;
   }
   var BIG_HINT = '<div class="bv-hint">みつけた とりの しゃしんを タップすると、ここに 大きく 出るよ</div>';
   function showBig(b) {
@@ -346,11 +360,13 @@
     document.getElementById("ticket-num").textContent = left;
     var t = totals();
     var obsB = g[currentPlayer].obsBonus || 0;
+    var spins = spinsToday(g);
     document.getElementById("ticket-detail").textContent =
-      "ドリル " + t.tplays + "かい ／ じかん " + Math.floor(t.tseconds / 60) + "ふん がんばったよ。"
-      + "（5かいで 1まい、30ふんで 1まい たまるよ。チケットは じぶんの 学年以上の レベルで、せいかいりつ60%以上の 回だけ たまるよ。おなじ レベルは 1日 3回まで、ふくしゅうは 2回まで。はやすぎる 回は かぞえないよ。まんてんは 2回分！）"
-      + (obsB ? " ＋ かんさつ記録のボーナス " + obsB + "まい" : "");
-    document.getElementById("gacha-btn").disabled = left <= 0;
+      "ドリル " + t.tplays + "かい がんばったよ。"
+      + "（2かいで 1まい たまるよ。チケットは じぶんの 学年以上の レベルで、せいかいりつ60%以上の 回だけ たまるよ。おなじ レベルは 1日 3回まで、ふくしゅうは 2回まで。はやすぎる 回は かぞえないよ。まんてんは 2回分！）"
+      + (obsB ? " ＋ かんさつ記録のボーナス " + obsB + "まい" : "")
+      + (spins >= 5 ? " きょうは 5回 まわしたよ。また あしたね。" : " きょうは あと " + (5 - spins) + "回 まわせるよ。");
+    document.getElementById("gacha-btn").disabled = left <= 0 || spins >= 5;
     var grid = document.getElementById("grid");
     grid.innerHTML = "";
     var owned = 0;
@@ -404,6 +420,7 @@
   document.getElementById("gacha-btn").addEventListener("click", function () {
     var g = myGacha();
     if (earned() - g[currentPlayer].spent <= 0) return;
+    if (spinsToday(g) >= 5) return;
     var btn = document.getElementById("gacha-btn");
     var cap = document.getElementById("capsule");
     var reveal = document.getElementById("reveal");
@@ -419,6 +436,9 @@
       g[currentPlayer].birds[b.name] = (g[currentPlayer].birds[b.name] || 0) + 1;
       if (isNew && g[currentPlayer].order.indexOf(b.name) === -1) g[currentPlayer].order.push(b.name);
       g[currentPlayer].spent += 1;
+      var nextSpinCount = spinsToday(g) + 1;
+      g[currentPlayer].spinDate = todayStr();
+      g[currentPlayer].spinCount = nextSpinCount;
       try { localStorage.setItem(GACHA_KEY, JSON.stringify(g)); } catch (e) {}
       var stars = b.rarity === 3 ? "★★★ スーパーレア！" : (b.rarity === 2 ? "★★ レア" : "★ ノーマル");
       reveal.innerHTML = (isNew ? '<span class="new">あたらしい！</span>' : "")
