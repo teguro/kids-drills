@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261205-4";
+  var SITE_VERSION = "20261206-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -445,7 +445,13 @@ function radarInit(place) {
       var nowcast = (j.radar && j.radar.nowcast) || [];
       radarFrames = past.concat(nowcast);
       radarLayers = radarFrames.map(function (f) {
-        return L.tileLayer(host + f.path + '/256/{z}/{x}/{y}/2/1_1.png', { opacity: 0.55, zIndex: 10 });
+        return L.tileLayer(host + f.path + '/256/{z}/{x}/{y}/2/1_1.png', {
+          opacity: 0.55, zIndex: 10,
+          /* RainViewer のレーダータイルは zoom 7 まで。8以上を直接要求すると
+             「Zoom Level Not Supported」のプレースホルダ画像が返るため、
+             zoom 7 のタイルを拡大表示させる。 */
+          maxNativeZoom: 7
+        });
       });
       if (radarLayers.length) radarShow(past.length ? past.length - 1 : 0);
       else $('radar-time').textContent = 'レーダーが よめなかったよ';
