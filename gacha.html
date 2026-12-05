@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261206-3";
+  var SITE_VERSION = "20261206-5";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -329,16 +329,12 @@
   function earned() {
     var t = totals();
     var g = myGacha();
-    var obs = g[currentPlayer].obsBonus || 0;
-    // 20261206-3: 2回で1枚に変更し、時間では増やさない。
-    // 初回だけ旧ルール（5回で1枚＋30分で1枚）との差を offset に保存し、過去分で急に増えないようにする。
-    if (typeof g[currentPlayer].earnOffsetV3 !== "number") {
-      var oldEarned = Math.floor(t.tplays / 5) + Math.floor(t.tseconds / 1800) + obs;
-      var newRaw = Math.floor(t.tplays / 2) + obs;
-      g[currentPlayer].earnOffsetV3 = newRaw - oldEarned;
+    // 20261206-5: 時間で増える分は廃止。移行時点で既に時間で得ていた枚数だけ固定して引き継ぐ。
+    if (typeof g[currentPlayer].earnTimeBaseV5 !== "number") {
+      g[currentPlayer].earnTimeBaseV5 = Math.floor(t.tseconds / 1800);
       try { localStorage.setItem(GACHA_KEY, JSON.stringify(g)); } catch (e) {}
     }
-    return Math.floor(t.tplays / 2) + obs - g[currentPlayer].earnOffsetV3;
+    return Math.floor(t.tplays / 5) + g[currentPlayer].earnTimeBaseV5 + (g[currentPlayer].obsBonus || 0);
   }
   var BIG_HINT = '<div class="bv-hint">みつけた とりの しゃしんを タップすると、ここに 大きく 出るよ</div>';
   function showBig(b) {
@@ -363,7 +359,7 @@
     var spins = spinsToday(g);
     document.getElementById("ticket-detail").textContent =
       "ドリル " + t.tplays + "かい がんばったよ。"
-      + "（2かいで 1まい たまるよ。チケットは じぶんの 学年以上の レベルで、せいかいりつ60%以上の 回だけ たまるよ。おなじ レベルは 1日 3回まで、ふくしゅうは 2回まで。はやすぎる 回は かぞえないよ。まんてんは 2回分！）"
+      + "（5かいで 1まい たまるよ。チケットは じぶんの 学年以上の レベルで、せいかいりつ60%以上の 回だけ たまるよ。おなじ レベルは 1日 3回まで、ふくしゅうは 2回まで。はやすぎる 回は かぞえないよ。まんてんは 2回分！）"
       + (obsB ? " ＋ かんさつ記録のボーナス " + obsB + "まい" : "")
       + (spins >= 5 ? " きょうは 5回 まわしたよ。また あしたね。" : " きょうは あと " + (5 - spins) + "回 まわせるよ。");
     document.getElementById("gacha-btn").disabled = left <= 0 || spins >= 5;
