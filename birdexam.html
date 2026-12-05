@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261205-1";
+  var SITE_VERSION = "20261205-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -78,6 +78,29 @@
   .back-link { display: inline-block; background: #fff; color: #14507e; border-radius: 999px; padding: 9px 18px; font-weight: bold; text-decoration: none; box-shadow: 0 2px 0 rgba(18,60,92,.25); margin-bottom: 12px; font-size: 15px; }
   .hidden { display: none; }
 
+  /* ===== 設定パネル（気軽モード・記述式モード） ===== */
+  .setup-row { display: flex; align-items: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  .setup-label { font-weight: bold; font-size: 15px; color: #14507e; min-width: 64px; }
+  .seg-btn { background: #eef7ff; border: 2px solid #bcd9f5; border-radius: 999px; padding: 8px 18px; font-family: inherit; font-size: 15px; font-weight: bold; color: #14507e; cursor: pointer; }
+  .seg-btn.sel { background: #0b6fd6; border-color: #0b6fd6; color: #fff; }
+  .check-label { font-size: 15px; font-weight: bold; color: #14507e; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .check-label input { width: 20px; height: 20px; accent-color: #0b6fd6; }
+  .cat-select { flex: 1; font-family: inherit; font-size: 16px; padding: 10px; border: 2px solid #bcd9f5; border-radius: 12px; background: #f4faff; color: #22384a; min-width: 180px; }
+
+  /* ===== 記述式の入力 ===== */
+  .w-input { display: block; width: 100%; font-family: inherit; font-size: 18px; padding: 13px 14px; border: 2px solid #bcd9f5; border-radius: 14px; background: #f4faff; color: #22384a; }
+  .w-input:focus { outline: 3px solid #9ecdf5; border-color: #0b6fd6; }
+  .w-note { font-size: 12.5px; color: #888; margin-top: 6px; }
+
+  /* ===== ココ！ピン ===== */
+  .photo-wrap { position: relative; }
+  .pin { position: absolute; width: 27px; height: 27px; margin: -13.5px 0 0 -13.5px; border-radius: 50%; background: #e63946; color: #fff; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45); font-size: 14px; font-weight: bold; font-family: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3; padding: 0; transition: transform .12s, background .12s; }
+  .pin.active { background: #ffb703; color: #5b4300; transform: scale(1.3); z-index: 4; }
+  .pin-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .pin-chip { background: #fff; border: 2px solid #e63946; color: #b02a37; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 13.5px; font-weight: bold; cursor: pointer; text-align: left; }
+  .pin-chip.active { background: #ffb703; border-color: #e0a400; color: #5b4300; }
+  .pin-head { font-size: 13px; font-weight: bold; color: #b02a37; margin-top: 10px; }
+
   /* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
   #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
   #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
@@ -89,11 +112,31 @@
 <div class="wrap">
   <a class="back-link" id="back-link" href="play.html">← もどる</a>
   <h1>🦢 野鳥識別クイズ</h1>
-  <p class="sub">しゃしんで 鳥の 名前を あてよう（全179問）</p>
+  <p class="sub">しゃしんで 鳥の 名前を あてよう（全232問）</p>
 
   <!-- モード選択 -->
   <div id="scr-home">
-    <button class="mode-btn" id="btn-mock"><span class="mb-name">📝 模試モード</span><span class="mb-desc">本番と同じ 20問・制限時間 12分30秒。答え合わせは最後にまとめて</span></button>
+    <button class="mode-btn" id="btn-honban"><span class="mb-name">📝 本番モード（模試）</span><span class="mb-desc">本番そっくり：四択70問＋記述10問・制限時間50分。答え合わせは最後にまとめて</span></button>
+    <button class="mode-btn" id="btn-casual"><span class="mb-name">🎈 気軽モード（模試）</span><span class="mb-desc">10〜20問・タイマーなし。1問ごとに答え合わせと解説</span></button>
+    <div class="card hidden" id="panel-casual">
+      <div class="setup-row">
+        <span class="setup-label">問題数</span>
+        <button class="seg-btn sel" id="cas-n10">10問</button>
+        <button class="seg-btn" id="cas-n20">20問</button>
+      </div>
+      <div class="setup-row">
+        <label class="check-label"><input type="checkbox" id="cas-mixw"> 記述問題も混ぜる</label>
+      </div>
+      <button class="big-btn" id="btn-casual-start">スタート</button>
+    </div>
+    <button class="mode-btn" id="btn-written"><span class="mb-name">✍️ 記述式モード</span><span class="mb-desc">写真を見て名前を入力（ひらがなでもOK）。カテゴリ別に10問</span></button>
+    <div class="card hidden" id="panel-written">
+      <div class="setup-row">
+        <span class="setup-label">カテゴリ</span>
+        <select class="cat-select" id="w-cat"></select>
+      </div>
+      <button class="big-btn" id="btn-written-start">スタート</button>
+    </div>
     <button class="mode-btn" id="btn-weak"><span class="mb-name">🎯 にがて特訓</span><span class="mb-desc" id="weak-desc">まちがえた問題を 多い順に 最大20問</span></button>
     <div class="card">
       <div style="font-weight:bold; margin-bottom:10px;">📚 カテゴリ別れんしゅう（10問・すぐ答え合わせ）</div>
@@ -105,12 +148,24 @@
   <div id="scr-quiz" class="hidden">
     <div class="card">
       <div class="q-head"><span id="q-progress"></span><span class="timer" id="q-timer"></span></div>
-      <img class="photo" id="q-img" alt="鳥の写真">
+      <div class="photo-wrap">
+        <img class="photo" id="q-img" alt="鳥の写真">
+        <div id="q-pins"></div>
+      </div>
       <div class="q-text" id="q-text"></div>
       <div id="q-choices"></div>
+      <div id="q-written" class="hidden">
+        <input class="w-input" id="w-input" type="text" placeholder="鳥の名前（カタカナ・ひらがなOK）" autocomplete="off">
+        <div class="w-note">ひらがなで書いてもOK。そのままカタカナに直して判定するよ</div>
+        <button class="big-btn" id="btn-answer-w">こたえる</button>
+      </div>
       <div id="q-feedback" class="hidden">
         <div class="verdict" id="q-verdict"></div>
         <div class="expl" id="q-expl"></div>
+        <div id="q-pinbox" class="hidden">
+          <div class="pin-head">📍 ココ！（ピンをタップすると説明が出るよ）</div>
+          <div class="pin-list" id="q-pinlist"></div>
+        </div>
         <button class="big-btn" id="btn-next">つぎへ →</button>
       </div>
     </div>
@@ -133,27 +188,141 @@
 <script src="quiz-banks.js"></script>
 <script>
 (function () {
-  var CATS = { 1: "ガンカモ類", 2: "サギ類", 3: "ツル類", 4: "アビ類", 5: "海鳥", 6: "シギ・チドリ類", 7: "ワシタカ類", 8: "フクロウ類", 9: "キツツキ類", 10: "その他の陸鳥", 11: "ツグミ類", 12: "ホオジロ類", 13: "マシコ類", 14: "カッコウ類", 15: "ウグイス・メグロ類", 16: "ヒタキ類" };
+  var CATS = { 1: "ガンカモ類", 2: "サギ類", 3: "ツル類", 4: "アビ類", 5: "海鳥", 6: "シギ・チドリ類", 7: "ワシタカ類", 8: "フクロウ類", 9: "キツツキ類", 10: "その他の陸鳥", 11: "ツグミ類", 12: "ホオジロ類", 13: "マシコ類", 14: "カッコウ類", 15: "ウグイス・メグロ類", 16: "ヒタキ類", 17: "ムシクイ類", 18: "ヨシキリ類", 19: "クイナ類", 20: "キジ類" };
   var ALL = (window.QUIZ_BANKS && QUIZ_BANKS.birdexam) || [];
   var WRONG_KEY = "kidsdrills_birdexam_wrong_v1";
+
+  /* ===== ココ！ピン データ =====
+     写真ファイル名（birdexam-assets/ の basename）をキーに、識別ポイントの位置[%]とラベルの配列。
+     座標は実際の写真を見て決めたもの。バンク本体（quiz-banks.js / bank.json）とは独立に管理する。 */
+  var PINS = {
+    "karugamo.jpg": [
+      { x: 87, y: 49, t: "嘴の先の黄斑（カルガモの決め手）" },
+      { x: 75, y: 39, t: "白い眉斑と黒い過眼線" }
+    ],
+    "magamo_f.jpg": [
+      { x: 35, y: 46, t: "翼鏡（青紫色の光沢）" },
+      { x: 57, y: 47, t: "嘴（橙色で真ん中が黒っぽい）" }
+    ],
+    "kogamo_f.jpg": [
+      { x: 36, y: 48, t: "翼の白い帯（翼帯）" },
+      { x: 58, y: 36, t: "小さく黒っぽい嘴" }
+    ],
+    "hidorigamo_f.jpg": [
+      { x: 78, y: 50, t: "嘴（短く青灰色で先が黒い）" },
+      { x: 66, y: 42, t: "丸い茶色の頭" }
+    ],
+    "shimaaji_f.jpg": [
+      { x: 27, y: 40, t: "顔の模様（白い眉斑と頬の線）" },
+      { x: 16, y: 50, t: "長めの灰色の嘴" }
+    ],
+    "mikoaisa_f.jpg": [
+      { x: 68, y: 40, t: "茶色い頭と白い喉の境目がくっきり" },
+      { x: 84, y: 37, t: "細い灰色の嘴" }
+    ],
+    "kawaaisa_f.jpg": [
+      { x: 27, y: 30, t: "ぼさぼさの冠羽" },
+      { x: 15, y: 57, t: "細長く赤い嘴" }
+    ],
+    "hakusekirei.jpg": [
+      { x: 72, y: 48, t: "背は灰色（セグロセキレイは真っ黒）" },
+      { x: 64, y: 37, t: "白い顔と目を通る黒い線" }
+    ],
+    "segurosekirei.jpg": [
+      { x: 40, y: 44, t: "背は真っ黒" },
+      { x: 62, y: 37, t: "白い眉斑" }
+    ],
+    "enaga.jpg": [
+      { x: 67, y: 34, t: "黒い眉斑（シマエナガにはない）" },
+      { x: 20, y: 63, t: "体に比べて長い尾" }
+    ],
+    "mejiro.jpg": [
+      { x: 36, y: 36, t: "白いアイリング" }
+    ],
+    "shijukara.jpg": [
+      { x: 56, y: 36, t: "白い頬" },
+      { x: 44, y: 42, t: "背は黄緑色" }
+    ],
+    "daisagi.jpg": [
+      { x: 58, y: 37, t: "口角の切れ込みが目の後ろまでのびる" },
+      { x: 37, y: 70, t: "黒い脚" }
+    ],
+    "chuusagi.jpg": [
+      { x: 65, y: 29, t: "口角は目の下あたりまで（ダイサギより短い）" }
+    ],
+    "umineko.jpg": [
+      { x: 88, y: 28, t: "嘴の先の黒い帯と赤い斑" },
+      { x: 55, y: 84, t: "黄色い脚" }
+    ],
+    "akaashishigi.jpg": [
+      { x: 52, y: 68, t: "鮮やかな赤い脚" },
+      { x: 23, y: 29, t: "嘴の基部も赤い" }
+    ],
+    "joubitaki.jpg": [
+      { x: 47, y: 47, t: "翼の白斑" },
+      { x: 70, y: 66, t: "オレンジ色の尾" }
+    ],
+    "kibitaki.jpg": [
+      { x: 30, y: 19, t: "黄色い眉斑" },
+      { x: 48, y: 42, t: "翼の大きな白斑" }
+    ],
+    "chougenbou.jpg": [
+      { x: 47, y: 33, t: "頬の黒い髭状の斑" },
+      { x: 52, y: 65, t: "尾の先の黒い帯" }
+    ],
+    "misago.jpg": [
+      { x: 41, y: 23, t: "黒い過眼線" }
+    ]
+  };
+  var PIN_MARKS = ["①", "②", "③", "④", "⑤", "⑥"];
 
   function loadWrong() { try { return JSON.parse(localStorage.getItem(WRONG_KEY) || "{}"); } catch (e) { return {}; } }
   function saveWrong(w) { try { localStorage.setItem(WRONG_KEY, JSON.stringify(w)); } catch (e) {} }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function pick(a, n) { return shuffle(a).slice(0, Math.min(n, a.length)); }
+  function basename(p) { return String(p || "").split("/").pop(); }
+
+  /* ===== 記述式の名前照合 =====
+     ひらがな→カタカナ変換、半角カナ→全角、小文字カナ→大文字、空白除去を行い、
+     最後に長音「ー」の有無のゆれも吸収して正解名と比べる。 */
+  var HW_SRC = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝｧｨｩｪｫｬｭｮｯｰ";
+  var HW_DST = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンァィゥェォャュョッー";
+  var SMALL = { "ァ": "ア", "ィ": "イ", "ゥ": "ウ", "ェ": "エ", "ォ": "オ", "ャ": "ヤ", "ュ": "ユ", "ョ": "ヨ", "ッ": "ツ", "ヮ": "ワ", "ヵ": "カ", "ヶ": "ケ" };
+  function normName(s) {
+    if (!s) return "";
+    s = String(s);
+    s = s.replace(/[ｱ-ﾝｧ-ｯｰ]/g, function (ch) {
+      var i = HW_SRC.indexOf(ch);
+      return i >= 0 ? HW_DST.charAt(i) : ch;
+    });
+    s = s.replace(/[ぁ-ゖ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) + 0x60); });
+    s = s.replace(/[ァィゥェォャュョッヮヵヶ]/g, function (ch) { return SMALL[ch] || ch; });
+    s = s.replace(/ヰ/g, "イ").replace(/ヱ/g, "エ").replace(/ヲ/g, "オ");
+    s = s.replace(/[\s　]+/g, "");
+    return s;
+  }
+  function nameMatches(input, answer) {
+    var a = normName(input), b = normName(answer);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    return a.replace(/ー/g, "") === b.replace(/ー/g, "");
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var wrong = loadWrong();
-  var weakCount = Object.keys(wrong).filter(function (k) { return wrong[k] > 0; }).length;
-  $("weak-desc").textContent = weakCount > 0
-    ? "まちがえた問題を 多い順に 最大20問（にがて " + weakCount + " 問たまってるよ）"
-    : "まだ記録がないよ。れんしゅうや模試でまちがえると ここにたまるよ";
+  function refreshWeakDesc() {
+    var wc = Object.keys(wrong).filter(function (k) { return wrong[k] > 0; }).length;
+    $("weak-desc").textContent = wc > 0
+      ? "まちがえた問題を 多い順に 最大20問（にがて " + wc + " 問たまってるよ）"
+      : "まだ記録がないよ。れんしゅうや模試でまちがえると ここにたまるよ";
+  }
+  refreshWeakDesc();
 
-  /* カテゴリボタン */
+  /* カテゴリボタン（カテゴリ別れんしゅう） */
   var grid = $("cat-grid");
   var mix = document.createElement("button");
   mix.className = "cat-btn"; mix.innerHTML = "ミックス<br><span class='cb-n'>全" + ALL.length + "問から10問</span>";
-  mix.onclick = function () { startQuiz(pick(ALL, 10), "practice", "ミックス", ALL, 10); };
+  mix.onclick = function () { startSession(cfgPractice(ALL, "ミックス")); };
   grid.appendChild(mix);
   Object.keys(CATS).forEach(function (lv) {
     var qs = ALL.filter(function (q) { return q.lv === Number(lv); });
@@ -161,9 +330,56 @@
     var b = document.createElement("button");
     b.className = "cat-btn";
     b.innerHTML = CATS[lv] + "<br><span class='cb-n'>" + qs.length + "問</span>";
-    b.onclick = function () { startQuiz(pick(qs, 10), "practice", CATS[lv], qs, 10); };
+    b.onclick = function () { startSession(cfgPractice(qs, CATS[lv])); };
     grid.appendChild(b);
   });
+
+  /* 記述式モードのカテゴリ選択肢 */
+  var wsel = $("w-cat");
+  var optMix = document.createElement("option");
+  optMix.value = "0"; optMix.textContent = "ミックス（全" + ALL.length + "問から10問）";
+  wsel.appendChild(optMix);
+  Object.keys(CATS).forEach(function (lv) {
+    var qs = ALL.filter(function (q) { return q.lv === Number(lv); });
+    if (!qs.length) return;
+    var o = document.createElement("option");
+    o.value = lv; o.textContent = CATS[lv] + "（" + qs.length + "問から10問）";
+    wsel.appendChild(o);
+  });
+
+  /* ===== セッション設定 =====
+     cfg = { mode, label, timed, limitSec, makeItems }
+     item = { q: バンク項目, type: "mc" | "written" } */
+  function mcItem(q) { return { q: q, type: "mc" }; }
+  function wItem(q) { return { q: q, type: "written" }; }
+
+  function cfgPractice(pool, label) {
+    return { mode: "practice", label: label, timed: false, makeItems: function () { return pick(pool, 10).map(mcItem); } };
+  }
+  function cfgWritten(pool, label) {
+    return { mode: "written", label: label + "（記述）", timed: false, makeItems: function () { return pick(pool, 10).map(wItem); } };
+  }
+  function cfgCasual(count, mixWritten) {
+    return {
+      mode: "casual", label: "気軽モード", timed: false,
+      makeItems: function () {
+        var qs = pick(ALL, count);
+        if (!mixWritten) return qs.map(mcItem);
+        var nw = count >= 20 ? 5 : 3;
+        return qs.map(function (q, i) { return i < nw ? wItem(q) : mcItem(q); }).sort(function () { return Math.random() - 0.5; });
+      }
+    };
+  }
+  function cfgHonban() {
+    return {
+      mode: "honban", label: "本番モード", timed: true, limitSec: 50 * 60,
+      makeItems: function () {
+        var qs = pick(ALL, 80);
+        var items = qs.map(function (q, i) { return i < 70 ? mcItem(q) : wItem(q); });
+        return shuffle(items);
+      }
+    };
+  }
 
   /* ===== クイズ本体 ===== */
   var session = null, timerId = null, remainSec = 0;
@@ -173,12 +389,17 @@
     window.scrollTo(0, 0);
   }
 
-  function startQuiz(qs, mode, label, pool, count) {
-    if (!qs.length) return;
-    session = { qs: qs, mode: mode, label: label, pool: pool || qs, count: count || qs.length, i: 0, score: 0, misses: [], startAt: Date.now() };
+  function startSession(cfg) {
+    var items = cfg.makeItems();
+    if (!items.length) return;
+    session = {
+      cfg: cfg, mode: cfg.mode, label: cfg.label, items: items,
+      i: 0, score: 0, mcOk: 0, mcTotal: 0, wOk: 0, wTotal: 0,
+      misses: [], startAt: Date.now(), answered: false
+    };
     show("scr-quiz");
-    if (mode === "mock") {
-      remainSec = 12 * 60 + 30;
+    if (cfg.timed) {
+      remainSec = cfg.limitSec;
       renderTimer();
       timerId = setInterval(function () {
         remainSec--;
@@ -196,58 +417,134 @@
     $("q-timer").textContent = "⏱ " + m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  function current() { return session.items[session.i]; }
+  function correctName(q) { return q.c[q.a]; }
+
   function renderQ() {
-    var q = session.qs[session.i];
-    $("q-progress").textContent = session.label + "　" + (session.i + 1) + " / " + session.qs.length + " 問";
+    var it = current(), q = it.q;
+    session.answered = false;
+    $("q-progress").textContent = session.label + "　" + (session.i + 1) + " / " + session.items.length + " 問" + (it.type === "written" ? "（記述）" : "");
     $("q-img").src = q.img;
-    $("q-text").textContent = q.q || "この鳥は？";
+    clearPins();
+    $("q-text").textContent = it.type === "written" ? "この鳥の名前を書いてね" : (q.q || "この鳥は？");
     $("q-feedback").classList.add("hidden");
     var box = $("q-choices");
     box.innerHTML = "";
-    var order = shuffle(q.c.map(function (_, idx) { return idx; }));
-    order.forEach(function (ci) {
-      var b = document.createElement("button");
-      b.className = "choice";
-      b.textContent = q.c[ci];
-      b.onclick = function () { answer(ci, b); };
-      box.appendChild(b);
-    });
+    if (it.type === "mc") {
+      box.classList.remove("hidden");
+      $("q-written").classList.add("hidden");
+      var order = shuffle(q.c.map(function (_, idx) { return idx; }));
+      order.forEach(function (ci) {
+        var b = document.createElement("button");
+        b.className = "choice";
+        b.textContent = q.c[ci];
+        b.onclick = function () { answerMC(ci, b); };
+        box.appendChild(b);
+      });
+    } else {
+      box.classList.add("hidden");
+      $("q-written").classList.remove("hidden");
+      $("w-input").value = "";
+      $("btn-answer-w").textContent = session.mode === "honban" ? "決定して つぎへ →" : "こたえる";
+      setTimeout(function () { try { $("w-input").focus(); } catch (e) {} }, 50);
+    }
   }
 
-  function answer(ci, btn) {
-    var q = session.qs[session.i];
-    var isOk = ci === q.a;
-    var buttons = $("q-choices").querySelectorAll(".choice");
-    if (session.mode === "mock") {
-      /* 模試はその場で答え合わせしない：記録だけして次へ */
-      if (!isOk) session.misses.push(q);
-      else session.score++;
-      if (!isOk) { wrong[q.img] = (wrong[q.img] || 0) + 1; saveWrong(wrong); }
-      session.i++;
-      if (session.i >= session.qs.length) finishQuiz(false); else renderQ();
-      return;
-    }
-    buttons.forEach(function (b) { b.disabled = true; });
-    var correctText = q.c[q.a];
-    buttons.forEach(function (b) { if (b.textContent === correctText) b.classList.add("correct"); });
+  function recordResult(it, isOk, userText) {
+    var q = it.q;
+    if (it.type === "mc") { session.mcTotal++; if (isOk) session.mcOk++; }
+    else { session.wTotal++; if (isOk) session.wOk++; }
     if (isOk) {
       session.score++;
       if (wrong[q.img]) { wrong[q.img] = Math.max(0, wrong[q.img] - 1); if (!wrong[q.img]) delete wrong[q.img]; saveWrong(wrong); }
     } else {
-      btn.classList.add("wrong");
-      session.misses.push(q);
+      session.misses.push({ q: q, type: it.type, userText: userText || null });
       wrong[q.img] = (wrong[q.img] || 0) + 1; saveWrong(wrong);
     }
-    $("q-verdict").textContent = isOk ? "⭕ せいかい！" : "❌ ざんねん… 正解は「" + correctText + "」";
+  }
+
+  function advance() {
+    session.i++;
+    if (session.i >= session.items.length) finishQuiz(false); else renderQ();
+  }
+
+  function answerMC(ci, btn) {
+    if (session.answered) return;
+    session.answered = true;
+    var it = current(), q = it.q;
+    var isOk = ci === q.a;
+    recordResult(it, isOk, null);
+    if (session.mode === "honban") { advance(); return; }
+    var buttons = $("q-choices").querySelectorAll(".choice");
+    buttons.forEach(function (b) { b.disabled = true; });
+    var ct = correctName(q);
+    buttons.forEach(function (b) { if (b.textContent === ct) b.classList.add("correct"); });
+    if (!isOk) btn.classList.add("wrong");
+    showFeedback(isOk, ct, null);
+  }
+
+  function answerWritten() {
+    if (!session || session.answered) return;
+    session.answered = true;
+    var it = current(), q = it.q;
+    var input = $("w-input").value;
+    var ct = correctName(q);
+    var isOk = nameMatches(input, ct);
+    recordResult(it, isOk, input);
+    if (session.mode === "honban") { advance(); return; }
+    showFeedback(isOk, ct, input);
+  }
+
+  function showFeedback(isOk, ct, userText) {
+    var q = current().q;
+    var head = isOk ? "⭕ せいかい！" : "❌ ざんねん… 正解は「" + ct + "」";
+    if (!isOk && current().type === "written" && userText) head += "（あなたの答え：「" + userText + "」）";
+    $("q-verdict").textContent = head;
     $("q-verdict").className = "verdict " + (isOk ? "ok" : "ng");
     $("q-expl").textContent = q.ex || "";
+    renderPins(q);
     $("q-feedback").classList.remove("hidden");
   }
 
-  $("btn-next").onclick = function () {
-    session.i++;
-    if (session.i >= session.qs.length) finishQuiz(false); else renderQ();
-  };
+  /* ===== ココ！ピン表示 ===== */
+  function clearPins() {
+    $("q-pins").innerHTML = "";
+    $("q-pinlist").innerHTML = "";
+    $("q-pinbox").classList.add("hidden");
+  }
+  function renderPins(q) {
+    clearPins();
+    var pins = PINS[basename(q.img)];
+    if (!pins || !pins.length) return;
+    var pinBox = $("q-pins"), list = $("q-pinlist");
+    var pinEls = [], chipEls = [];
+    function activate(idx, on) {
+      pinEls.forEach(function (el, i) { el.classList.toggle("active", on && i === idx); });
+      chipEls.forEach(function (el, i) { el.classList.toggle("active", on && i === idx); });
+    }
+    pins.forEach(function (p, i) {
+      var el = document.createElement("button");
+      el.className = "pin";
+      el.style.left = p.x + "%";
+      el.style.top = p.y + "%";
+      el.textContent = i + 1;
+      el.setAttribute("aria-label", p.t);
+      el.onclick = function () { activate(i, !el.classList.contains("active")); };
+      pinBox.appendChild(el); pinEls.push(el);
+      var chip = document.createElement("button");
+      chip.className = "pin-chip";
+      chip.textContent = (PIN_MARKS[i] || (i + 1)) + " " + p.t;
+      chip.onclick = function () { activate(i, !chip.classList.contains("active")); };
+      list.appendChild(chip); chipEls.push(chip);
+    });
+    $("q-pinbox").classList.remove("hidden");
+  }
+
+  $("btn-next").onclick = function () { advance(); };
+  $("btn-answer-w").onclick = function () { answerWritten(); };
+  $("w-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); answerWritten(); }
+  });
 
   /* 本番（野鳥識別士試験・100点満点）の級判定：100マイスター／90〜1級／80〜2級／70〜3級／60〜4級（ここまで称号あり）／40〜5級／20〜6級／〜19は7級 */
   function gradeFor(pts) {
@@ -263,18 +560,22 @@
 
   function finishQuiz(timeout) {
     if (timerId) { clearInterval(timerId); timerId = null; }
-    var total = session.qs.length;
-    $("r-score").textContent = session.score + " / " + total + " 点";
-    var note = session.label + "モード";
+    if (!session) return;
+    var total = session.items.length;
     $("r-grade").classList.add("hidden");
-    if (session.mode === "mock") {
+    var note = session.label + "モード";
+    if (session.mode === "honban") {
+      /* 配点：四択1点×70＋記述3点×10＝100点 */
+      var pts = session.mcOk * 1 + session.wOk * 3;
+      $("r-score").textContent = pts + " / 100 点";
       var sec = Math.floor((Date.now() - session.startAt) / 1000);
       note += "（" + Math.floor(sec / 60) + "分" + (sec % 60) + "秒" + (timeout ? "・時間切れで終了" : "") + "）";
-      if (session.i < total) note += "　※ " + (session.i) + " 問目まで回答";
-      var rate = Math.round(session.score / total * 100);
-      var g = gradeFor(rate);
-      $("r-grade").textContent = "正答率 " + rate + "%（100点換算 " + rate + "点）→ " + g + " 相当" + (rate < 60 ? "（60点から称号がつくよ）" : "");
+      if (session.i < total) note += "　※ " + session.i + " 問目まで回答";
+      var g = gradeFor(pts);
+      $("r-grade").textContent = "四択 " + session.mcOk + " / 70 問（" + session.mcOk + "点）＋ 記述 " + session.wOk + " / 10 問（" + (session.wOk * 3) + "点）→ " + g + " 相当" + (pts < 60 ? "（60点から称号がつくよ）" : "");
       $("r-grade").classList.remove("hidden");
+    } else {
+      $("r-score").textContent = session.score + " / " + total + " 点";
     }
     $("r-note").textContent = note;
     var box = $("r-misses");
@@ -283,13 +584,13 @@
       var h = document.createElement("div");
       h.style.fontWeight = "bold"; h.textContent = "まちがえた問題（" + session.misses.length + "問）";
       box.appendChild(h);
-      session.misses.forEach(function (q) {
+      session.misses.forEach(function (m) {
+        var q = m.q;
         var d = document.createElement("div");
         d.className = "miss-row";
-        d.innerHTML = "";
         var img = document.createElement("img"); img.src = q.img; img.alt = "";
         var span = document.createElement("span");
-        span.textContent = "正解：" + q.c[q.a];
+        span.textContent = "正解：" + correctName(q) + (m.type === "written" ? "（記述）" : "") + (m.userText ? "　あなたの答え：「" + m.userText + "」" : "");
         d.appendChild(img); d.appendChild(span);
         box.appendChild(d);
       });
@@ -306,24 +607,52 @@
     show("scr-result");
   }
 
-  $("btn-mock").onclick = function () { startQuiz(pick(ALL, 20), "mock", "模試", ALL, 20); };
+  /* ===== ホームのボタン ===== */
+  $("btn-honban").onclick = function () { startSession(cfgHonban()); };
+
+  var casualCount = 10;
+  function selCasual(n) {
+    casualCount = n;
+    $("cas-n10").classList.toggle("sel", n === 10);
+    $("cas-n20").classList.toggle("sel", n === 20);
+  }
+  $("cas-n10").onclick = function () { selCasual(10); };
+  $("cas-n20").onclick = function () { selCasual(20); };
+  $("btn-casual").onclick = function () { $("panel-casual").classList.toggle("hidden"); };
+  $("btn-casual-start").onclick = function () { startSession(cfgCasual(casualCount, $("cas-mixw").checked)); };
+
+  $("btn-written").onclick = function () { $("panel-written").classList.toggle("hidden"); };
+  $("btn-written-start").onclick = function () {
+    var lv = Number($("w-cat").value || 0);
+    var pool = lv === 0 ? ALL : ALL.filter(function (q) { return q.lv === lv; });
+    var label = lv === 0 ? "ミックス" : CATS[lv];
+    startSession(cfgWritten(pool, label));
+  };
+
   $("btn-weak").onclick = function () {
     var w = loadWrong();
     var sorted = ALL.filter(function (q) { return (w[q.img] || 0) > 0; })
       .sort(function (a, b) { return (w[b.img] || 0) - (w[a.img] || 0); });
     if (!sorted.length) { alert("にがて問題はまだないよ。れんしゅうや模試でまちがえると、ここにたまるよ"); return; }
-    startQuiz(sorted.slice(0, 20), "weak", "にがて特訓", sorted, 20);
+    var fixed = sorted.slice(0, 20);
+    startSession({
+      mode: "weak", label: "にがて特訓", timed: false,
+      makeItems: function () { return shuffle(fixed).map(mcItem); }
+    });
   };
   $("btn-retry-wrong").onclick = function () {
     if (!session || !session.misses.length) return;
-    /* 今回のセッションで間違えた問題だけを、すぐ答え合わせ形式で解き直す */
-    var qs = shuffle(session.misses);
-    startQuiz(qs, "retry", "解き直し", qs, qs.length);
+    /* 今回のセッションで間違えた問題だけを、四択・すぐ答え合わせ形式で解き直す */
+    var qs = shuffle(session.misses.map(function (m) { return m.q; }));
+    startSession({
+      mode: "retry", label: "解き直し", timed: false,
+      makeItems: function () { return qs.map(mcItem); }
+    });
   };
   $("btn-retry").onclick = function () {
     if (!session) { show("scr-home"); return; }
-    /* もう一度：同じモード・同じプール（カテゴリ）から新しくシャッフルして再開 */
-    startQuiz(pick(session.pool, session.count), session.mode, session.label, session.pool, session.count);
+    /* もう一度：同じモード設定で新しく抽選し直して再開 */
+    startSession(session.cfg);
   };
   $("btn-home").onclick = function () { location.reload(); };
   /* 上部の「もどる」：ホーム画面では play.html へ（従来どおり）。
@@ -333,10 +662,9 @@
     e.preventDefault();
     if (timerId) { clearInterval(timerId); timerId = null; }
     session = null;
-    var wc = Object.keys(wrong).filter(function (k) { return wrong[k] > 0; }).length;
-    $("weak-desc").textContent = wc > 0
-      ? "まちがえた問題を 多い順に 最大20問（にがて " + wc + " 問たまってるよ）"
-      : "まだ記録がないよ。れんしゅうや模試でまちがえると ここにたまるよ";
+    $("panel-casual").classList.add("hidden");
+    $("panel-written").classList.add("hidden");
+    refreshWeakDesc();
     show("scr-home");
   };
 })();
