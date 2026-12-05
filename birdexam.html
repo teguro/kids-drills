@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261204-1";
+  var SITE_VERSION = "20261205-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -89,7 +89,7 @@
 <div class="wrap">
   <a class="back-link" id="back-link" href="play.html">← もどる</a>
   <h1>🦢 野鳥識別クイズ</h1>
-  <p class="sub">しゃしんで 鳥の 名前を あてよう（全147問）</p>
+  <p class="sub">しゃしんで 鳥の 名前を あてよう（全179問）</p>
 
   <!-- モード選択 -->
   <div id="scr-home">
@@ -133,7 +133,7 @@
 <script src="quiz-banks.js"></script>
 <script>
 (function () {
-  var CATS = { 1: "ガンカモ類", 2: "サギ類", 3: "ツル類", 4: "アビ類", 5: "海鳥", 6: "シギ・チドリ類", 7: "ワシタカ類", 8: "フクロウ類", 9: "キツツキ類", 10: "その他の陸鳥", 11: "ツグミ類", 12: "ホオジロ類", 13: "マシコ類", 14: "カッコウ類", 15: "ウグイス・メグロ類" };
+  var CATS = { 1: "ガンカモ類", 2: "サギ類", 3: "ツル類", 4: "アビ類", 5: "海鳥", 6: "シギ・チドリ類", 7: "ワシタカ類", 8: "フクロウ類", 9: "キツツキ類", 10: "その他の陸鳥", 11: "ツグミ類", 12: "ホオジロ類", 13: "マシコ類", 14: "カッコウ類", 15: "ウグイス・メグロ類", 16: "ヒタキ類" };
   var ALL = (window.QUIZ_BANKS && QUIZ_BANKS.birdexam) || [];
   var WRONG_KEY = "kidsdrills_birdexam_wrong_v1";
 
