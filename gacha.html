@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261206-1";
+  var SITE_VERSION = "20261206-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -348,7 +348,7 @@
     var obsB = g[currentPlayer].obsBonus || 0;
     document.getElementById("ticket-detail").textContent =
       "ドリル " + t.tplays + "かい ／ じかん " + Math.floor(t.tseconds / 60) + "ふん がんばったよ。"
-      + "（5かいで 1まい、30ふんで 1まい たまるよ。チケットは じぶんの 学年以上の レベルで、せいかいりつ60%以上の 回だけ たまるよ。まんてんは 2回分！）"
+      + "（5かいで 1まい、30ふんで 1まい たまるよ。チケットは じぶんの 学年以上の レベルで、せいかいりつ60%以上の 回だけ たまるよ。おなじ レベルは 1日 3回まで、ふくしゅうは 2回まで。はやすぎる 回は かぞえないよ。まんてんは 2回分！）"
       + (obsB ? " ＋ かんさつ記録のボーナス " + obsB + "まい" : "");
     document.getElementById("gacha-btn").disabled = left <= 0;
     var grid = document.getElementById("grid");
