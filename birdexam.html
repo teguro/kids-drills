@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261206-9";
+  var SITE_VERSION = "20261206-10";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -99,7 +99,8 @@
   .pin-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .pin-chip { background: #fff; border: 2px solid #e63946; color: #b02a37; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 13.5px; font-weight: bold; cursor: pointer; text-align: left; }
   .pin-chip.active { background: #ffb703; border-color: #e0a400; color: #5b4300; }
-  .pin-head { font-size: 13px; font-weight: bold; color: #b02a37; margin-top: 10px; }
+  .pin-head { font-size: 13px; font-weight: bold; color: #b02a37; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pin-toggle { background: #fff; border: 2px solid #b02a37; color: #b02a37; border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 12.5px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 
   /* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
   #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
@@ -163,7 +164,7 @@
         <div class="verdict" id="q-verdict"></div>
         <div class="expl" id="q-expl"></div>
         <div id="q-pinbox" class="hidden">
-          <div class="pin-head">📍 ココ！（ピンをタップすると説明が出るよ）</div>
+          <div class="pin-head"><span>📍 ココ！（ピンをタップすると説明が出るよ）</span><button class="pin-toggle" id="btn-pin-toggle" type="button">ピンを消す</button></div>
           <div class="pin-list" id="q-pinlist"></div>
         </div>
         <button class="big-btn" id="btn-next">つぎへ →</button>
@@ -1875,6 +1876,20 @@
   }
 
   /* ===== ココ！ピン表示 ===== */
+  var pinsVisible = true;
+  try { pinsVisible = localStorage.getItem("kidsdrills_birdexam_pins_visible") !== "0"; } catch (e) {}
+  function applyPinVisibility() {
+    $("q-pins").style.display = pinsVisible ? "" : "none";
+    var btn = $("btn-pin-toggle");
+    btn.textContent = pinsVisible ? "ピンを消す" : "ピンを表示";
+    btn.setAttribute("aria-pressed", pinsVisible ? "true" : "false");
+  }
+  function setPinsVisible(v) {
+    pinsVisible = v;
+    try { localStorage.setItem("kidsdrills_birdexam_pins_visible", v ? "1" : "0"); } catch (e) {}
+    applyPinVisibility();
+  }
+  $("btn-pin-toggle").onclick = function () { setPinsVisible(!pinsVisible); };
   function clearPins() {
     $("q-pins").innerHTML = "";
     $("q-pinlist").innerHTML = "";
@@ -1902,9 +1917,10 @@
       var chip = document.createElement("button");
       chip.className = "pin-chip";
       chip.textContent = (PIN_MARKS[i] || (i + 1)) + " " + p.t;
-      chip.onclick = function () { activate(i, !chip.classList.contains("active")); };
+      chip.onclick = function () { var was = chip.classList.contains("active"); if (!pinsVisible) { setPinsVisible(true); activate(i, true); } else { activate(i, !was); } };
       list.appendChild(chip); chipEls.push(chip);
     });
+    applyPinVisibility();
     $("q-pinbox").classList.remove("hidden");
   }
 
