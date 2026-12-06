@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261206-10";
+  var SITE_VERSION = "20261207-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -308,7 +308,7 @@ fetch(KOTORI_FEED)
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261203-2";
+    var PV = "20261207-1";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {
