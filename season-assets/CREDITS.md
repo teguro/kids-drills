@@ -57,8 +57,8 @@
 - nov3.jpg ／ 実のついた柿の木 ／ https://commons.wikimedia.org/wiki/File:Diospyros_kaki_-_Japanese_persimmon_01-1.jpg ／ CC BY-SA 4.0
 - nov4.jpg ／ 霧の湖（朝もやの湖） ／ https://commons.wikimedia.org/wiki/File:Mystic_sunrise_at_Lake_%C5%A0obec.jpg ／ CC BY 4.0
 - nov5.jpg ／ どんぐりのマクロ ／ https://commons.wikimedia.org/wiki/File:Acorns_on_the_granite_bench,_October_2015_-_Stacking.jpg ／ CC BY-SA 4.0
-- dec1.jpg ／ 雪の街のクリスマスツリー ／ https://commons.wikimedia.org/wiki/File%3AMichalovce_-_N%C3%A1mestie_oslobodite%C4%BEov_-_The_central_square%2C_with_Christmas_tree%2C_Christmas_stalls_and_Christmas_light_decorations%2C_winter_%28December_2012%29_01.jpg ／ CC BY-SA 4.0
-- dec2.jpg ／ 雪だるま ／ https://commons.wikimedia.org/wiki/File:Snowman(1).jpg ／ CC BY-SA 4.0
-- dec3.jpg ／ 雪の富士山と電車 ／ https://commons.wikimedia.org/wiki/File:Fujikyuko-Line_Series6000-6551_Mt.Fuji.jpg ／ CC0
-- dec4.jpg ／ 雪の海岸（冬の海） ／ https://commons.wikimedia.org/wiki/File:Frozen_coast_of_the_Gulf_of_Finland_in_Uutela,_Vuosaari,_Helsinki,_Finland,_2018_February.jpg ／ CC BY-SA 4.0
-- dec5.jpg ／ 冬のイルミネーション（名古屋駅） ／ https://commons.wikimedia.org/wiki/File:Nagoya_Station_Christmas_Illumination_2009_Winter_(4159254736).jpg ／ CC BY 2.0
+- dec1.jpg ／ タリンのクリスマスマーケット（旧市街の広場） ／ https://commons.wikimedia.org/wiki/File:J%C3%B5uluturg_Tallinnas_Raekoja_platsil.jpg ／ CC BY-SA 4.0
+- dec2.jpg ／ マフラーをした雪だるま（セントラルパーク） ／ https://commons.wikimedia.org/wiki/File:Snowman_in_CP_(40920).jpg ／ CC BY-SA 4.0
+- dec3.jpg ／ 雪の富士山と本栖湖 ／ https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Lake_Motosu_2021-12-04.jpg ／ CC BY-SA 4.0
+- dec4.jpg ／ 凍ったペピン湖（ミシシッピ川） ／ https://commons.wikimedia.org/wiki/File:Frozen_Lake_Pepin_-_Mississippi_River_in_Winter,_Lake_City,_Minnesota_(39757085015).jpg ／ CC BY 2.0
+- dec5.jpg ／ 銀座のクリスマスイルミネーション ／ https://commons.wikimedia.org/wiki/File:Christmas_lights_%40_Ginza_%2810862837006%29.jpg ／ CC BY 2.0
