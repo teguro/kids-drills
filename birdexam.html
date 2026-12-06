@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261206-8";
+  var SITE_VERSION = "20261206-9";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -116,7 +116,7 @@
 
   <!-- モード選択 -->
   <div id="scr-home">
-    <button class="mode-btn" id="btn-honban"><span class="mb-name">📝 本番モード（模試）</span><span class="mb-desc">本番そっくり：四択70問＋記述10問・制限時間50分。答え合わせは最後にまとめて</span></button>
+    <button class="mode-btn" id="btn-honban"><span class="mb-name">📝 本番モード（模試）</span><span class="mb-desc">本番そっくり：四択70問のあと記述10問・制限時間50分。答え合わせは最後にまとめて</span></button>
     <button class="mode-btn" id="btn-casual"><span class="mb-name">🎈 気軽モード（模試）</span><span class="mb-desc">10〜20問・タイマーなし。1問ごとに答え合わせと解説</span></button>
     <div class="card hidden" id="panel-casual">
       <div class="setup-row">
@@ -1743,8 +1743,8 @@
       mode: "honban", label: "本番モード", timed: true, limitSec: 50 * 60,
       makeItems: function () {
         var qs = pick(ALL, 80);
-        var items = qs.map(function (q, i) { return i < 70 ? mcItem(q) : wItem(q); });
-        return shuffle(items);
+        /* 本番どおり前半70問が四択、後半10問が記述。全体シャッフルはしない */
+        return qs.map(function (q, i) { return i < 70 ? mcItem(q) : wItem(q); });
       }
     };
   }
