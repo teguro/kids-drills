@@ -427,9 +427,19 @@ fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtT
     if (!sel.length) return;
     var box = document.getElementById("selected-box");
     box.style.display = "block";
-    box.innerHTML = "🎉 <b>今週 つくるよ！</b><br>" + sel.map(function (r) {
-      return "・" + r.dish + "（" + r.who + "の リクエスト）";
-    }).join("<br>");
+    box.innerHTML = "🎉 <b>今週 つくるよ！</b>（タップで レシピが ひらくよ）";
+    sel.forEach(function (r) {
+      var dish = null;
+      RECIPES.forEach(function (x) {
+        if (x.name.replace(/\s+/g, "") === r.dish) dish = x;
+      });
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.style.cssText = "display:block;width:100%;text-align:left;background:#fff;border:2px solid #7bc47f;border-radius:12px;padding:10px 14px;margin-top:8px;font-family:inherit;font-size:19px;color:#245c2a;cursor:pointer;";
+      btn.textContent = "🍳 " + (dish ? dish.name : r.dish) + "（" + r.who + "の リクエスト）";
+      if (dish) btn.addEventListener("click", function () { openDish(dish.id); window.scrollTo(0, 0); });
+      box.appendChild(btn);
+    });
   }).catch(function () {});
 </script>
 
