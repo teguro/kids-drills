@@ -177,6 +177,7 @@
       <p class="home-msg" id="home-msg"></p>
     </div>
 
+    <div id="selected-box" style="display:none;background:rgba(232,247,232,.95);border:3px solid #7bc47f;border-radius:18px;padding:14px 16px;margin:0 0 14px;font-size:19px;line-height:1.7;color:#245c2a;text-align:left;"></div>
     <div class="menu-grid">
     <a class="menu-btn m-message" href="message.html">✉️ ママから<span class="small">ママからの メッセージ</span></a>
     <a class="menu-btn m-yotei" href="yotei.html">📅 きょうの よてい<span class="small">かぞくの よてい</span></a>
@@ -828,6 +829,19 @@ function sendTadaima(pin) {
     applyPhoto();
   } catch (e) {}
 })();
+</script>
+<script>
+fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec?action=list")
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+    var sel = (j.requests || []).filter(function (r) { return r.selected; });
+    if (!sel.length) return;
+    var box = document.getElementById("selected-box");
+    box.style.display = "block";
+    box.innerHTML = "🎉 <b>今週 つくるよ！</b><br>" + sel.map(function (r) {
+      return "・" + r.dish + "（" + r.who + "の リクエスト）";
+    }).join("<br>");
+  }).catch(function () {});
 </script>
 </body>
 </html>
