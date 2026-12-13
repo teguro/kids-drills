@@ -115,6 +115,7 @@
   <div id="view-list">
     <h1>🍳 レシピ</h1>
     <p class="sub">コウケンテツさんの レシピ 50品<br>作りたい 料理を タップしてね</p>
+    <div id="selected-box" style="display:none;background:#e8f7e8;border:3px solid #7bc47f;border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:19px;line-height:1.7;color:#245c2a;"></div>
     <div class="cat-title">🍳 フライパン・ごはん</div>
     <div class="dish-list" id="list-pan"></div>
     <div class="cat-title">🍲 スープ</div>
@@ -410,7 +411,7 @@ document.querySelectorAll(".req-btn").forEach(function (btn) {
         dish: currentDish.name.replace(/\s+/g, ""), ingredients: currentDish.ing })
     }).then(function (r) { return r.json(); }).then(function (j) {
       msg.textContent = j.ok
-        ? "🎉 リクエストしたよ！（今週 " + j.count + "/3品）買いものリストにも 入ったよ"
+        ? "🎉 リクエストしたよ！（今週 " + j.count + "/3品）としくんが えらんだら 作るよ"
         : (j.message || "うまく いかなかった。もう一度 ためしてね");
     }).catch(function () { msg.textContent = "うまく いかなかった。もう一度 ためしてね"; });
   });
@@ -418,6 +419,18 @@ document.querySelectorAll(".req-btn").forEach(function (btn) {
 document.getElementById("btn-back-top").addEventListener("click", backToList);
 document.getElementById("btn-back-bottom").addEventListener("click", backToList);
 renderList();
+/* 選ばれたレシピの共有表示 */
+fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec?action=list")
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+    var sel = (j.requests || []).filter(function (r) { return r.selected; });
+    if (!sel.length) return;
+    var box = document.getElementById("selected-box");
+    box.style.display = "block";
+    box.innerHTML = "🎉 <b>今週 つくるよ！</b><br>" + sel.map(function (r) {
+      return "・" + r.dish + "（" + r.who + "の リクエスト）";
+    }).join("<br>");
+  }).catch(function () {});
 </script>
 
 <script>
