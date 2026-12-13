@@ -419,28 +419,50 @@ document.querySelectorAll(".req-btn").forEach(function (btn) {
 document.getElementById("btn-back-top").addEventListener("click", backToList);
 document.getElementById("btn-back-bottom").addEventListener("click", backToList);
 renderList();
-/* 選ばれたレシピの共有表示 */
-fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec?action=list")
-  .then(function (r) { return r.json(); })
-  .then(function (j) {
-    var sel = (j.requests || []).filter(function (r) { return r.selected; });
-    if (!sel.length) return;
-    var box = document.getElementById("selected-box");
-    box.style.display = "block";
-    box.innerHTML = "🎉 <b>今週 つくるよ！</b>（タップで レシピが ひらくよ）";
-    sel.forEach(function (r) {
-      var dish = null;
-      RECIPES.forEach(function (x) {
-        if (x.name.replace(/\s+/g, "") === r.dish) dish = x;
+/* 今週のリクエスト表示＋取消し */
+function loadRequests() {
+  fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec?action=list")
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var reqs = j.requests || [];
+      var box = document.getElementById("selected-box");
+      if (!reqs.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+      box.style.display = "block";
+      box.innerHTML = "🍽️ <b>今週の リクエスト</b>（タップで レシピが ひらくよ）";
+      reqs.forEach(function (r) {
+        var dish = null;
+        RECIPES.forEach(function (x) {
+          if (x.name.replace(/\s+/g, "") === r.dish) dish = x;
+        });
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:8px;margin-top:8px;";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "flex:1;text-align:left;background:#fff;border:2px solid " +
+          (r.selected ? "#7bc47f" : "#f2a7c3") +
+          ";border-radius:12px;padding:10px 14px;font-family:inherit;font-size:19px;color:#333;cursor:pointer;";
+        btn.textContent = (r.selected ? "🎉 つくるよ！ " : "🍳 ") +
+          (dish ? dish.name : r.dish) + "（" + r.who + "）";
+        if (dish) btn.addEventListener("click", function () { openDish(dish.id); window.scrollTo(0, 0); });
+        row.appendChild(btn);
+        var cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "やめる";
+        cancel.style.cssText = "background:#fff;border:2px solid #bbb;border-radius:12px;padding:10px 14px;font-family:inherit;font-size:17px;color:#666;cursor:pointer;";
+        cancel.addEventListener("click", function () {
+          cancel.disabled = true;
+          fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec", {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "cancel_request", who: r.who, dish: r.dish })
+          }).then(loadRequests).catch(loadRequests);
+        });
+        row.appendChild(cancel);
+        box.appendChild(row);
       });
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.style.cssText = "display:block;width:100%;text-align:left;background:#fff;border:2px solid #7bc47f;border-radius:12px;padding:10px 14px;margin-top:8px;font-family:inherit;font-size:19px;color:#245c2a;cursor:pointer;";
-      btn.textContent = "🍳 " + (dish ? dish.name : r.dish) + "（" + r.who + "の リクエスト）";
-      if (dish) btn.addEventListener("click", function () { openDish(dish.id); window.scrollTo(0, 0); });
-      box.appendChild(btn);
-    });
-  }).catch(function () {});
+    }).catch(function () {});
+}
+loadRequests();
 </script>
 
 <script>
