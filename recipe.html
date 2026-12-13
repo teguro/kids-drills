@@ -129,6 +129,14 @@
     <span class="wake-pill" id="wake-pill">📺 作っている間は 画面が 消えません</span>
     <img class="d-photo" id="d-photo" alt="出来上がりの写真">
     <div class="fam-note hidden" id="d-fam"></div>
+    <div id="req-box" style="background:#fff0f5;border:3px solid #f2a7c3;border-radius:18px;padding:16px;margin:18px 0;text-align:center;">
+      <div style="font-size:21px;font-weight:bold;margin-bottom:10px;">🍽️ 来週 たべたい！</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="req-btn" data-who="聡一郎" style="font-family:inherit;font-size:20px;font-weight:bold;padding:14px 22px;border-radius:999px;border:3px solid #4a90d9;background:#fff;color:#2a5a8a;cursor:pointer;">聡一郎が たべたい</button>
+        <button type="button" class="req-btn" data-who="つづみ" style="font-family:inherit;font-size:20px;font-weight:bold;padding:14px 22px;border-radius:999px;border:3px solid #e06a9a;background:#fff;color:#a03a63;cursor:pointer;">つづみが たべたい</button>
+      </div>
+      <div id="req-msg" style="font-size:17px;margin-top:10px;color:#555;"></div>
+    </div>
     <div class="sec-title">🧺 ざいりょう</div>
     <div class="ing-list" id="d-ing"></div>
     <div class="sec-title">👨‍🍳 つくりかた</div>
@@ -286,10 +294,13 @@ function renderList() {
     });
   });
 }
+var currentDish = null;
 function openDish(id) {
   var r = null;
   RECIPES.forEach(function (x) { if (x.id === id) r = x; });
   if (!r) return;
+  currentDish = r;
+  document.getElementById("req-msg").textContent = "";
   document.getElementById("d-title").textContent = r.em + " " + r.name;
   document.getElementById("d-photo").src = r.img;
   document.getElementById("d-meta").textContent = r.meta + (r.star ? "／★ よく作る料理" : "");
@@ -345,6 +356,23 @@ document.addEventListener("visibilitychange", function () {
       !document.getElementById("view-detail").classList.contains("hidden") && !wakeLock) {
     keepAwake();
   }
+});
+document.querySelectorAll(".req-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    if (!currentDish) return;
+    var msg = document.getElementById("req-msg");
+    msg.textContent = "おくっているよ…";
+    fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action: "request", who: btn.dataset.who,
+        dish: currentDish.name.replace(/\s+/g, ""), ingredients: currentDish.ing })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      msg.textContent = j.ok
+        ? "🎉 リクエストしたよ！（今週 " + j.count + "/3品）買いものリストにも 入ったよ"
+        : (j.message || "うまく いかなかった。もう一度 ためしてね");
+    }).catch(function () { msg.textContent = "うまく いかなかった。もう一度 ためしてね"; });
+  });
 });
 document.getElementById("btn-back-top").addEventListener("click", backToList);
 document.getElementById("btn-back-bottom").addEventListener("click", backToList);
