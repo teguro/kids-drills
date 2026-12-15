@@ -20,7 +20,7 @@
    version.json をキャッシュなしで確認し、版が違えば URL を変えて読み直す。
    公開のたびに SITE_VERSION と version.json を同じ値に上げること（GATE.md 参照）。 */
 (function () {
-  var SITE_VERSION = "20261214-1";
+  var SITE_VERSION = "20261215-1";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -116,6 +116,16 @@
     <h1>🍳 レシピ</h1>
     <p class="sub">コウケンテツさんの レシピ 50品<br>作りたい 料理を タップしてね</p>
     <div id="selected-box" style="display:none;background:#e8f7e8;border:3px solid #7bc47f;border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:19px;line-height:1.7;color:#245c2a;"></div>
+    <div id="free-box" style="background:#fff0f5;border:3px solid #f2a7c3;border-radius:18px;padding:16px;margin:0 0 16px;text-align:center;">
+      <div style="font-size:21px;font-weight:bold;margin-bottom:10px;">✏️ レシピに ないものも リクエストできるよ</div>
+      <input id="free-dish" type="text" maxlength="30" placeholder="たべたいものを かいてね（れい：カレー）"
+        style="width:100%;max-width:520px;font-family:inherit;font-size:20px;padding:14px 16px;border:2.5px solid #f2a7c3;border-radius:14px;background:#fff;color:#333;text-align:center;">
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="free-req-btn" data-who="聡一郎" style="font-family:inherit;font-size:20px;font-weight:bold;padding:14px 22px;border-radius:999px;border:3px solid #4a90d9;background:#fff;color:#2a5a8a;cursor:pointer;">聡一郎が たべたい</button>
+        <button type="button" class="free-req-btn" data-who="つづみ" style="font-family:inherit;font-size:20px;font-weight:bold;padding:14px 22px;border-radius:999px;border:3px solid #e06a9a;background:#fff;color:#a03a63;cursor:pointer;">つづみが たべたい</button>
+      </div>
+      <div id="free-msg" style="font-size:17px;margin-top:10px;color:#555;"></div>
+    </div>
     <div class="cat-title">🍳 フライパン・ごはん</div>
     <div class="dish-list" id="list-pan"></div>
     <div class="cat-title">🍲 スープ</div>
@@ -416,6 +426,29 @@ document.querySelectorAll(".req-btn").forEach(function (btn) {
     }).catch(function () { msg.textContent = "うまく いかなかった。もう一度 ためしてね"; });
   });
 });
+/* フリーワード・リクエスト（レシピにない料理。材料なしで送る） */
+document.querySelectorAll(".free-req-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var input = document.getElementById("free-dish");
+    var dish = input.value.trim().replace(/\s+/g, " ");
+    var msg = document.getElementById("free-msg");
+    if (!dish) { msg.textContent = "たべたいものを かいてから おしてね"; input.focus(); return; }
+    msg.textContent = "おくっているよ…";
+    fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action: "request", who: btn.dataset.who, dish: dish, ingredients: [] })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) {
+        msg.textContent = "🎉 「" + dish + "」を リクエストしたよ！（今週 " + j.count + "/3品）としくんが えらんだら 作るよ";
+        input.value = "";
+        loadRequests();
+      } else {
+        msg.textContent = j.message || "うまく いかなかった。もう一度 ためしてね";
+      }
+    }).catch(function () { msg.textContent = "うまく いかなかった。もう一度 ためしてね"; });
+  });
+});
 document.getElementById("btn-back-top").addEventListener("click", backToList);
 document.getElementById("btn-back-bottom").addEventListener("click", backToList);
 renderList();
@@ -537,7 +570,7 @@ loadRequests();
     var month = new Date().getMonth() + 1;
     var mon = MONS[month - 1];
     var PHOTO_KEY = "kidsdrills_bgphoto_v1";
-    var PV = "20261214-1";
+    var PV = "20261215-1";
     function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
     function choice() {
       try {
