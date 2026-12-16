@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<script>
+/* ===== ドリルランド PINゲート（そとがわチェック） ===== */
+(function () {
+  function todayStr() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  var ok = false;
+  try { ok = localStorage.getItem("land_unlock_v1") === todayStr(); } catch (e) { ok = false; }
+  if (!ok) location.replace("index.html?next=soudan.html");
+})();
+</script>
+<script>
+/* ===== バージョンチェック ===== */
+(function () {
+  var SITE_VERSION = "20261216-2";
+  function alreadyTried() {
+    try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
+    catch (e) { return false; }
+  }
+  if (alreadyTried()) return;
+  fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.version || j.version === SITE_VERSION) return;
+      var key = "sitever_try_" + j.version;
+      var n = 0;
+      try {
+        n = parseInt(sessionStorage.getItem(key) || "0", 10) || 0;
+        if (n >= 2) return;
+        sessionStorage.setItem(key, String(n + 1));
+      } catch (e) {}
+      location.replace(location.pathname + "?_v=" + encodeURIComponent(j.version));
+    })
+    .catch(function () {});
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>こどもそうだんしつ | ただいま</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fff6e8; color: #333; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 90px; }
+  h1 { font-size: 26px; text-align: center; margin: 6px 0 4px; line-height: 1.4; }
+  .sub { text-align: center; color: #777; font-size: 15px; margin: 0 0 16px; line-height: 1.6; }
+  .card { background: #fff; border-radius: 20px; padding: 18px 16px; margin-top: 16px; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+  .card h2 { font-size: 20px; margin: 0 0 8px; }
+  .ep-title { font-size: 19px; font-weight: bold; line-height: 1.5; }
+  .ep-date { color: #999; font-size: 14px; margin-top: 2px; }
+  audio { width: 100%; margin-top: 14px; height: 48px; }
+  .shuffle-btn { display: block; width: 100%; font-family: inherit; font-size: 21px; font-weight: bold; color: #fff; background: linear-gradient(180deg, #4aa3e0, #2e7cb8); border: none; border-radius: 16px; padding: 16px 14px; margin-top: 12px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15); touch-action: manipulation; }
+  .shuffle-btn:active { transform: translateY(3px); box-shadow: none; }
+  .shuffle-btn.on { background: linear-gradient(180deg, #43a35f, #2e7d4f); }
+  .next-btn { display: block; width: 100%; font-family: inherit; font-size: 18px; font-weight: bold; color: #333; background: #fdf1dc; border: 2px solid #e8dcc0; border-radius: 14px; padding: 13px 14px; margin-top: 10px; cursor: pointer; touch-action: manipulation; }
+  .ep-btn { display: block; width: 100%; text-align: left; font-family: inherit; font-size: 16px; font-weight: bold; color: #333; background: #fdf6e3; border: 2px solid #e8dcc0; border-radius: 14px; padding: 12px 14px; margin-top: 9px; cursor: pointer; touch-action: manipulation; line-height: 1.5; }
+  .ep-btn .d { display: block; font-size: 13px; font-weight: normal; color: #999; margin-top: 2px; }
+  .ep-btn.on { background: #cfe8fb; border-color: #4aa3e0; }
+  .ep-btn .new { display: inline-block; background: #e4572e; color: #fff; font-size: 12px; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px; }
+  .msg { font-size: 15px; color: #c0392b; min-height: 1.2em; margin: 10px 0 0; }
+  .count { color: #999; font-size: 14px; margin-top: 10px; }
+
+  /* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を全ページ共通の背景にする ===== */
+  #season-photo { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+  #season-photo::after { content: ""; position: absolute; inset: 0; background: rgba(255,252,240,.38); }
+</style>
+</head>
+<body>
+<div id="season-photo" aria-hidden="true"></div>
+
+<div class="wrap">
+  <h1>💬 こどもそうだんしつ</h1>
+  <p class="sub">子どもからの しつもんに、みんなで こたえる お話だよ（1回 9〜12分）。まいしゅう 水よう日に あたらしい 回が ふえるよ。</p>
+
+  <div class="card">
+    <h2>▶️ きく</h2>
+    <div class="ep-title" id="ep-title">下から えらぶか、ランダムで きいてね</div>
+    <div class="ep-date" id="ep-date"></div>
+    <audio id="player" controls preload="none" playsinline></audio>
+    <button class="next-btn" id="next-btn" type="button" style="display:none;">⏭ つぎの ランダムへ</button>
+    <p class="msg" id="play-msg"></p>
+  </div>
+
+  <div class="card">
+    <h2>📚 かこの 回</h2>
+    <button class="shuffle-btn" id="shuffle-btn" type="button">🎲 ランダムで きく</button>
+    <p class="count" id="count">よみこみ中…</p>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyurtmUMcRCv2MmyBu96IlMEbBIpReYApm1QwtaI52hEh1JWn_fK4BrMhHgDkhszmZIBg/exec';
+var eps = [];
+var currentIdx = -1;
+var shuffle = false;
+var recent = [];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function playEpisode(idx, play) {
+  var ep = eps[idx];
+  if (!ep) return;
+  currentIdx = idx;
+  recent.push(idx);
+  if (recent.length > 30) recent.shift();
+  var btns = $('list').children;
+  for (var k = 0; k < btns.length; k++) btns[k].className = btns[k].className.replace(' on', '');
+  var btn = $('list').querySelector('[data-idx="' + idx + '"]');
+  if (btn) btn.className += ' on';
+  $('ep-title').textContent = ep.title;
+  $('ep-date').textContent = ep.dateText || '';
+  $('play-msg').textContent = '';
+  var player = $('player');
+  player.src = ep.url;
+  if (play) {
+    player.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var p = player.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+}
+
+function pickRandom() {
+  if (!eps.length) return -1;
+  var pool = [];
+  for (var i = 0; i < eps.length; i++) {
+    if (recent.indexOf(i) < 0) pool.push(i);
+  }
+  if (!pool.length) pool = eps.map(function (_, i) { return i; });
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function setShuffle(on) {
+  shuffle = on;
+  $('shuffle-btn').className = $('shuffle-btn').className.replace(' on', '') + (on ? ' on' : '');
+  $('next-btn').style.display = on ? 'block' : 'none';
+}
+
+$('shuffle-btn').addEventListener('click', function () {
+  if (shuffle) { setShuffle(false); return; }
+  if (!eps.length) return;
+  setShuffle(true);
+  playEpisode(pickRandom(), true);
+});
+$('next-btn').addEventListener('click', function () {
+  if (shuffle) playEpisode(pickRandom(), true);
+});
+$('player').addEventListener('ended', function () {
+  if (shuffle) playEpisode(pickRandom(), true);
+});
+$('player').addEventListener('error', function () {
+  if (currentIdx >= 0) {
+    $('play-msg').textContent = 'うまく 再生できなかった…ネットが つながっているか たしかめてね';
+  }
+}, true);
+
+function renderList() {
+  var list = $('list');
+  list.innerHTML = '';
+  eps.forEach(function (ep, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ep-btn' + (currentIdx === i ? ' on' : '');
+    b.setAttribute('data-idx', i);
+    b.innerHTML = esc(ep.title) + (i === 0 ? '<span class="new">さいしん</span>' : '') +
+      '<span class="d">' + esc(ep.dateText) + '</span>';
+    b.addEventListener('click', function () { setShuffle(false); playEpisode(i, true); });
+    list.appendChild(b);
+  });
+  $('count').textContent = 'ぜんぶで ' + eps.length + '回';
+}
+
+fetch(ENDPOINT + '?action=yasashii')
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+    eps = ((j && j.soudan) || []).map(function (ep) {
+      return { title: ep.title || 'こどもそうだんしつ', dateText: ep.onair || '', url: ep.stream || '' };
+    }).filter(function (ep) { return ep.url; });
+    if (eps.length) renderList();
+    else $('count').textContent = 'いまは よみこめなかった…あとで また ためしてね';
+  })
+  .catch(function () {
+    $('count').textContent = 'いまは よみこめなかった…あとで また ためしてね';
+  });
+</script>
+<a id="float-back" href="kotori.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
+
+<script>
+/* ===== さいしん化（20261203-2）：引っ張って更新／画面に戻ったときの版チェック／さいしんボタン ===== */
+(function () {
+  var MY_VERSION = "20261203-2";
+  /* (c) さいしんにするボタン（左下・小さく固定） */
+  try {
+    var st = document.createElement("style");
+    st.textContent = "#mugi-refresh-btn{position:fixed;left:12px;bottom:12px;z-index:490;background:rgba(255,255,255,.92);border:2px solid #8a8a8a;color:#333;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:bold;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;}";
+    document.head.appendChild(st);
+    var btn = document.createElement("button");
+    btn.id = "mugi-refresh-btn";
+    btn.type = "button";
+    btn.textContent = "\u{1F504} さいしんにする";
+    btn.addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(btn);
+  } catch (e) {}
+  /* (a) 引っ張って更新：いちばん上で 80px 以上 引っ張ったら リロード。
+         ゲームのキャンバス・ステージ・入力欄の上では無効。 */
+  var EXCLUDE = "canvas, .g-stage, input, textarea, select";
+  var startY = null, pulled = false;
+  document.addEventListener("touchstart", function (e) {
+    pulled = false; startY = null;
+    if (window.scrollY > 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    try { if (t.closest(EXCLUDE)) return; } catch (err) {}
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY === null || pulled) return;
+    if (window.scrollY > 0) { startY = null; return; }
+    var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+    if (y - startY >= 80) { pulled = true; location.reload(); }
+  }, { passive: true });
+  /* (b) 版チェック：開いたとき＋画面に戻ったときに version.json を確認し、
+         版が違えば 1回だけ 最新を取り直す（sessionStorage でループ防止）。 */
+  function checkVersion() {
+    fetch("version.json?x=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.version || j.version === MY_VERSION) return;
+        try {
+          var key = "mugi_reload_" + j.version;
+          if (sessionStorage.getItem(key)) return;
+          var cur = new URLSearchParams(location.search).get("_v");
+          if (cur === j.version) return;
+          sessionStorage.setItem(key, "1");
+        } catch (e) {}
+        var qs = new URLSearchParams(location.search);
+        qs.set("_v", j.version);
+        location.replace(location.pathname + "?" + qs.toString());
+      })
+      .catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkVersion();
+  });
+})();
+</script>
+
+<script>
+/* ===== しゃしん はいけい（20261204-1）：トップで選んだ月の写真を背景にする =====
+   選択は端末保存（kidsdrills_bgphoto_v1）をトップと共有する。選ぶボタンはトップだけ。
+   写真が読み込めないときは下地のグラデーションのまま。失敗しても本体に影響させない。 */
+(function () {
+  "use strict";
+  try {
+    var MONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    var month = new Date().getMonth() + 1;
+    var mon = MONS[month - 1];
+    var PHOTO_KEY = "kidsdrills_bgphoto_v1";
+    var PV = "20261214-1";
+    function photoUrl(n) { return "season-assets/" + mon + n + ".jpg?v=" + PV; }
+    function choice() {
+      try {
+        var raw = localStorage.getItem(PHOTO_KEY);
+        if (raw) {
+          var o = JSON.parse(raw);
+          var n = o && o[String(month)];
+          if (typeof n === "number" && n >= 1 && n <= 5) return n;
+        }
+      } catch (e) {}
+      return 1;
+    }
+    var layer = document.getElementById("season-photo");
+    if (!layer) return;
+    var url = photoUrl(choice());
+    var img = new Image();
+    img.onload = function () {
+      layer.style.backgroundImage = 'url("' + url + '")';
+      layer.style.opacity = "1";
+    };
+    img.onerror = function () { layer.style.opacity = "0"; };
+    img.src = url;
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

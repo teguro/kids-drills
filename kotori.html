@@ -17,7 +17,7 @@
 <script>
 /* ===== バージョンチェック ===== */
 (function () {
-  var SITE_VERSION = "20261216-1";
+  var SITE_VERSION = "20261216-2";
   function alreadyTried() {
     try { return new URLSearchParams(location.search).get("_v") === SITE_VERSION; }
     catch (e) { return false; }
@@ -54,6 +54,12 @@
   .show-btn.green { border-color: #a8d5a2; }
   .show-btn.purple { border-color: #c3a6e8; }
   .show-btn.pink { border-color: #f2a9c4; }
+  .show-btn.orange { border-color: #f5b26b; }
+  .show-btn.red { border-color: #ef9a9a; }
+  .show-btn.teal { border-color: #7fcbc4; }
+  .show-btn.yellow { border-color: #ecd06b; }
+  .show-btn.lime { border-color: #b5d66b; }
+  .show-btn.sky { border-color: #8fd0f0; }
   .show-btn .t { font-size: 22px; font-weight: bold; line-height: 1.4; }
   .show-btn .d { display: block; font-size: 14.5px; color: #777; line-height: 1.65; margin-top: 6px; }
   .show-btn:active { transform: translateY(2px); box-shadow: none; }
@@ -93,6 +99,36 @@
   <a class="show-btn pink" href="rika-pod.html">
     <span class="t">🔬 聴く『新しい理科』</span>
     <span class="d">小学校の 理科の 教科書の テーマを、いろんな 人が お話しするよ（1回 36〜64分）。</span>
+  </a>
+
+  <a class="show-btn orange" href="kids-news.html">
+    <span class="t">📰 Kids' News</span>
+    <span class="d">子ども向けの ニュース。世の中で おきていることを わかりやすく お話しするよ（1回 6分くらい）。</span>
+  </a>
+
+  <a class="show-btn red" href="saori.html">
+    <span class="t">🏯 さおりの日本史ラジオ</span>
+    <span class="d">日本の 歴史の お話。むかしの 人の くらしや できごとが よくわかるよ（1回 11分くらい）。</span>
+  </a>
+
+  <a class="show-btn teal" href="soudan.html">
+    <span class="t">💬 こどもそうだんしつ</span>
+    <span class="d">子どもからの しつもんに、みんなで こたえる お話だよ（1回 9〜12分）。</span>
+  </a>
+
+  <a class="show-btn teal" href="kobore.html">
+    <span class="t">💬 こどもそうだんしつ こぼれ話</span>
+    <span class="d">こどもそうだんしつの おまけの お話。本編と いっしょに きいてね（1回 5〜10分）。</span>
+  </a>
+
+  <a class="show-btn yellow" href="rikei.html">
+    <span class="t">❓ 理系パパのなんでなんで？</span>
+    <span class="d">「なんで？」に こたえる みじかい お話。ほぼ まいにち あたらしい 回が ふえるよ（1回 2分くらい）。</span>
+  </a>
+
+  <a class="show-btn sky" href="gakkou.html">
+    <span class="t">🏫 ニュースの学校</span>
+    <span class="d">小学生向けの ニュース解説。世の中の できごとを わかりやすく お話しするよ（1回 10分くらい）。</span>
   </a>
 </div>
 <a id="float-back" href="index.html" style="position:fixed;right:14px;bottom:14px;z-index:500;background:#ffffff;border:2px solid #8a8a8a;color:#333333;padding:10px 18px;border-radius:999px;font-size:16px;font-weight:bold;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.25);opacity:0.96;">← もどる</a>
