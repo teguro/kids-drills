@@ -57,8 +57,8 @@
 - nov3.jpg ／ 実のついた柿の木 ／ https://commons.wikimedia.org/wiki/File:Diospyros_kaki_-_Japanese_persimmon_01-1.jpg ／ CC BY-SA 4.0
 - nov4.jpg ／ 霧の湖（朝もやの湖） ／ https://commons.wikimedia.org/wiki/File:Mystic_sunrise_at_Lake_%C5%A0obec.jpg ／ CC BY 4.0
 - nov5.jpg ／ どんぐりのマクロ ／ https://commons.wikimedia.org/wiki/File:Acorns_on_the_granite_bench,_October_2015_-_Stacking.jpg ／ CC BY-SA 4.0
-- dec1.jpg ／ スカンデルベグ広場の大きなクリスマスツリー（ティラナ） ／ https://commons.wikimedia.org/wiki/File:Christmas_market_on_Skanderbeg_square_2_(WPWTR17).jpg ／ CC BY 4.0
-- dec2.jpg ／ 雪に覆われた針葉樹の森と雪道 ／ https://commons.wikimedia.org/wiki/File:Snow_Forest_Winter_G%C3%A4ddede_(Unsplash_3BWzjqbMlDk).jpg ／ CC0
-- dec3.jpg ／ 雪の中のショウジョウコウカンチョウ ／ https://commons.wikimedia.org/wiki/File:Northern_Cardinal_in_winter_snow.jpg ／ CC BY 2.0
-- dec4.jpg ／ 夜の屋外アイススケートリンク（オーフス） ／ https://commons.wikimedia.org/wiki/File:Light_and_skaters_on_ice_rink_Aarhus_03.jpg ／ CC BY-SA 4.0
-- dec5.jpg ／ なばなの里のチャペルとイルミネーション ／ https://commons.wikimedia.org/wiki/File:Nabana_no_Sato_Chapel_Illumination.jpg ／ CC BY-SA 3.0
+- dec1.jpg ／ ニューヨーク・ロックフェラーセンターのクリスマスツリー ／ https://commons.wikimedia.org/wiki/File:Rockefeller_Center_Christmas_Tree,_2023-12-02.jpg ／ CC BY-SA 4.0
+- dec2.jpg ／ 雪のハルシュタットと湖（オーストリア） ／ https://commons.wikimedia.org/wiki/File:Hallstatt_winter.jpg ／ CC BY-SA 2.0
+- dec3.jpg ／ 赤いポインセチア ／ https://commons.wikimedia.org/wiki/File:Christmas_poinsettia_(30595564214).jpg ／ CC0
+- dec4.jpg ／ 小樽運河の雪あかりの路（夜景） ／ https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_(3).jpg ／ CC BY-SA 3.0
+- dec5.jpg ／ ロンドン・リージェントストリートの天使イルミネーション ／ https://commons.wikimedia.org/wiki/File:Regent_Street_Christmas_Lights_2016_-_geograph.org.uk_-_5233956.jpg ／ CC BY-SA 2.0
