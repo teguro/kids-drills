@@ -483,6 +483,7 @@ function loadRequests() {
         cancel.textContent = "やめる";
         cancel.style.cssText = "background:#fff;border:2px solid #bbb;border-radius:12px;padding:10px 14px;font-family:inherit;font-size:17px;color:#666;cursor:pointer;";
         cancel.addEventListener("click", function () {
+          if (!confirm("「" + (dish ? dish.name : r.dish) + "」の リクエストを やめる？")) return;
           cancel.disabled = true;
           fetch("https://script.google.com/macros/s/AKfycbyQJFrPfV2pbm8qoniCbEJZJa0P-r_WtTJCz9Ggi5IsrfhoeLeKlnrSjRS0mEqQvG4P/exec", {
             method: "POST",
