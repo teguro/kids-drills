@@ -57,8 +57,8 @@
 - nov3.jpg ／ 実のついた柿の木 ／ https://commons.wikimedia.org/wiki/File:Diospyros_kaki_-_Japanese_persimmon_01-1.jpg ／ CC BY-SA 4.0
 - nov4.jpg ／ 霧の湖（朝もやの湖） ／ https://commons.wikimedia.org/wiki/File:Mystic_sunrise_at_Lake_%C5%A0obec.jpg ／ CC BY 4.0
 - nov5.jpg ／ どんぐりのマクロ ／ https://commons.wikimedia.org/wiki/File:Acorns_on_the_granite_bench,_October_2015_-_Stacking.jpg ／ CC BY-SA 4.0
-- dec1.jpg ／ ニューヨーク・ロックフェラーセンターのクリスマスツリー ／ https://commons.wikimedia.org/wiki/File:Rockefeller_Center_Christmas_Tree,_2023-12-02.jpg ／ CC BY-SA 4.0
-- dec2.jpg ／ 雪のハルシュタットと湖（オーストリア） ／ https://commons.wikimedia.org/wiki/File:Hallstatt_winter.jpg ／ CC BY-SA 2.0
-- dec3.jpg ／ 赤いポインセチア ／ https://commons.wikimedia.org/wiki/File:Christmas_poinsettia_(30595564214).jpg ／ CC0
-- dec4.jpg ／ 小樽運河の雪あかりの路（夜景） ／ https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_(3).jpg ／ CC BY-SA 3.0
-- dec5.jpg ／ ロンドン・リージェントストリートの天使イルミネーション ／ https://commons.wikimedia.org/wiki/File:Regent_Street_Christmas_Lights_2016_-_geograph.org.uk_-_5233956.jpg ／ CC BY-SA 2.0
+- dec1.jpg ／ 雪の金閣寺と凍った池（京都） ／ https://commons.wikimedia.org/wiki/File:Snowfall_at_Golden_pavillion_in_kyoto.jpeg ／ CC BY-SA 3.0
+- dec2.jpg ／ 雪の森を走るトナカイそり ／ https://commons.wikimedia.org/wiki/File:Hietaliete_forest_in_snow_with_reindeer_sled.jpg ／ CC BY-SA 4.0
+- dec3.jpg ／ ドレスデンのクリスマスマーケットの屋台 ／ https://commons.wikimedia.org/wiki/File:Striezelmarkt_2013_-_Dresden,_Germany_-_DSC07866.JPG ／ CC0
+- dec4.jpg ／ 雪の中のアカギツネ ／ https://commons.wikimedia.org/wiki/File:Red_fox_in_snow.jpg ／ CC BY-SA 4.0
+- dec5.jpg ／ スヴォルヴェール（ロフォーテン）のオーロラと港町 ／ https://commons.wikimedia.org/wiki/File:Aurora_Borealis_(Northern_Light)_over_Svolv%C3%A6r,_Lofoten,_Norway2.jpg ／ CC BY-SA 2.0
